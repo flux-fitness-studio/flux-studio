@@ -10,6 +10,8 @@
 // Tests to write first: Hero.test.tsx
 
 import { Heading } from "@/components/ui/Heading";
+import { Button } from "@/components/ui/Button";
+import { fitcoScheduleUrl } from "@/lib/site";
 import type { Dictionary } from "@/lib/i18n";
 
 interface HeroProps {
@@ -21,6 +23,9 @@ export function Hero({ dict }: HeroProps) {
     <>
       <Heading level={1}>{dict.motto}</Heading>
       <p>{dict.tagline}</p>
+      <Button href={fitcoScheduleUrl} tone="light">
+        {dict.cta}
+      </Button>
     </>
   );
 }
