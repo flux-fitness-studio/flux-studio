@@ -105,7 +105,11 @@ rules added 2026-11-28):
 
 Every link and button gets a 2px outline in the text color, 3px away, when it's
 reached with the keyboard (`:focus-visible` in `globals.css`). Black on light
-sections, white on black ones. Nothing to add per component.
+sections, white on black ones.
+
+**Exception: primary buttons** set their own outline color, because their text
+color would be invisible against the page: black for the default tone, white for
+`tone="light"` (see Buttons above).
 
 ## Other styles (built-in Tailwind classes, no tokens)
 
