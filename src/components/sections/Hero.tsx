@@ -17,5 +17,10 @@ interface HeroProps {
 }
 
 export function Hero({ dict }: HeroProps) {
-  return <Heading level={1}>{dict.motto}</Heading>;
+  return (
+    <>
+      <Heading level={1}>{dict.motto}</Heading>
+      <p>{dict.tagline}</p>
+    </>
+  );
 }
