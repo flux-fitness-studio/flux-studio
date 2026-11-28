@@ -1,8 +1,11 @@
 // Button: every button on the site. It's a link styled as a button, since every
 // button so far goes somewhere (e.g. the Fitco schedule).
-// Two styles:
+// Two variants:
 // - primary: filled (the main action)
 // - secondary: outlined
+// Two tones (for primary buttons):
+// - dark (default): black fill with white text, for light/sand backgrounds
+// - light: white fill with black text, for dark backgrounds and photos
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 

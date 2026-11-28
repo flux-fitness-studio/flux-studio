@@ -1,5 +1,5 @@
-// TDD to-do list for Button. Turn each it.todo into a real test, watch it fail,
-// then write the code (see CONTRIBUTING → TDD).
+// Unit tests for the Button component covering label rendering, href forwarding,
+// primary/secondary variants, dark/light tones, and internal vs. external link behavior.
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
@@ -57,6 +57,15 @@ describe("Button", () => {
     expect(link.className).toContain("hover:bg-brand-sand");
     expect(link.className).toContain("focus-visible:outline-brand-white");
     expect(link.className).not.toContain("focus-visible:outline-brand-black");
+  });
+
+  it("uses the dark tone by default", () => {
+    render(<Button href="/schedule">Book a class</Button>);
+    const link = screen.getByRole("link", { name: "Book a class" });
+    expect(link.className).toContain("bg-brand-black");
+    expect(link.className).toContain("text-brand-white");
+    expect(link.className).toContain("focus-visible:outline-brand-black");
+    expect(link.className).not.toContain("bg-brand-white");
   });
 
   it("opens links to other websites (like Fitco) in a new tab", () => {
