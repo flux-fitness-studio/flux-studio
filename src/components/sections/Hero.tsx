@@ -8,3 +8,14 @@
 // Fitco links (booking and payment) open in a new browser tab. Button already
 // does this for any outside link, so there's nothing to add here.
 // Tests to write first: Hero.test.tsx
+
+import { Heading } from "@/components/ui/Heading";
+import type { Dictionary } from "@/lib/i18n";
+
+interface HeroProps {
+  dict: Dictionary["hero"];
+}
+
+export function Hero({ dict }: HeroProps) {
+  return <Heading level={1}>{dict.motto}</Heading>;
+}
