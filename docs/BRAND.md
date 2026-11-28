@@ -80,16 +80,26 @@ From the mock-up (decided 2026-11-12). The `Section` component uses these.
 
 ## Buttons
 
-From the mock-up (decided 2026-11-11; details added 2026-11-12):
+From the mock-up (decided 2026-11-11; details added 2026-11-12; dark-background
+rules added 2026-11-28):
 
 - Pill shape (`rounded-full`), at least 48px tall (`min-h-12`), 24px side
   padding (`px-6`)
-- **Primary:** black fill, white text
+- **Primary (default, on light/sand backgrounds):** black fill, white text,
+  black keyboard focus ring (`focus-visible:outline-brand-black`)
+- **Primary on dark backgrounds / photos (Hero):** white fill
+  (`bg-brand-white`), black text (`text-brand-black`), sand background on hover
+  (`hover:bg-brand-sand`), white keyboard focus ring
+  (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
+  ring so it stays visible on dark backgrounds)
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
-  hover
+  hover. (No secondary button appears on dark backgrounds in the mock-up; if
+  needed later, style to be decided by the team.)
 - Cormorant Garamond bold, 15px, all caps, letter spacing 0.16em
   (`tracking-button`)
-- Keyboard focus: already handled site-wide (see below)
+- Keyboard focus: handled site-wide (see below), with primary buttons
+  overriding the outline color so the ring matches the background rather than
+  the button's text color
 
 ## Keyboard focus
 
