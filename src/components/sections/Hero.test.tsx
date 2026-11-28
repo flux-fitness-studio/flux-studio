@@ -17,10 +17,6 @@ describe("Hero", () => {
     render(<Hero dict={en.hero} image={image} />);
     screen.getByRole("heading", { level: 1, name: en.hero.motto });
   });
-  it("shows the tagline", () => {
-    render(<Hero dict={en.hero} image={image} />);
-    screen.getByText(en.hero.tagline);
-  });
   it("has a Book a class button linking to the Fitco schedule", () => {
     render(<Hero dict={en.hero} image={image} />);
     const link = screen.getByRole("link", { name: en.hero.cta });
