@@ -87,8 +87,9 @@ rules added 2026-11-28):
   padding (`px-6`)
 - **Primary (default, on light/sand backgrounds):** black fill, white text,
   black keyboard focus ring (`focus-visible:outline-brand-black`)
-- **Primary on dark backgrounds / photos (Hero):** white fill
-  (`bg-brand-white`), black text (`text-brand-black`), sand background on hover
+- **Primary on dark backgrounds / photos (Hero):** soft off-white fill (white
+  at 90%, `bg-brand-white/90`, like the BLOK site), black text
+  (`text-brand-black`), sand background on hover
   (`hover:bg-brand-sand`), white keyboard focus ring
   (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
   ring so it stays visible on dark backgrounds)
