@@ -5,10 +5,32 @@
 // Each section gets its text from the dictionary for the current language.
 //
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/03-layouts-and-pages.md
-//
-// Below is the smallest page Next.js accepts (it renders nothing).
-// Replace it as you build.
 
-export default function HomePage() {
-  return null;
+import { notFound } from "next/navigation";
+import { Hero } from "@/components/sections/Hero";
+import { getDictionary } from "@/lib/i18n";
+
+// params: the variable parts of the URL. The folder is named [locale], so for
+// /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
+// that arrives a moment later), so the page is async and has to await it.
+type HomePageProps = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function HomePage({ params }: HomePageProps) {
+  const { locale } = await params; // "en" or "es", from the URL
+  const dict = await getDictionary(locale); // the text for that language
+  if (!dict) notFound(); // /fr → "page not found"
+
+  return (
+    <main>
+      <Hero
+        dict={dict.hero}
+        image={{
+          src: "/images/hero-bike-class-no-logo.webp",
+          alt: dict.hero.imageAlt,
+        }}
+      />
+    </main>
+  );
 }
