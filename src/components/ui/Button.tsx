@@ -13,15 +13,26 @@ interface ButtonProps {
   href: string;
   children: ReactNode;
   variant?: "primary" | "secondary";
+  tone?: "dark" | "light";
 }
 
-export function Button({ href, children, variant = "primary" }: ButtonProps) {
+export function Button({
+  href,
+  children,
+  variant = "primary",
+  tone = "dark",
+}: ButtonProps) {
   const baseClasses =
     "inline-flex items-center justify-center rounded-full min-h-12 px-6 font-body font-bold text-[15px] uppercase tracking-button";
 
+  const primaryClasses =
+    tone === "light"
+      ? "bg-brand-white text-brand-black"
+      : "bg-brand-black text-brand-white focus-visible:outline-brand-black";
+
   const variantClasses =
     variant === "primary"
-      ? "bg-brand-black text-brand-white focus-visible:outline-brand-black"
+      ? primaryClasses
       : "border-2 border-brand-black text-brand-black hover:bg-brand-sand";
 
   // Links to other websites (like Fitco) open in a new tab, so visitors keep
