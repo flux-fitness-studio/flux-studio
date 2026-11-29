@@ -43,8 +43,9 @@ export function Hero({ dict, image }: HeroProps) {
           flex-col + items-center + text-center: everything is centered, like the BLOK site.
           w-full: the content spans the whole width, so "center" means the middle of the screen. */}
       <div className="relative flex w-full flex-col items-center px-gutter pb-section text-center md:px-gutter-lg md:pb-section-lg">
-        {/* flex-1: takes up all the spare height above the button, so the motto
-            sits in the middle of the screen and the button is pushed to the bottom. */}
+        {/* flex-1: takes up all the spare height above the button, so the button is
+            pushed to the bottom. The motto is centered in that space, which puts it a
+            little above the middle of the screen (on purpose: it looks more centered). */}
         <div className="flex flex-1 items-center">
           <Heading level={1}>{dict.motto}</Heading>
         </div>
