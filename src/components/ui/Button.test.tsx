@@ -36,14 +36,14 @@ describe("Button", () => {
     expect(link.className).toContain("hover:bg-brand-sand");
   });
 
-  it("uses a white fill with black text on dark backgrounds", () => {
+  it("uses a soft off-white fill with black text on dark backgrounds", () => {
     render(
       <Button href="/en" tone="light">
         Book a class
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Book a class" });
-    expect(link.className).toContain("bg-brand-white");
+    expect(link.className).toContain("bg-brand-white/90");
     expect(link.className).toContain("text-brand-black");
   });
 

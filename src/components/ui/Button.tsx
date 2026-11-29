@@ -30,7 +30,7 @@ export function Button({
 
   const primaryClasses =
     tone === "light"
-      ? "bg-brand-white text-brand-black hover:bg-brand-sand focus-visible:outline-brand-white"
+      ? "bg-brand-white/90 text-brand-black hover:bg-brand-sand focus-visible:outline-brand-white"
       : "bg-brand-black text-brand-white focus-visible:outline-brand-black";
 
   const variantClasses =

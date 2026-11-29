@@ -6,4 +6,6 @@
 // target="_blank" rel="noopener noreferrer". (rel stops the Fitco tab from
 // controlling the Flux tab.) Button does this automatically; plain links
 // (like the Footer's) need it added.
-// Open question: confirm the exact links with the owner.
+
+export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
+export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";

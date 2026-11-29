@@ -6,7 +6,8 @@
   "hero": {
     "motto": "Échale mami, dale papi",
     "tagline": "Flux Fitness Studio in Puerto Escondido, Mexico.",
-    "cta": "Book a class"
+    "cta": "Book a class",
+    "imageAlt": "A rider on an indoor cycling bike at Flux Studio"
   },
   "video": {
     "title": "We Are Flux"
