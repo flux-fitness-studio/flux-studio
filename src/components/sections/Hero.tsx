@@ -23,9 +23,11 @@ export function Hero({ dict, image }: HeroProps) {
     // relative: lets the photo (fill) and the overlay sit inside this section.
     // bg-brand-black: without it, the overlay on the white page looks gray until the
     // photo loads.
+    // min-h-lvh: the tallest the screen gets on phones (browser bars hidden), so the
+    // next section never peeks out below the photo.
     <section
       data-dark
-      className="relative flex min-h-svh bg-brand-black text-brand-white"
+      className="relative flex min-h-lvh bg-brand-black text-brand-white"
     >
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
           sizes: the photo is 1.42x as wide as it's tall, so on a tall phone it's really
@@ -39,15 +41,17 @@ export function Hero({ dict, image }: HeroProps) {
         fill
         loading="eager"
         fetchPriority="high"
-        sizes="max(100vw, 142svh)"
+        sizes="max(100vw, 142lvh)"
         className="object-cover object-[35%_20%] md:object-[center_24%]"
       />
       {/* Dark overlay so the white text is readable on the photo. */}
       <div className="absolute inset-0 bg-brand-black/55" />
       {/* relative: keeps the text above the overlay.
           pb-[120px] (phones): moves the motto up a little, below the face.
+          h-svh: the part of the screen that's always visible on phones, so the motto
+          doesn't move down with the taller photo.
           md:pb-0: on desktop the motto sits in the middle of the screen. */}
-      <div className="relative flex w-full items-center justify-center px-gutter pb-[120px] md:px-gutter-lg md:pb-0">
+      <div className="relative flex h-svh w-full items-center justify-center px-gutter pb-[120px] md:px-gutter-lg md:pb-0">
         {/* block: each line of the motto is on its own line. The {" "} keeps a space
             between them for screen readers. Line 2 is brand sand. */}
         <Heading level={1} size="hero">
