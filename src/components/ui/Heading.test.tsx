@@ -1,6 +1,6 @@
 // TDD to-do list for Heading. Turn each it.todo into a real test, watch it fail,
 // then write the code (see CONTRIBUTING → TDD).
-import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Heading } from "./Heading";
 
@@ -15,6 +15,18 @@ describe("Heading", () => {
 
     render(<Heading level={3}>Yoga</Heading>);
     screen.getByRole("heading", { level: 3 });
+  });
+  it("uses the hero size only when asked", () => {
+    render(<Heading level={1}>Normal</Heading>);
+    render(
+      <Heading level={1} size="hero">
+        Big
+      </Heading>,
+    );
+    const normal = screen.getByRole("heading", { name: "Normal" });
+    const big = screen.getByRole("heading", { name: "Big" });
+    expect(normal.className).not.toContain("md:text-heading-hero-lg");
+    expect(big.className).toContain("md:text-heading-hero-lg");
   });
   it("renders its text", () => {
     render(<Heading>Classes</Heading>);

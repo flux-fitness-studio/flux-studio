@@ -46,10 +46,12 @@ Phone → desktop (desktop starts at 768px wide, Tailwind's `md:`).
 | Level | Phone | Desktop | Classes                               |
 | ----- | ----- | ------- | ------------------------------------- |
 | h1    | 48px  | 72px    | `text-heading-1 md:text-heading-1-lg` |
+| Hero  | 48px  | 96px    | `<Heading level={1} size="hero">`     |
 | h2    | 40px  | 64px    | `text-heading-2 md:text-heading-2-lg` |
 | h3    | 24px  | 32px    | `text-heading-3 md:text-heading-3-lg` |
 
-Line spacing is 1.05 for all levels (decided 2026-11-12); the same classes set it.
+Line spacing is 1.05 for all levels (decided 2026-11-12), except the Hero on
+desktop (0.95); the same classes set it.
 
 Use the `Heading` component instead of adding these classes by hand.
 
@@ -93,6 +95,8 @@ rules added 2026-11-28):
   (`hover:bg-brand-sand`), white keyboard focus ring
   (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
   ring so it stays visible on dark backgrounds)
+- **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
+  and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
   hover. (No secondary button appears on dark backgrounds in the mock-up; if
   needed later, style to be decided by the team.)
@@ -116,10 +120,10 @@ color would be invisible against the page: black for the default tone, white for
 
 - Corners: pills `rounded-full`, small `rounded-lg` (8px), cards `rounded-2xl`
   (16px)
-- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity)
+- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity). The Hero
+  uses 55%.
 - Divider lines: 1px sand, `border-brand-sand`
 
 ## Open questions
 
-- The mock-up's hero title is bigger than our h1 (58px phone, 136px desktop).
-  Give the hero its own size when it's built?
+None right now.

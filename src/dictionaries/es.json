@@ -4,10 +4,10 @@
     "description": "Flux Fitness Studio en Puerto Escondido, México. Aprovechamos el poder del ritmo y la energía para crear entrenamientos que transforman cuerpo y mente."
   },
   "hero": {
-    "motto": "Échale mami, dale papi",
+    "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
     "cta": "Reserva",
-    "imageAlt": "Una persona en una bicicleta de ciclismo indoor en Flux Studio"
+    "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Studio"
   },
   "video": {
     "title": "We Are Flux"
