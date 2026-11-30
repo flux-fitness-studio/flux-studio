@@ -1,8 +1,8 @@
 // Unit tests for the Video section: its title, the settings that let the video play
-// by itself (phones block it unless it's muted and inline), and waiting to load
-// until people scroll to it.
+// by itself (phones block it unless it's muted and inline), waiting until the rest
+// of the page has loaded, and the still photo that covers it until it plays.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
 import { Video } from "./Video";
 
@@ -69,9 +69,8 @@ describe("Video", () => {
     const { container } = render(
       <Video dict={en.video} src={src} poster={poster} />,
     );
-    expect(container.querySelector("video")?.hasAttribute("data-dark")).toBe(
-      true,
-    );
+    const video = container.querySelector("video");
+    expect(video?.closest("[data-dark]")).not.toBeNull();
   });
 
   it("can play by itself on phones: muted, looping and inline", () => {
@@ -84,29 +83,52 @@ describe("Video", () => {
     expect(video?.hasAttribute("playsinline")).toBe(true);
   });
 
-  it("doesn't download when the page opens", () => {
+  it("waits for the rest of the page to load", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
     const { container } = render(
       <Video dict={en.video} src={src} poster={poster} />,
     );
     const video = container.querySelector("video");
     expect(video?.getAttribute("preload")).toBe("none");
     expect(video?.autoplay).toBe(false);
-    act(() => scrollToVideo(false));
     expect(play).not.toHaveBeenCalled();
-  });
 
-  it("starts playing when people scroll to it, only once", () => {
-    render(<Video dict={en.video} src={src} poster={poster} />);
-    act(() => scrollToVideo(true));
+    act(() => {
+      window.dispatchEvent(new Event("load"));
+    });
     expect(play).toHaveBeenCalledTimes(1);
-    expect(disconnect).toHaveBeenCalled();
   });
 
-  it("shows a still photo until it plays", () => {
+  it("starts right away if the page has already loaded", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    render(<Video dict={en.video} src={src} poster={poster} />);
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries again when people scroll to it, in case the phone refused", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    render(<Video dict={en.video} src={src} poster={poster} />);
+    act(() => scrollToVideo(false));
+    expect(play).toHaveBeenCalledTimes(1);
+    act(() => scrollToVideo(true));
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the still photo on top until the video is really playing", () => {
     const { container } = render(
       <Video dict={en.video} src={src} poster={poster} />,
     );
-    const video = container.querySelector("video");
-    expect(video?.getAttribute("poster")).toBe(poster);
+    const video = container.querySelector("video")!;
+    const still = container.querySelector("img")!;
+    expect(decodeURIComponent(still.src)).toContain(poster);
+    expect(still.className).toContain("opacity-100");
+
+    // At 0 seconds, nothing has been drawn yet, so the photo has to stay.
+    fireEvent.timeUpdate(video);
+    expect(still.className).toContain("opacity-100");
+
+    video.currentTime = 0.2;
+    fireEvent.timeUpdate(video);
+    expect(still.className).toContain("opacity-0");
   });
 });
