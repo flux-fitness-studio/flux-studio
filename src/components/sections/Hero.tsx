@@ -21,10 +21,16 @@ interface HeroProps {
 export function Hero({ dict, image }: HeroProps) {
   return (
     // relative: lets the photo (fill) and the overlay sit inside this section.
-    <section data-dark className="relative flex min-h-svh text-brand-white">
+    // bg-brand-black: without it, the overlay on the white page looks gray until the
+    // photo loads.
+    <section
+      data-dark
+      className="relative flex min-h-svh bg-brand-black text-brand-white"
+    >
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
           sizes: the photo is 1.42x as wide as it's tall, so on a tall phone it's really
           142% of the screen height wide. 100vw alone would load one too small (blurry).
+          fetchPriority: tells the browser to load this before other things, like the video.
           object-[35%_20%]: phones show the person on the left.
           md:object-[center_24%]: wider screens show both, with their heads in view. */}
       <Image
@@ -32,6 +38,7 @@ export function Hero({ dict, image }: HeroProps) {
         alt={image.alt}
         fill
         loading="eager"
+        fetchPriority="high"
         sizes="max(100vw, 142svh)"
         className="object-cover object-[35%_20%] md:object-[center_24%]"
       />
