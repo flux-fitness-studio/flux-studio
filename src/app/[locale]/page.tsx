@@ -35,7 +35,11 @@ export default async function HomePage({ params }: HomePageProps) {
         }}
       />
       <FloatingButton href={fitcoScheduleUrl} label={dict.hero.cta} />
-      <Video dict={dict.video} src="/videos/landing-class.mp4" />
+      <Video
+        dict={dict.video}
+        src="/videos/landing-class.mp4"
+        poster="/images/landing-class-poster.webp"
+      />
     </main>
   );
 }
