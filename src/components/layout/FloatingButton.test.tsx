@@ -21,12 +21,22 @@ function getButton() {
   return screen.getByRole("link", { name: "Book a class" });
 }
 
+// Says how tall the button is. It sits 26px above the bottom of the 800px screen.
+function setButtonHeight(height: number) {
+  vi.spyOn(
+    HTMLAnchorElement.prototype,
+    "getBoundingClientRect",
+  ).mockReturnValue({ top: 800 - 26 - height, height } as DOMRect);
+}
+
 describe("FloatingButton", () => {
   beforeEach(() => {
     vi.stubGlobal("innerHeight", 800);
+    setButtonHeight(64); // desktop
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     document.querySelectorAll("[data-dark]").forEach((el) => el.remove());
   });
 
@@ -68,5 +78,20 @@ describe("FloatingButton", () => {
       window.dispatchEvent(new Event("scroll"));
     });
     expect(getButton().className).toContain("bg-brand-black");
+  });
+
+  // On phones the button is 48px tall, so its middle is at 800 - 26 - 24 = 750.
+  it("uses the middle of the phone-sized button, just past the dark section", () => {
+    setButtonHeight(48);
+    addDarkSection(0, 745);
+    render(<FloatingButton href="/en" label="Book a class" />);
+    expect(getButton().className).toContain("bg-brand-black");
+  });
+
+  it("uses the middle of the phone-sized button, just inside the dark section", () => {
+    setButtonHeight(48);
+    addDarkSection(0, 755);
+    render(<FloatingButton href="/en" label="Book a class" />);
+    expect(getButton().className).toContain("bg-brand-white/90");
   });
 });
