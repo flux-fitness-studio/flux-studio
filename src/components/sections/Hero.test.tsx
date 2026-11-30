@@ -53,9 +53,10 @@ describe("Hero", () => {
     const section = container.querySelector("section");
     expect(section?.className).toContain("bg-brand-black");
   });
-  it("fills the whole phone screen, even when the browser's bars are hidden", () => {
+  it("covers the whole phone screen, even behind the browser's bottom bar", () => {
     const { container } = render(<Hero dict={en.hero} image={image} />);
     const section = container.querySelector("section");
-    expect(section?.className).toContain("min-h-lvh");
+    expect(section?.className).toContain("min-h-[calc(100lvh+120px)]");
+    expect(section?.className).toContain("md:min-h-lvh");
   });
 });
