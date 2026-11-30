@@ -27,7 +27,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <Hero
         dict={dict.hero}
         image={{
-          src: "/images/hero-bike-class-no-logo.webp",
+          src: "/images/hero-dumbbell-plank.webp",
           alt: dict.hero.imageAlt,
         }}
       />

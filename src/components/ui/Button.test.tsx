@@ -47,6 +47,21 @@ describe("Button", () => {
     expect(link.className).toContain("text-brand-black");
   });
 
+  it("is taller on desktop when size is large, but not by default", () => {
+    render(
+      <>
+        <Button href="/en">Normal</Button>
+        <Button href="/en" size="large">
+          Large
+        </Button>
+      </>,
+    );
+    const normal = screen.getByRole("link", { name: "Normal" });
+    const large = screen.getByRole("link", { name: "Large" });
+    expect(normal.className).not.toContain("md:min-h-16");
+    expect(large.className).toContain("md:min-h-16");
+  });
+
   it("uses a sand hover and white focus ring on dark backgrounds", () => {
     render(
       <Button href="/en" tone="light">

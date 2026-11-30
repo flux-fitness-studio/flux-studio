@@ -1,6 +1,6 @@
 // 1. Hero: the first screen.
 // - Full-screen photo of the studio with a dark overlay
-// - The motto "Échale mami, dale papi" as the page's main heading (stays in
+// - The motto "Échale Mami Dale Papi" as the page's main heading (stays in
 //   Spanish on both languages)
 // - No tagline for now (it didn't look right). The text stays in the
 //   dictionaries as hero.tagline in case we bring it back.
@@ -25,31 +25,37 @@ interface HeroProps {
 export function Hero({ dict, image }: HeroProps) {
   return (
     // relative: lets the photo (fill) and the overlay sit inside this section.
-    // text-brand-white/85: white at 85%, a softer off-white like the BLOK site.
-    <section className="relative flex min-h-svh text-brand-white/85">
+    <section className="relative flex min-h-svh text-brand-white">
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
-          object-[center_20%]: on wide screens, keep the top of the photo (her face) in view. */}
+          sizes: the photo is 1.42x as wide as it's tall, so on a tall phone it's really
+          142% of the screen height wide. 100vw alone would load one too small (blurry).
+          object-[35%_20%]: phones show the person on the left.
+          md:object-[center_24%]: wider screens show both, with their heads in view. */}
       <Image
         src={image.src}
         alt={image.alt}
         fill
         loading="eager"
-        sizes="100vw"
-        className="object-cover object-[center_20%]"
+        sizes="max(100vw, 142svh)"
+        className="object-cover object-[35%_20%] md:object-[center_24%]"
       />
       {/* Dark overlay so the white text is readable on the photo. */}
-      <div className="absolute inset-0 bg-brand-black/50" />
+      <div className="absolute inset-0 bg-brand-black/55" />
       {/* relative: keeps the text above the overlay.
-          flex-col + items-center + text-center: everything is centered, like the BLOK site.
-          w-full: the content spans the whole width, so "center" means the middle of the screen. */}
-      <div className="relative flex w-full flex-col items-center px-gutter pb-section text-center md:px-gutter-lg md:pb-section-lg">
-        {/* flex-1: takes up all the spare height above the button, so the button is
-            pushed to the bottom. The motto is centered in that space, which puts it a
-            little above the middle of the screen (on purpose: it looks more centered). */}
+          flex-col + items-center: the motto and button are centered, like the BLOK site.
+          md:pt-[90px]: matches the space the button takes at the bottom (64px + 26px),
+          so on desktop the motto sits in the middle of the screen, below the faces. */}
+      <div className="relative flex w-full flex-col items-center px-gutter pb-section md:px-gutter-lg md:pt-[90px] md:pb-[26px]">
+        {/* flex-1: takes up the spare height, so the button is pushed to the bottom. */}
         <div className="flex flex-1 items-center">
-          <Heading level={1}>{dict.motto}</Heading>
+          {/* block: each line of the motto is on its own line. The {" "} keeps a space
+              between them for screen readers. Line 2 is brand sand. */}
+          <Heading level={1} size="hero">
+            <span className="block">{dict.motto[0]}</span>{" "}
+            <span className="block text-brand-sand">{dict.motto[1]}</span>
+          </Heading>
         </div>
-        <Button href={fitcoScheduleUrl} tone="light">
+        <Button href={fitcoScheduleUrl} tone="light" size="large">
           {dict.cta}
         </Button>
       </div>

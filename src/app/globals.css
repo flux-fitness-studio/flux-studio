@@ -33,6 +33,9 @@
    Each size's --line-height token is applied by the same class.
    1rem = 16px. */
 @theme {
+  /* Hero only: bigger on desktop, like the BLOK site (2026-11-30). */
+  --text-heading-hero-lg: 6rem; /* 96px */
+  --text-heading-hero-lg--line-height: 0.95;
   --text-heading-1: 3rem; /* 48px */
   --text-heading-1--line-height: 1.05;
   --text-heading-1-lg: 4.5rem; /* 72px */
