@@ -56,12 +56,12 @@ export function Video({ dict, src, poster }: VideoProps) {
     <>
       {/* The video is outside Section, whose side padding and max width would stop
           it from filling the whole width.
-          aspect-video (phones) and h-[670px] (desktop, like the BLOK site) save the
-          space before the video loads, so the page doesn't jump.
+          h-[340px] (phones, almost square) and h-[670px] (desktop), like the BLOK site.
+          Set heights save the space before the video loads, so the page doesn't jump.
           data-dark: tells FloatingButton to be white over it. */}
       <div
         data-dark
-        className="relative aspect-video w-full overflow-hidden bg-brand-black md:aspect-auto md:h-[670px]"
+        className="relative h-[340px] w-full overflow-hidden bg-brand-black md:h-[670px]"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.
             muted + playsInline: without them, phones won't play it by itself.
@@ -82,12 +82,13 @@ export function Video({ dict, src, poster }: VideoProps) {
         />
         {/* Our own photo instead of the video's poster setting: browsers drop that one
             as soon as the video starts, before there's a frame to show (a black flash).
-            alt="": decoration, like the video. */}
+            alt="": decoration, like the video.
+            sizes: the video is 16:9, so at 340px tall it's 605px wide (670px: 1192px), with the sides cut off. */}
         <Image
           src={poster}
           alt=""
           fill
-          sizes="100vw"
+          sizes="(min-width: 768px) max(100vw, 1192px), max(100vw, 605px)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
       </div>
