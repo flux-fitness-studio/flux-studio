@@ -131,4 +131,13 @@ describe("Video", () => {
     fireEvent.timeUpdate(video);
     expect(still.className).toContain("opacity-0");
   });
+
+  it("is 340px tall on phones and 670px on desktop", () => {
+    const { container } = render(
+      <Video dict={en.video} src={src} poster={poster} />,
+    );
+    const frame = container.querySelector("video")?.closest("[data-dark]");
+    expect(frame?.className).toContain("h-[340px]");
+    expect(frame?.className).toContain("md:h-[670px]");
+  });
 });
