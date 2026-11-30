@@ -8,6 +8,7 @@
 
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/sections/Hero";
+import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
@@ -31,6 +32,7 @@ export default async function HomePage({ params }: HomePageProps) {
           alt: dict.hero.imageAlt,
         }}
       />
+      <Video dict={dict.video} src="/videos/landing-class.mp4" />
     </main>
   );
 }
