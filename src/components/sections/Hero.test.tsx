@@ -3,7 +3,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
-import { fitcoScheduleUrl } from "@/lib/site";
 import { Hero } from "./Hero";
 
 // Test photo: the hero image in public/images and its description (alt text).
@@ -25,17 +24,20 @@ describe("Hero", () => {
     expect(line2.className).toContain("block");
     expect(line2.className).toContain("text-brand-sand");
   });
-  it("uses the hero heading size and the large button", () => {
+  it("uses the hero heading size", () => {
     render(<Hero dict={en.hero} image={image} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.className).toContain("md:text-heading-hero-lg");
-    const link = screen.getByRole("link", { name: en.hero.cta });
-    expect(link.className).toContain("md:min-h-16");
   });
-  it("has a Book a class button linking to the Fitco schedule", () => {
+  it("is marked as dark, so the floating button turns white over it", () => {
+    const { container } = render(<Hero dict={en.hero} image={image} />);
+    expect(container.querySelector("section")?.hasAttribute("data-dark")).toBe(
+      true,
+    );
+  });
+  it("leaves the Book a class button to FloatingButton", () => {
     render(<Hero dict={en.hero} image={image} />);
-    const link = screen.getByRole("link", { name: en.hero.cta });
-    expect(link.getAttribute("href")).toBe(fitcoScheduleUrl);
+    expect(screen.queryByRole("link")).toBeNull();
   });
   it("shows the studio photo with alt text", () => {
     render(<Hero dict={en.hero} image={image} />);

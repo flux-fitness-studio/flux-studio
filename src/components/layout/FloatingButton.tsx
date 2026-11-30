@@ -1,0 +1,58 @@
+"use client";
+// FloatingButton: the main "Book a class" button. It stays at the bottom of the
+// screen while the page scrolls (like the BLOK site).
+// - White over dark sections and photos, black over light ones
+// - Mark anything dark with data-dark so the button knows (e.g. the Hero)
+// "use client" because it follows the scroll position, which only exists in the
+// visitor's browser.
+// Tests to write first: FloatingButton.test.tsx
+
+import { useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/Button";
+
+// How far the middle of the button is from the bottom of the screen (px):
+// the 26px gap + half of its 64px height.
+const buttonMiddle = 58;
+
+// Is there a dark section behind the middle of the button?
+function isOverDark(): boolean {
+  const y = window.innerHeight - buttonMiddle;
+  return [...document.querySelectorAll("[data-dark]")].some((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return top <= y && bottom >= y;
+  });
+}
+
+// Checks again whenever the page scrolls or the window changes size.
+function subscribe(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener("scroll", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+
+interface FloatingButtonProps {
+  href: string;
+  label: string;
+}
+
+export function FloatingButton({ href, label }: FloatingButtonProps) {
+  // useSyncExternalStore: React's hook for following something outside React (here,
+  // scrolling). The last argument is the answer on the server, where there's no
+  // screen: the page starts on the dark Hero, so true.
+  const overDark = useSyncExternalStore(subscribe, isOverDark, () => true);
+
+  return (
+    // The wrapper is as wide as the screen, so pointer-events-none lets clicks
+    // beside the button reach the page. The button turns them back on.
+    <div className="pointer-events-none fixed inset-x-0 bottom-[26px] z-10 flex justify-center">
+      <div className="pointer-events-auto">
+        <Button href={href} tone={overDark ? "light" : "dark"} size="large">
+          {label}
+        </Button>
+      </div>
+    </div>
+  );
+}

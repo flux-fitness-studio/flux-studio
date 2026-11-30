@@ -7,9 +7,11 @@
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/03-layouts-and-pages.md
 
 import { notFound } from "next/navigation";
+import { FloatingButton } from "@/components/layout/FloatingButton";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
+import { fitcoScheduleUrl } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -32,6 +34,7 @@ export default async function HomePage({ params }: HomePageProps) {
           alt: dict.hero.imageAlt,
         }}
       />
+      <FloatingButton href={fitcoScheduleUrl} label={dict.hero.cta} />
       <Video dict={dict.video} src="/videos/landing-class.mp4" />
     </main>
   );

@@ -4,16 +4,12 @@
 //   Spanish on both languages)
 // - No tagline for now (it didn't look right). The text stays in the
 //   dictionaries as hero.tagline in case we bring it back.
-// - The main button: "Book a class", linking to the Fitco schedule
-//   (the link lives in src/lib/site.ts)
-// Fitco links (booking and payment) open in a new browser tab. Button already
-// does this for any outside link, so there's nothing to add here.
+// - The main button ("Book a class") is FloatingButton, in components/layout.
+//   data-dark tells it this section is dark.
 // Tests to write first: Hero.test.tsx
 
 import Image from "next/image";
 import { Heading } from "@/components/ui/Heading";
-import { Button } from "@/components/ui/Button";
-import { fitcoScheduleUrl } from "@/lib/site";
 import type { Dictionary } from "@/lib/i18n";
 
 interface HeroProps {
@@ -25,7 +21,7 @@ interface HeroProps {
 export function Hero({ dict, image }: HeroProps) {
   return (
     // relative: lets the photo (fill) and the overlay sit inside this section.
-    <section className="relative flex min-h-svh text-brand-white">
+    <section data-dark className="relative flex min-h-svh text-brand-white">
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
           sizes: the photo is 1.42x as wide as it's tall, so on a tall phone it's really
           142% of the screen height wide. 100vw alone would load one too small (blurry).
@@ -42,22 +38,15 @@ export function Hero({ dict, image }: HeroProps) {
       {/* Dark overlay so the white text is readable on the photo. */}
       <div className="absolute inset-0 bg-brand-black/55" />
       {/* relative: keeps the text above the overlay.
-          flex-col + items-center: the motto and button are centered, like the BLOK site.
-          md:pt-[90px]: matches the space the button takes at the bottom (64px + 26px),
-          so on desktop the motto sits in the middle of the screen, below the faces. */}
-      <div className="relative flex w-full flex-col items-center px-gutter pb-section md:px-gutter-lg md:pt-[90px] md:pb-[26px]">
-        {/* flex-1: takes up the spare height, so the button is pushed to the bottom. */}
-        <div className="flex flex-1 items-center">
-          {/* block: each line of the motto is on its own line. The {" "} keeps a space
-              between them for screen readers. Line 2 is brand sand. */}
-          <Heading level={1} size="hero">
-            <span className="block">{dict.motto[0]}</span>{" "}
-            <span className="block text-brand-sand">{dict.motto[1]}</span>
-          </Heading>
-        </div>
-        <Button href={fitcoScheduleUrl} tone="light" size="large">
-          {dict.cta}
-        </Button>
+          pb-[120px] (phones): moves the motto up a little, below the face.
+          md:pb-0: on desktop the motto sits in the middle of the screen. */}
+      <div className="relative flex w-full items-center justify-center px-gutter pb-[120px] md:px-gutter-lg md:pb-0">
+        {/* block: each line of the motto is on its own line. The {" "} keeps a space
+            between them for screen readers. Line 2 is brand sand. */}
+        <Heading level={1} size="hero">
+          <span className="block">{dict.motto[0]}</span>{" "}
+          <span className="block text-brand-sand">{dict.motto[1]}</span>
+        </Heading>
       </div>
     </section>
   );
