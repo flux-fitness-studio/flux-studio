@@ -43,4 +43,14 @@ describe("Hero", () => {
     render(<Hero dict={en.hero} image={image} />);
     screen.getByRole("img", { name: image.alt });
   });
+  it("loads the photo before other things on the page", () => {
+    render(<Hero dict={en.hero} image={image} />);
+    const photo = screen.getByRole("img", { name: image.alt });
+    expect(photo.getAttribute("fetchpriority")).toBe("high");
+  });
+  it("is black, not gray, while the photo loads", () => {
+    const { container } = render(<Hero dict={en.hero} image={image} />);
+    const section = container.querySelector("section");
+    expect(section?.className).toContain("bg-brand-black");
+  });
 });
