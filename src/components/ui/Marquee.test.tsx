@@ -3,8 +3,25 @@ import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
 
+function stubReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)" ? matches : false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 describe("Marquee", () => {
   beforeEach(() => {
+    stubReducedMotion(false);
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -108,5 +125,27 @@ describe("Marquee", () => {
       </Marquee>,
     );
     expect(isTrackPaused(getTrack())).toBe(false);
+  });
+
+  it("disables animation and falls back to a keyboard-scrollable row when prefers-reduced-motion is reduce", () => {
+    stubReducedMotion(true);
+
+    const { container } = render(
+      <Marquee>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+
+    const wrapper = container.firstElementChild as HTMLElement | null;
+    expect(wrapper?.className).toContain("overflow-x-auto");
+    expect(wrapper?.getAttribute("tabindex")).toBe("0");
+
+    const hasMarqueeAnimation = Array.from(
+      container.querySelectorAll("*"),
+    ).some((el) =>
+      (el.getAttribute("class") ?? "").includes("animate-[marquee"),
+    );
+    expect(hasMarqueeAnimation).toBe(false);
   });
 });
