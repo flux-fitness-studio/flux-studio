@@ -72,4 +72,41 @@ describe("Marquee", () => {
     const wrapper = container.firstElementChild as HTMLElement | null;
     expect(wrapper?.className).toMatch(/mask-/);
   });
+
+  it("pauses the marquee when paused={true} and runs by default", () => {
+    const { container, rerender } = render(
+      <Marquee>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+
+    const getTrack = () =>
+      container.querySelector('[aria-hidden="true"]')
+        ?.parentElement as HTMLElement | null;
+
+    const isTrackPaused = (track: HTMLElement | null) =>
+      Boolean(
+        track?.className.includes("[animation-play-state:paused]") ||
+        track?.style.animationPlayState === "paused",
+      );
+
+    expect(isTrackPaused(getTrack())).toBe(false);
+
+    rerender(
+      <Marquee paused={true}>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+    expect(isTrackPaused(getTrack())).toBe(true);
+
+    rerender(
+      <Marquee paused={false}>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+    expect(isTrackPaused(getTrack())).toBe(false);
+  });
 });
