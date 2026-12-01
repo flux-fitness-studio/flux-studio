@@ -53,4 +53,34 @@ describe("Section", () => {
     const section = container.querySelector("section");
     expect(section?.getAttribute("id")).toBe("classes");
   });
+
+  // FloatingButton looks for data-dark, to turn white over dark sections.
+  it("is marked as dark only when its background is black", () => {
+    const { container: black } = render(
+      <Section background="black">
+        <p>Black content</p>
+      </Section>,
+    );
+    expect(black.querySelector("section")?.hasAttribute("data-dark")).toBe(
+      true,
+    );
+
+    const { container: sand } = render(
+      <Section background="sand">
+        <p>Sand content</p>
+      </Section>,
+    );
+    expect(sand.querySelector("section")?.hasAttribute("data-dark")).toBe(
+      false,
+    );
+
+    const { container: white } = render(
+      <Section>
+        <p>White content</p>
+      </Section>,
+    );
+    expect(white.querySelector("section")?.hasAttribute("data-dark")).toBe(
+      false,
+    );
+  });
 });
