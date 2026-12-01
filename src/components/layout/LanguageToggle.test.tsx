@@ -10,5 +10,11 @@ describe("LanguageToggle", () => {
     expect(en.getAttribute("href")).toBe("/en");
     expect(es.getAttribute("href")).toBe("/es");
   });
-  it.todo("marks the current language with aria-current");
+  it("marks the current language with aria-current", () => {
+    render(<LanguageToggle locale="en" />);
+    screen.getByRole("link", { name: "EN", current: "page" });
+
+    render(<LanguageToggle locale="es" />);
+    screen.getByRole("link", { name: "ES", current: "page" });
+  });
 });
