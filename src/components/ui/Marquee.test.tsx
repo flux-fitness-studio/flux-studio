@@ -1,22 +1,61 @@
-// Unit tests for the Marquee component.
+// Unit tests for Marquee covering screen-reader deduplication (aria-hidden on
+// the duplicate loop), 70px/s duration sizing, faded edges, paused state, and
+// prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
 
-function stubReducedMotion(matches: boolean) {
+type ChangeListener = (event: MediaQueryListEvent) => void;
+
+function stubReducedMotion(initialMatches: boolean) {
+  const listeners = new Set<ChangeListener>();
+  const mediaQueryList = {
+    matches: initialMatches,
+    media: "(prefers-reduced-motion: reduce)",
+    onchange: null,
+    addEventListener: vi.fn((event: string, listener: ChangeListener) => {
+      if (event === "change") listeners.add(listener);
+    }),
+    removeEventListener: vi.fn((event: string, listener: ChangeListener) => {
+      if (event === "change") listeners.delete(listener);
+    }),
+    addListener: vi.fn((listener: ChangeListener) => {
+      listeners.add(listener);
+    }),
+    removeListener: vi.fn((listener: ChangeListener) => {
+      listeners.delete(listener);
+    }),
+    dispatchEvent: vi.fn(),
+  };
+
   vi.stubGlobal(
     "matchMedia",
-    vi.fn().mockImplementation((query: string) => ({
-      matches: query === "(prefers-reduced-motion: reduce)" ? matches : false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
+    vi.fn().mockImplementation((query: string) =>
+      query === "(prefers-reduced-motion: reduce)"
+        ? mediaQueryList
+        : {
+            matches: false,
+            media: query,
+            onchange: null,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+          },
+    ),
   );
+
+  return (nextMatches: boolean) => {
+    mediaQueryList.matches = nextMatches;
+    const event = {
+      matches: nextMatches,
+      media: "(prefers-reduced-motion: reduce)",
+    } as MediaQueryListEvent;
+    act(() => {
+      listeners.forEach((listener) => listener(event));
+    });
+  };
 }
 
 describe("Marquee", () => {
@@ -127,25 +166,61 @@ describe("Marquee", () => {
     expect(isTrackPaused(getTrack())).toBe(false);
   });
 
-  it("disables animation and falls back to a keyboard-scrollable row when prefers-reduced-motion is reduce", () => {
-    stubReducedMotion(true);
+  it("toggles between animated loop and accessible scrollable row when prefers-reduced-motion changes", () => {
+    const setReducedMotion = stubReducedMotion(false);
 
-    const { container } = render(
+    const { container, rerender } = render(
       <Marquee>
         <h3>Pilates</h3>
         <h3>Sculpt</h3>
       </Marquee>,
     );
 
-    const wrapper = container.firstElementChild as HTMLElement | null;
-    expect(wrapper?.className).toContain("overflow-x-auto");
-    expect(wrapper?.getAttribute("tabindex")).toBe("0");
+    const hasMarqueeAnimation = () =>
+      Array.from(container.querySelectorAll("*")).some((el) =>
+        (el.getAttribute("class") ?? "").includes("animate-[marquee"),
+      );
 
-    const hasMarqueeAnimation = Array.from(
-      container.querySelectorAll("*"),
-    ).some((el) =>
-      (el.getAttribute("class") ?? "").includes("animate-[marquee"),
+    const getWrapper = () => container.firstElementChild as HTMLElement | null;
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(getWrapper()?.getAttribute("tabindex")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(hasMarqueeAnimation()).toBe(true);
+
+    // Live 'change' event switches the mounted Marquee to reduced-motion mode.
+    setReducedMotion(true);
+
+    const reducedWrapper = getWrapper();
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(reducedWrapper?.className).toContain("overflow-x-auto");
+    expect(reducedWrapper?.getAttribute("tabindex")).toBe("0");
+    const defaultRegion = screen.getByRole("region", {
+      name: "Scrolling content",
+    });
+    expect(defaultRegion.getAttribute("tabindex")).toBe("0");
+    expect(hasMarqueeAnimation()).toBe(false);
+
+    rerender(
+      <Marquee ariaLabel="Studio classes">
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
     );
-    expect(hasMarqueeAnimation).toBe(false);
+    const labeledRegion = screen.getByRole("region", {
+      name: "Studio classes",
+    });
+    expect(labeledRegion.getAttribute("tabindex")).toBe("0");
+    expect(getWrapper()?.className).toContain("overflow-x-auto");
+
+    // Toggling reduced-motion back off restores the animated loop.
+    setReducedMotion(false);
+
+    const restoredWrapper = getWrapper();
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(restoredWrapper?.className).toContain("overflow-hidden");
+    expect(restoredWrapper?.className).toMatch(/mask-/);
+    expect(restoredWrapper?.getAttribute("tabindex")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(hasMarqueeAnimation()).toBe(true);
   });
 });
