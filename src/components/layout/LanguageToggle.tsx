@@ -3,3 +3,19 @@
 // decided 2026-11-12). EN links to /en, ES links to /es.
 // Later: keep the visitor on the same page when they switch.
 // Tests to write first: LanguageToggle.test.tsx
+
+import Link from "next/link";
+
+type LanguageToggleProps = {
+  locale: string;
+};
+
+export function LanguageToggle({ locale }: LanguageToggleProps) {
+  return (
+    <div>
+      <Link href="/en">EN</Link>
+      <span>/</span>
+      <Link href="/es">ES</Link>
+    </div>
+  );
+}
