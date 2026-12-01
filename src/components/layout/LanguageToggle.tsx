@@ -13,9 +13,13 @@ type LanguageToggleProps = {
 export function LanguageToggle({ locale }: LanguageToggleProps) {
   return (
     <div>
-      <Link href="/en">EN</Link>
+      <Link href="/en" aria-current={locale === "en" ? "page" : undefined}>
+        EN
+      </Link>
       <span>/</span>
-      <Link href="/es">ES</Link>
+      <Link href="/es" aria-current={locale === "es" ? "page" : undefined}>
+        ES
+      </Link>
     </div>
   );
 }
