@@ -1,19 +1,66 @@
 // Marquee: horizontally scrolling loop for repeating content.
-// Renders children twice so the track loops seamlessly; the duplicated copy is
-// hidden from screen readers with aria-hidden="true".
+// Measures one copy's width so the scroll speed stays at 70px/s regardless of
+// card count or size, fades the left and right edges, and hides the
+// duplicated loop copy from screen readers with aria-hidden="true".
 // Tests to write first: Marquee.test.tsx
+"use client";
 
-import type { ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+
+const SPEED_PX_PER_SECOND = 70;
 
 type MarqueeProps = {
   children: ReactNode;
 };
 
 export function Marquee({ children }: MarqueeProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    const updateDuration = (width: number) => {
+      if (width > 0) {
+        setDuration(width / SPEED_PX_PER_SECOND);
+      }
+    };
+
+    updateDuration(el.getBoundingClientRect().width);
+
+    if (typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        updateDuration(entry.contentRect.width);
+      }
+    });
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const trackStyle = duration
+    ? ({ "--marquee-duration": `${duration}s` } as CSSProperties)
+    : undefined;
+
   return (
-    <div className="overflow-hidden">
-      <div className="flex w-max animate-[marquee_var(--marquee-duration,20s)_linear_infinite]">
-        <div className="flex shrink-0">{children}</div>
+    <div className="overflow-hidden mask-x-from-90%">
+      <div
+        style={trackStyle}
+        className="flex w-max animate-[marquee_var(--marquee-duration,20s)_linear_infinite]"
+      >
+        <div ref={contentRef} className="flex shrink-0">
+          {children}
+        </div>
         <div className="flex shrink-0" aria-hidden="true">
           {children}
         </div>
