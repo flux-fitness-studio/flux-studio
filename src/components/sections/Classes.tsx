@@ -7,6 +7,8 @@
 //   { name, image, imageAlt }. The photos are in public/images/classes/.
 // - They stay in the repo for launch, not Sanity. To rename a class or swap a
 //   photo, edit en.json and es.json (and the file in public/images/classes/).
-// - No description or button on the cards. A full classes page may come later.
-// Will need a ClassCard component in components/ui (ask the team first).
+// - No description or button on the cards. A full classes page comes after the
+//   landing page launches, with more about each class.
+// Each card is a ClassCard component in components/ui/ClassCard.tsx (built in
+// FLU-46), so the classes page can reuse it later.
 // Tests to write first: Classes.test.tsx
