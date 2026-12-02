@@ -38,14 +38,15 @@ week, when `dev` is merged into `main`)
 
 ## Docs
 
-| File                                                           | What it covers                                                                  |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)                                         | Rules for AI coding agents (approval first, workflow, TDD)                      |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                             | How we work: Git workflow, formatting, TDD, styling, and components             |
-| [docs/NEXTJS_FOR_REACT_DEVS.md](docs/NEXTJS_FOR_REACT_DEVS.md) | **New to Next.js? Start here.** How it differs from React + Express (SkillSync) |
-| [docs/TECH_STACK.md](docs/TECH_STACK.md)                       | Each tool and why it was picked                                                 |
-| [docs/ROADMAP.md](docs/ROADMAP.md)                             | Phases: learn → MVP landing page → AI layer → full feature set                  |
-| [docs/BRAND.md](docs/BRAND.md)                                 | Colors and fonts                                                                |
+| File                                                           | What it covers                                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                                         | Rules for AI coding agents (approval first, workflow, TDD)                             |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                             | How we work: Git workflow, formatting, TDD, styling, and components                    |
+| [docs/NEXTJS_FOR_REACT_DEVS.md](docs/NEXTJS_FOR_REACT_DEVS.md) | **New to Next.js? Start here.** How it differs from React + Express (SkillSync)        |
+| [docs/TECH_STACK.md](docs/TECH_STACK.md)                       | Each tool and why it was picked                                                        |
+| [docs/SANITY.md](docs/SANITY.md)                               | How content gets from Sanity to components (top box), then how the Studio's forms work |
+| [docs/ROADMAP.md](docs/ROADMAP.md)                             | Phases: learn → MVP landing page → AI layer → full feature set                         |
+| [docs/BRAND.md](docs/BRAND.md)                                 | Colors and fonts                                                                       |
 
 ## Stack at a glance
 
