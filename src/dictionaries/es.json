@@ -25,7 +25,39 @@
   "classes": {
     "label": "Clases",
     "title": "Nuestras disciplinas",
-    "intro": "Ofrecemos clases en español e inglés."
+    "intro": "Ofrecemos clases en español e inglés.",
+    "items": [
+      {
+        "name": "Bike & Beats",
+        "image": "/images/classes/bike-and-beats-1.jpg",
+        "imageAlt": "Una persona de pie en una bicicleta de ciclismo indoor en un estudio oscuro con luz azul"
+      },
+      {
+        "name": "Strength & Tempo",
+        "image": "/images/classes/strength-and-tempo-1.jpg",
+        "imageAlt": "Dos personas haciendo plancha sobre mancuernas"
+      },
+      {
+        "name": "Sculpt & Pulse",
+        "image": "/images/classes/sculpt-and-pulse-1.jpg",
+        "imageAlt": "Una persona haciendo plancha sobre un tapete en un estudio luminoso"
+      },
+      {
+        "name": "Bike & Beats",
+        "image": "/images/classes/bike-and-beats-2.jpg",
+        "imageAlt": "Una persona sonriendo en una bicicleta de ciclismo indoor, con el cabello en movimiento"
+      },
+      {
+        "name": "Strength & Tempo",
+        "image": "/images/classes/strength-and-tempo-2.jpg",
+        "imageAlt": "Una persona en plancha lateral, levantando una mancuerna"
+      },
+      {
+        "name": "Sculpt & Pulse",
+        "image": "/images/classes/sculpt-and-pulse-2.jpg",
+        "imageAlt": "Una persona en equilibrio sobre un tapete con un aro de pilates"
+      }
+    ]
   },
   "coaches": {
     "label": "Instructores",
