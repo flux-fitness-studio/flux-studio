@@ -1,5 +1,6 @@
-// Unit tests for Marquee covering screen-reader deduplication (aria-hidden on
-// the duplicate loop), 70px/s duration sizing, faded edges, paused state, and
+// Unit tests for Marquee covering screen-reader and focus deduplication
+// (aria-hidden and inert on duplicate copies), 70px/s duration sizing, short-row
+// repetition on wide containers, faded edges, paused state, and
 // prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
@@ -102,9 +103,10 @@ describe("Marquee", () => {
     expect(screen.getAllByRole("heading", { name: "Pilates" })).toHaveLength(1);
     expect(screen.getAllByRole("heading", { name: "Sculpt" })).toHaveLength(1);
 
-    // A duplicated copy exists in the DOM for the seamless loop, hidden from assistive tech.
+    // A duplicated copy exists in the DOM for the seamless loop, hidden from assistive tech and focus.
     const hiddenCopy = container.querySelector('[aria-hidden="true"]');
     expect(hiddenCopy).not.toBeNull();
+    expect(hiddenCopy?.hasAttribute("inert")).toBe(true);
     expect(hiddenCopy?.textContent).toContain("Pilates");
     expect(hiddenCopy?.textContent).toContain("Sculpt");
   });
@@ -178,7 +180,9 @@ describe("Marquee", () => {
 
     const hasMarqueeAnimation = () =>
       Array.from(container.querySelectorAll("*")).some((el) =>
-        (el.getAttribute("class") ?? "").includes("animate-[marquee"),
+        (el.getAttribute("class") ?? "").includes(
+          "motion-safe:animate-[marquee",
+        ),
       );
 
     const getWrapper = () => container.firstElementChild as HTMLElement | null;
@@ -222,5 +226,54 @@ describe("Marquee", () => {
     expect(restoredWrapper?.getAttribute("tabindex")).toBeNull();
     expect(screen.queryByRole("region")).toBeNull();
     expect(hasMarqueeAnimation()).toBe(true);
+  });
+
+  it("repeats inert aria-hidden copies to cover wide containers while keeping 70px/s speed", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        private callback: ResizeObserverCallback;
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
+        observe(target: Element) {
+          const isOuterWrapper = target.className.includes("overflow-hidden");
+          const width = isOuterWrapper ? 1000 : 350;
+          this.callback(
+            [
+              {
+                target,
+                contentRect: { width } as DOMRectReadOnly,
+              } as ResizeObserverEntry,
+            ],
+            this as unknown as ResizeObserver,
+          );
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+
+    const { container } = render(
+      <Marquee>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+
+    // Screen readers still see only one copy of each item.
+    expect(screen.getAllByRole("heading", { name: "Pilates" })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { name: "Sculpt" })).toHaveLength(1);
+
+    // 1000px container / 350px content = 3 copies per half (6 total: 1 primary + 5 hidden inert).
+    const hiddenCopies = container.querySelectorAll('[aria-hidden="true"]');
+    expect(hiddenCopies).toHaveLength(5);
+    hiddenCopies.forEach((copy) => {
+      expect(copy.hasAttribute("inert")).toBe(true);
+    });
+
+    // Half-track width is 3 * 350 = 1050px, so at 70px/s duration is 15s.
+    const track = hiddenCopies[0]?.parentElement as HTMLElement | null;
+    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("15s");
   });
 });

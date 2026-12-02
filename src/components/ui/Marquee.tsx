@@ -1,10 +1,14 @@
 // Marquee: continuous horizontal loop for repeating content (no pause on hover,
 // no prev/next buttons).
-// - Measures one copy's width so the scroll speed stays at 70px/s
+// - Measures the outer container and primary group widths (updating via
+//   ResizeObserver) so short rows repeat enough inert copies to cover wide
+//   containers without gaps and scroll speed stays constant at 70px/s
 // - Fades the left and right edges with a CSS mask
 // - Pauses movement when paused={true} (defaults to false)
-// - Hides the duplicated loop copy from screen readers with aria-hidden="true"
-// - Falls back to a keyboard-scrollable region (with ariaLabel) when
+// - Marks duplicated loop copies with aria-hidden="true" and inert so screen
+//   readers and keyboard focus only visit the primary items once
+// - Uses motion-safe: animation to avoid a pre-hydration motion flash and falls
+//   back to a keyboard-scrollable region (with ariaLabel) when
 //   prefers-reduced-motion is reduce
 "use client";
 
@@ -86,7 +90,9 @@ type MarqueeProps = {
 };
 
 export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const [repeatCount, setRepeatCount] = useState(1);
   const [duration, setDuration] = useState<number | null>(null);
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -97,26 +103,39 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
   useEffect(() => {
     if (prefersReducedMotion) return;
 
-    const el = contentRef.current;
-    if (!el) return;
+    const containerEl = containerRef.current;
+    const contentEl = contentRef.current;
+    if (!containerEl || !contentEl) return;
 
-    const updateDuration = (width: number) => {
-      if (width > 0) {
-        setDuration(width / SPEED_PX_PER_SECOND);
-      }
+    let containerWidth = containerEl.getBoundingClientRect().width;
+    let contentWidth = contentEl.getBoundingClientRect().width;
+
+    const updateMetrics = () => {
+      if (contentWidth <= 0) return;
+      const copies =
+        containerWidth > 0
+          ? Math.max(1, Math.ceil(containerWidth / contentWidth))
+          : 1;
+      setRepeatCount(copies);
+      setDuration((copies * contentWidth) / SPEED_PX_PER_SECOND);
     };
 
-    updateDuration(el.getBoundingClientRect().width);
+    updateMetrics();
 
     if (typeof ResizeObserver === "undefined") return;
 
     const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (entry) {
-        updateDuration(entry.contentRect.width);
+      for (const entry of entries) {
+        if (entry.target === containerEl) {
+          containerWidth = entry.contentRect.width;
+        } else if (entry.target === contentEl) {
+          contentWidth = entry.contentRect.width;
+        }
       }
+      updateMetrics();
     });
-    observer.observe(el);
+    observer.observe(containerEl);
+    observer.observe(contentEl);
 
     return () => observer.disconnect();
   }, [prefersReducedMotion]);
@@ -127,6 +146,7 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
 
   return (
     <div
+      ref={containerRef}
       tabIndex={prefersReducedMotion ? 0 : undefined}
       role={prefersReducedMotion ? "region" : undefined}
       aria-label={
@@ -143,7 +163,7 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
         className={
           prefersReducedMotion
             ? "flex w-max"
-            : `flex w-max animate-[marquee_var(--marquee-duration,20s)_linear_infinite] ${
+            : `flex w-max motion-safe:animate-[marquee_var(--marquee-duration,20s)_linear_infinite] ${
                 paused ? "[animation-play-state:paused]" : ""
               }`
         }
@@ -151,11 +171,12 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
         <div ref={contentRef} className="flex shrink-0">
           {children}
         </div>
-        {!prefersReducedMotion && (
-          <div className="flex shrink-0" aria-hidden="true">
-            {children}
-          </div>
-        )}
+        {!prefersReducedMotion &&
+          Array.from({ length: repeatCount * 2 - 1 }, (_, index) => (
+            <div key={index} className="flex shrink-0" aria-hidden="true" inert>
+              {children}
+            </div>
+          ))}
       </div>
     </div>
   );
