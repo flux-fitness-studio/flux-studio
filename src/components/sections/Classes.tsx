@@ -9,6 +9,7 @@
 //   photo, edit en.json and es.json (and the file in public/images/classes/).
 // - No description or button on the cards. A full classes page comes after the
 //   landing page launches, with more about each class.
-// Each card is a ClassCard component in components/ui/ClassCard.tsx (built in
-// FLU-46), so the classes page can reuse it later.
+// The cards are built right here in Classes.tsx, not as a separate component:
+// they're only used in this section, and the classes page will have its own
+// layout.
 // Tests to write first: Classes.test.tsx
