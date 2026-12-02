@@ -1,12 +1,13 @@
-// Discipline: one kind of fitness class (like Indoor Cycling), in both languages.
+// Class: one kind of fitness class (like Indoor Cycling), in both languages.
 // - English and Spanish each have their own tab
 // - The photo and the order are shared, so they're entered once
-// Tests to write first: discipline.test.ts
+// Tests to write first: class.test.ts
+// The variable is classType, not class, because `class` is a reserved word in JavaScript.
 import { defineField, defineType } from "sanity";
 
-export const disciplineType = defineType({
-  name: "discipline",
-  title: "Discipline",
+export const classType = defineType({
+  name: "class",
+  title: "Class",
   type: "document",
   // The tabs at the top of the form.
   groups: [
@@ -78,7 +79,7 @@ export const disciplineType = defineType({
       validation: (rule) => rule.required().integer(),
     }),
   ],
-  // How each discipline looks in the Studio's list.
+  // How each class looks in the Studio's list.
   preview: {
     select: { title: "nameEn", subtitle: "nameEs", media: "image" },
   },

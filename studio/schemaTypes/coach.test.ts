@@ -16,7 +16,7 @@ function isRequired(name: string) {
 }
 
 describe("Coach form", () => {
-  it.each(["name", "portrait", "disciplines", "order"])(
+  it.each(["name", "portrait", "classes", "order"])(
     "has a required %s field",
     (name) => {
       expect(isRequired(name)).toBe(true);
@@ -31,11 +31,11 @@ describe("Coach form", () => {
     ]);
   });
 
-  it("picks disciplines from the Discipline entries", () => {
-    const disciplines = getField("disciplines") as {
+  it("picks classes from the Class entries", () => {
+    const classes = getField("classes") as {
       of?: { type: string; to?: { type: string }[] }[];
     };
-    expect(disciplines.of?.[0]?.type).toBe("reference");
-    expect(disciplines.of?.[0]?.to).toEqual([{ type: "discipline" }]);
+    expect(classes.of?.[0]?.type).toBe("reference");
+    expect(classes.of?.[0]?.to).toEqual([{ type: "class" }]);
   });
 });

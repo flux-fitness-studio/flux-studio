@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { disciplineType } from "./discipline";
+import { classType } from "./class";
 
 // Finds one field of the form by its name.
 function getField(name: string) {
-  return disciplineType.fields.find((field) => field.name === name);
+  return classType.fields.find((field) => field.name === name);
 }
 
 // Runs a field's validation with a fake rule, and reports whether it asked to be required.
@@ -15,7 +15,7 @@ function isRequired(name: string) {
   return rule.required.mock.calls.length > 0;
 }
 
-describe("Discipline form", () => {
+describe("Class form", () => {
   it.each([
     ["nameEn", "en"],
     ["descriptionEn", "en"],
@@ -29,7 +29,7 @@ describe("Discipline form", () => {
   });
 
   it("has an English, a Spanish and a Shared tab", () => {
-    expect(disciplineType.groups?.map((group) => group.name)).toEqual([
+    expect(classType.groups?.map((group) => group.name)).toEqual([
       "en",
       "es",
       "shared",

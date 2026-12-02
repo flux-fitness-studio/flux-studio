@@ -1,4 +1,4 @@
 // Every form the owner sees in the Studio.
-import { disciplineType } from "./discipline";
+import { classType } from "./class";
 
-export const schemaTypes = [disciplineType];
+export const schemaTypes = [classType];
