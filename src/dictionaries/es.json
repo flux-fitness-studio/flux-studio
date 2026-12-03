@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "Flux Studio | Clases de fitness en Puerto Escondido",
-    "description": "Flux Fitness Studio en Puerto Escondido, México. Aprovechamos el poder del ritmo y la energía para crear entrenamientos que transforman cuerpo y mente."
+    "title": "Flux Fitness Studio | Clases drop-in en Puerto Escondido",
+    "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, drop-ins bienvenidos. Antes Cleta."
   },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
     "cta": "Reserva",
-    "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Studio"
+    "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Fitness Studio"
   },
   "video": {
     "title": "We Are Flux"
@@ -82,7 +82,7 @@
     "terms": "Términos y condiciones",
     "privacy": "Políticas de privacidad",
     "follow": "Síguenos en",
-    "instagram": "Flux Studio en Instagram"
+    "instagram": "Flux Fitness Studio en Instagram"
   },
   "policies": {
     "title": "Términos y condiciones"

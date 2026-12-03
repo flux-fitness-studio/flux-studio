@@ -8,7 +8,7 @@ import { Hero } from "./Hero";
 // Test photo: the hero image in public/images and its description (alt text).
 const image = {
   src: "/images/hero-dumbbell-plank.webp",
-  alt: "Two people doing dumbbell planks at Flux Studio",
+  alt: "Two people doing dumbbell planks at Flux Fitness Studio",
 };
 
 describe("Hero", () => {

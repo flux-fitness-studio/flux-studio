@@ -10,7 +10,7 @@
 //   rel="noopener noreferrer" to them yourself (Button does it automatically).
 // - Social: Instagram
 // - Policies: Studio policies, Privacy policy (in the current language)
-// - © year Flux Studio
+// - © year Flux Fitness Studio
 // No newsletter for the MVP.
 // Because of FloatingButton (the "Book a class" button that floats over every section):
 // - Leave empty space at the bottom (about 120px), so the button doesn't cover the
