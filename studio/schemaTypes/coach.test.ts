@@ -31,11 +31,18 @@ describe("Coach form", () => {
     ]);
   });
 
-  it("picks classes from the Class entries", () => {
+  // The classes live in the website's code, not in Sanity, so the owner ticks
+  // them: a list of text values with fixed options shows up as checkboxes.
+  it("picks classes with checkboxes of the three class names", () => {
     const classes = getField("classes") as {
-      of?: { type: string; to?: { type: string }[] }[];
+      of?: { type: string }[];
+      options?: { list?: { value: string }[] };
     };
-    expect(classes.of?.[0]?.type).toBe("reference");
-    expect(classes.of?.[0]?.to).toEqual([{ type: "class" }]);
+    expect(classes.of?.[0]?.type).toBe("string");
+    expect(classes.options?.list?.map((option) => option.value)).toEqual([
+      "Bike & Beats",
+      "Strength & Tempo",
+      "Sculpt & Pulse",
+    ]);
   });
 });
