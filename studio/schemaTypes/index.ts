@@ -1,4 +1,5 @@
 // Every form the owner sees in the Studio.
-import { disciplineType } from "./discipline";
+import { coachType } from "./coach";
+import { faqType } from "./faq";
 
-export const schemaTypes = [disciplineType];
+export const schemaTypes = [coachType, faqType];

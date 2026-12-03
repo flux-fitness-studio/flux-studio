@@ -1,0 +1,77 @@
+# Sanity
+
+Sanity is where the owner edits the website's text and photos, without code. She types in the **Studio** (an editing website), Sanity saves it in its cloud, and our pages read it from there.
+
+> **Building components? This box is all you need.**
+>
+> - Your component gets its content as **props**, like always. Build it with made-up data.
+> - Later, a page fetches the real content from Sanity and passes it in. You don't change anything.
+> - Images will be a URL on Sanity's image server (`https://cdn.sanity.io/…`) instead of a path like `/images/hero.webp`. To your component, it's still just a `src` string.
+
+Everything below is for whoever maintains the Studio's forms.
+
+---
+
+## Forms vs. entries
+
+We write each **form** once, in code. The owner fills it in as many times as she needs, and each filled-in form is an **entry**.
+
+```
+studio/schemaTypes/coach.ts (code)     In the Studio (the owner)
+┌─────────────────────────┐            ┌─────────────────┐
+│ Name                    │     →      │ Ana             │  ← entry
+│ Photo + alt text (EN/ES)│            │ Luis            │  ← entry
+│ Classes (checkboxes)    │            └─────────────────┘
+│ Order                   │
+└─────────────────────────┘
+```
+
+Like a database table: the form defines the columns, and the owner adds the rows. **A new coach is a new entry, not a code change.** The code for a form is called a **schema**.
+
+## Where it lives
+
+- `studio/`: the Studio, with its own `package.json`. Copy `.env.example` to `.env.local` (ask Kanami for the values).
+- `studio/schemaTypes/<form>.ts`: one file per form, with a `<form>.test.ts` next to it.
+- `studio/schemaTypes/index.ts`: the list of forms. **A form only appears in the Studio once it's in this list.**
+
+## Reading a form
+
+A form is a `defineType`. Each box on it is a `defineField`. Use `coach.ts` as the example.
+
+| `type`        | The owner sees                    |
+| ------------- | --------------------------------- |
+| `"string"`    | A one-line text box               |
+| `"text"`      | A paragraph box                   |
+| `"number"`    | A number box                      |
+| `"image"`     | A photo upload                    |
+| `"reference"` | A picker that points to an entry  |
+| `"array"`     | A list she can add to and reorder |
+
+- An `array` of `"string"` with `options.list` shows as checkboxes (Coach's classes).
+
+- `group` puts the field on a tab (English, Español, Shared).
+- `validation: (rule) => rule.required()` means she can't publish while it's empty. `.max(120)` limits the length so text can't break the layout.
+- To choose fields, look at the design and list what one card shows. Text shown in both languages gets an `En` and an `Es` field.
+
+## Adding or changing a form (tests first)
+
+1. **Red:** write `<form>.test.ts` (copy the helpers from `coach.test.ts`) and watch it fail.
+2. **Green:** write `<form>.ts` until the tests pass, then add it to `index.ts`.
+3. **Look:** run the Studio and check the form. Then open a PR into `dev`.
+
+From the `studio/` folder:
+
+```bash
+npm run dev
+```
+
+```bash
+npm test -- --run
+```
+
+## Rules
+
+- **Datasets are public** on our free plan. Nothing private goes in Sanity.
+- **Never rename a form's `name` once entries exist.** Saved entries would disappear from the Studio.
+
+More: [Sanity docs](https://www.sanity.io/docs) (look for "Schema types") and [Sanity Learn](https://www.sanity.io/learn).
