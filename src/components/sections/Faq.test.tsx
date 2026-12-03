@@ -1,9 +1,19 @@
 // TDD to-do list for Faq. Turn each it.todo into a real test, watch it fail,
 // then write the code (see CONTRIBUTING → TDD).
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import en from "@/dictionaries/en.json";
+import { Faq } from "./Faq";
 
+const items = [
+  { question: "TEST QUESTION 1", answer: "TEST ANSWER 1" },
+  { question: "TEST QUESTION 2", answer: "TEST ANSWER 2" },
+];
 describe("Faq", () => {
-  it.todo("shows the section title");
+  it("shows the section title", () => {
+    render(<Faq dict={{ ...en.faq, title: "TEST TITLE" }} items={items} />);
+    screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
+  });
   it.todo("shows every question");
   it.todo("opens an answer when its question is tapped");
 });
