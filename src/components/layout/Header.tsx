@@ -21,7 +21,7 @@ export function Header({ locale }: HeaderProps) {
         <Image
           className="h-[22px] w-auto md:h-7"
           src="/flux-logo-black.svg"
-          alt="Flux Studio"
+          alt="Flux Fitness Studio"
           width={74}
           height={28}
         />

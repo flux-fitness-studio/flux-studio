@@ -1,5 +1,3 @@
-// TDD to-do list for CallToAction. Turn each it.todo into a real test, watch it fail,
-// then write the code (see CONTRIBUTING → TDD).
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
