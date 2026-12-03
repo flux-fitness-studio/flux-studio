@@ -17,10 +17,15 @@ interface FaqProps {
   items: FaqItem[];
 }
 
-export function Faq({ dict }: FaqProps) {
+export function Faq({ dict, items }: FaqProps) {
   return (
     <Section>
       <Heading>{dict.title}</Heading>
+      {items.map((item) => (
+        <details key={item.question}>
+          <summary>{item.question}</summary>
+        </details>
+      ))}
     </Section>
   );
 }
