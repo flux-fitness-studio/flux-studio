@@ -4,7 +4,8 @@
 //   down the Hero photo
 // - A still photo (the poster) covers it until it's really playing, then fades out
 // - Plays by itself, with no sound, over and over
-// - Nothing on top of it; the section title is below, on white (like the BLOK site)
+// - Nothing on top of it, and no title under it (the "We Are Flux" title was
+//   removed 12-03; About will follow right after it)
 // The video is in public/videos for now and moves to Sanity later, so its
 // address and the poster's come in as props.
 // "use client" because waiting and playing only work in the visitor's browser.
@@ -12,17 +13,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Heading } from "@/components/ui/Heading";
-import { Section } from "@/components/ui/Section";
-import type { Dictionary } from "@/lib/i18n";
 
 interface VideoProps {
-  dict: Dictionary["video"];
   src: string;
   poster: string;
 }
 
-export function Video({ dict, src, poster }: VideoProps) {
+export function Video({ src, poster }: VideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -92,11 +89,6 @@ export function Video({ dict, src, poster }: VideoProps) {
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
       </div>
-      <Section>
-        <div className="text-center">
-          <Heading>{dict.title}</Heading>
-        </div>
-      </Section>
     </>
   );
 }
