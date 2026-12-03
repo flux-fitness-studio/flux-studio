@@ -2,7 +2,12 @@
 // then write the code (see CONTRIBUTING → TDD).
 import { describe, it } from "vitest";
 
+// Compare against en.json (dict.classes) instead of typing the text out, like
+// Hero.test.tsx does.
 describe("Classes", () => {
   it.todo("shows the section title");
-  it.todo("shows one card per class");
+  it.todo("shows one card per item in dict.classes.items (6)");
+  it.todo("shows each card's class name as text");
+  it.todo("gives each card's photo its alt text");
+  it.todo("puts the cards inside the Marquee");
 });

@@ -8,7 +8,7 @@ import { Hero } from "./Hero";
 // Test photo: the hero image in public/images and its description (alt text).
 const image = {
   src: "/images/hero-dumbbell-plank.webp",
-  alt: "Two people doing dumbbell planks at Flux Studio",
+  alt: "Two people doing dumbbell planks at Flux Fitness Studio",
 };
 
 describe("Hero", () => {
@@ -23,6 +23,14 @@ describe("Hero", () => {
     expect(line1.className).toContain("block");
     expect(line2.className).toContain("block");
     expect(line2.className).toContain("text-brand-sand");
+  });
+  it("keeps the motto in Spanish, even when a visitor translates the page", () => {
+    render(<Hero dict={en.hero} image={image} />);
+    for (const line of en.hero.motto) {
+      const span = screen.getByText(line);
+      expect(span.getAttribute("lang")).toBe("es");
+      expect(span.getAttribute("translate")).toBe("no");
+    }
   });
   it("uses the hero heading size", () => {
     render(<Hero dict={en.hero} image={image} />);
