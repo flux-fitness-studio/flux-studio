@@ -19,5 +19,14 @@ describe("Faq", () => {
     screen.getByText("TEST QUESTION 1");
     screen.getByText("TEST QUESTION 2");
   });
-  it.todo("opens an answer when its question is tapped");
+  it("opens an answer when its question is tapped", () => {
+    render(<Faq dict={en.faq} items={items} />);
+    const question = screen.getByText("TEST QUESTION 1");
+    const details = question.closest("details");
+    expect(details?.open).toBe(false);
+
+    fireEvent.click(question);
+    expect(details?.open).toBe(true);
+    screen.getByText("TEST ANSWER 1");
+  });
 });
