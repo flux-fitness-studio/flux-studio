@@ -24,6 +24,14 @@ describe("Hero", () => {
     expect(line2.className).toContain("block");
     expect(line2.className).toContain("text-brand-sand");
   });
+  it("keeps the motto in Spanish, even when a visitor translates the page", () => {
+    render(<Hero dict={en.hero} image={image} />);
+    for (const line of en.hero.motto) {
+      const span = screen.getByText(line);
+      expect(span.getAttribute("lang")).toBe("es");
+      expect(span.getAttribute("translate")).toBe("no");
+    }
+  });
   it("uses the hero heading size", () => {
     render(<Hero dict={en.hero} image={image} />);
     const heading = screen.getByRole("heading", { level: 1 });

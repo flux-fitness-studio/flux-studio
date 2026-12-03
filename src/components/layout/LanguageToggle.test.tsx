@@ -10,6 +10,13 @@ describe("LanguageToggle", () => {
     expect(en.getAttribute("href")).toBe("/en");
     expect(es.getAttribute("href")).toBe("/es");
   });
+  it("keeps EN and ES as they are when a visitor translates the page", () => {
+    render(<LanguageToggle locale="en" />);
+    for (const name of ["EN", "ES"]) {
+      const link = screen.getByRole("link", { name });
+      expect(link.closest('[translate="no"]')).not.toBeNull();
+    }
+  });
   it("marks the current language with aria-current", () => {
     render(<LanguageToggle locale="en" />);
     screen.getByRole("link", { name: "EN", current: "page" });

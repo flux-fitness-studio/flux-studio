@@ -14,6 +14,7 @@
 
 import { Cormorant_Garamond, DM_Serif_Display } from "next/font/google";
 import "../globals.css";
+import { Header } from "@/components/layout/Header";
 
 // Heading font. DM Serif Display only comes in one weight (400).
 const headingFont = DM_Serif_Display({
@@ -37,14 +38,29 @@ export function generateStaticParams() {
 
 // Next.js requires the root layout to have <html> and <body>.
 
-export default function LocaleLayout({
-  children,
-}: {
+// params: the variable parts of the URL. For /es Next.js passes { locale: "es" }.
+// It's a Promise (since Next.js 16), so the layout is async and awaits it.
+type LocaleLayoutProps = {
   children: React.ReactNode;
-}) {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: LocaleLayoutProps) {
+  const { locale } = await params; // "en" or "es", from the URL
+
   return (
-    <html className={`${headingFont.variable} ${bodyFont.variable}`}>
-      <body>{children}</body>
+    // lang: tells browsers, screen readers and Google which language the page is in.
+    <html
+      lang={locale}
+      className={`${headingFont.variable} ${bodyFont.variable}`}
+    >
+      <body>
+        <Header locale={locale} />
+        {children}
+      </body>
     </html>
   );
 }
