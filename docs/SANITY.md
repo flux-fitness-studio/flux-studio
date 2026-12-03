@@ -17,16 +17,16 @@ Everything below is for whoever maintains the Studio's forms.
 We write each **form** once, in code. The owner fills it in as many times as she needs, and each filled-in form is an **entry**.
 
 ```
-studio/schemaTypes/class.ts (code)     In the Studio (the owner)
+studio/schemaTypes/coach.ts (code)     In the Studio (the owner)
 ┌─────────────────────────┐            ┌─────────────────┐
-│ Name (EN / ES)          │     →      │ Indoor Cycling  │  ← entry
-│ Description (EN / ES)   │            │ Pilates         │  ← entry
-│ Photo + alt text        │            └─────────────────┘
+│ Name                    │     →      │ Ana             │  ← entry
+│ Photo + alt text (EN/ES)│            │ Luis            │  ← entry
+│ Classes (checkboxes)    │            └─────────────────┘
 │ Order                   │
 └─────────────────────────┘
 ```
 
-Like a database table: the form defines the columns, and the owner adds the rows. **A new class is a new entry, not a code change.** The code for a form is called a **schema**.
+Like a database table: the form defines the columns, and the owner adds the rows. **A new coach is a new entry, not a code change.** The code for a form is called a **schema**.
 
 ## Where it lives
 
@@ -36,7 +36,7 @@ Like a database table: the form defines the columns, and the owner adds the rows
 
 ## Reading a form
 
-A form is a `defineType`. Each box on it is a `defineField`. Use `class.ts` as the example.
+A form is a `defineType`. Each box on it is a `defineField`. Use `coach.ts` as the example.
 
 | `type`        | The owner sees                    |
 | ------------- | --------------------------------- |
@@ -47,13 +47,15 @@ A form is a `defineType`. Each box on it is a `defineField`. Use `class.ts` as t
 | `"reference"` | A picker that points to an entry  |
 | `"array"`     | A list she can add to and reorder |
 
+- An `array` of `"string"` with `options.list` shows as checkboxes (Coach's classes).
+
 - `group` puts the field on a tab (English, Español, Shared).
 - `validation: (rule) => rule.required()` means she can't publish while it's empty. `.max(120)` limits the length so text can't break the layout.
 - To choose fields, look at the design and list what one card shows. Text shown in both languages gets an `En` and an `Es` field.
 
 ## Adding or changing a form (tests first)
 
-1. **Red:** write `<form>.test.ts` (copy the helpers from `class.test.ts`) and watch it fail.
+1. **Red:** write `<form>.test.ts` (copy the helpers from `coach.test.ts`) and watch it fail.
 2. **Green:** write `<form>.ts` until the tests pass, then add it to `index.ts`.
 3. **Look:** run the Studio and check the form. Then open a PR into `dev`.
 
