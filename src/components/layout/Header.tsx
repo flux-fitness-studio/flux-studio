@@ -2,5 +2,28 @@
 // - Logo (links to the home page in the current language)
 // - Language toggle (EN/ES)
 // - No sign-in: Fitco handles accounts.
-// Later: transparent over the hero, solid once the visitor scrolls.
-// Tests to write first: Header.test.tsx
+// - Stays at the top while scrolling (fixed), in front of FloatingButton.
+// Later (FLU-61): clear over the Hero with a white logo and toggle, then
+// white once the visitor scrolls past half the Hero. Pages without a Hero: white.
+
+import Image from "next/image";
+import Link from "next/link";
+
+type HeaderProps = {
+  locale: string;
+};
+
+export function Header({ locale }: HeaderProps) {
+  return (
+    <header>
+      <Link href={`/${locale}`}>
+        <Image
+          src="/flux-logo-black.svg"
+          alt="Flux Studio"
+          width={74}
+          height={28}
+        />
+      </Link>
+    </header>
+  );
+}
