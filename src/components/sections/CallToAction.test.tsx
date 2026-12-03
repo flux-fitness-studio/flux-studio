@@ -1,8 +1,14 @@
 // TDD to-do list for CallToAction. Turn each it.todo into a real test, watch it fail,
 // then write the code (see CONTRIBUTING → TDD).
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import en from "@/dictionaries/en.json";
+import { CallToAction } from "./CallToAction";
 
 describe("CallToAction", () => {
-  it.todo("shows the title");
+  it("shows the title", () => {
+    render(<CallToAction dict={{ ...en.callToAction, title: "TEST TITLE" }} />);
+    screen.getByRole("heading", { level: 2, name: "TEST TITLE " });
+  });
   it.todo("has a Book a class button linking to the Fitco schedule");
 });
