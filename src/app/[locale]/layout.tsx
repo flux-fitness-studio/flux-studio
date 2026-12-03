@@ -12,7 +12,6 @@
 //
 // Below is the smallest layout Next.js accepts. Replace it as you build.
 
-import type { Viewport } from "next";
 import { Cormorant_Garamond, DM_Serif_Display } from "next/font/google";
 import "../globals.css";
 
@@ -29,11 +28,6 @@ const bodyFont = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-cormorant-garamond",
 });
-
-// Colors the phone browser's bar black, to match the Hero.
-export const viewport: Viewport = {
-  themeColor: "black",
-};
 
 // Tells Next.js which values [locale] can have, so it can build /en and /es.
 // Required because [locale] is the top folder of every page.

@@ -68,19 +68,20 @@
   --tracking-label: 0.2em;
 }
 
-/* Page defaults: the page content (main) is white with black text and the
-   body font. Behind it, the body is black: phones show that color around their
-   status bar and when you scroll past the ends of the page. Components can still
-   override these with their own classes. */
+/* Page defaults: every page starts with a white background, black text,
+   and the body font. Components can still override these with their own classes. */
 @layer base {
   body {
-    @apply bg-brand-black text-brand-black font-body text-body md:text-body-lg font-medium;
-  }
-  main {
-    @apply bg-brand-white;
+    @apply bg-brand-white text-brand-black font-body text-body md:text-body-lg font-medium;
   }
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
