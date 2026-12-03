@@ -25,6 +25,26 @@ describe("HomeLink", () => {
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
   });
 
+  it.each([
+    ["Cmd-click", { metaKey: true }],
+    ["Ctrl-click", { ctrlKey: true }],
+    ["Shift-click", { shiftKey: true }],
+    ["Alt-click", { altKey: true }],
+    ["middle-click", { button: 1 }],
+  ])(
+    "lets the browser handle a %s on the home page (new tab or window)",
+    (_name, click) => {
+      currentPath = "/en";
+      const scrollTo = vi
+        .spyOn(window, "scrollTo")
+        .mockImplementation(() => {});
+      render(<HomeLink href="/en">Flux</HomeLink>);
+      const link = screen.getByRole("link", { name: "Flux" });
+      fireEvent.click(link, click);
+      expect(scrollTo).not.toHaveBeenCalled();
+    },
+  );
+
   it("doesn't scroll on other pages, so the link takes the visitor home", () => {
     currentPath = "/en/policies";
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});

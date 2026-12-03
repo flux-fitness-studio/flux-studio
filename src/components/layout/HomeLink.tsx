@@ -26,7 +26,20 @@ export function HomeLink({ href, className, children }: HomeLinkProps) {
       href={href}
       className={className}
       onClick={(event) => {
-        if (pathname !== href) return; // another page: go home as usual
+        // Leave these to the browser: another page (go home as usual), a click
+        // something else already handled, and clicks that open a new tab or
+        // window (Cmd/Ctrl/Shift/Alt held, or not the main mouse button).
+        if (
+          pathname !== href ||
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
         event.preventDefault();
         // Smooth, unless the visitor asked their device for less motion.
         const reduceMotion = window.matchMedia?.(
