@@ -4,6 +4,11 @@
 // Later: keep the visitor on the same page when they switch.
 // Tests to write first: LanguageToggle.test.tsx
 
+// Each option is at least 44px (48px on desktop) so it's easy to tap.
+// The current language (aria-current="page") is underlined, 2px thick, 6px below.
+const linkClasses =
+  "inline-flex min-h-11 min-w-11 items-center justify-center decoration-2 underline-offset-6 aria-[current=page]:underline md:min-h-12 md:min-w-12";
+
 import Link from "next/link";
 
 type LanguageToggleProps = {
@@ -12,12 +17,20 @@ type LanguageToggleProps = {
 
 export function LanguageToggle({ locale }: LanguageToggleProps) {
   return (
-    <div>
-      <Link href="/en" aria-current={locale === "en" ? "page" : undefined}>
+    <div className="flex items-center text-base font-bold tracking-[0.12em]">
+      <Link
+        href="/en"
+        className={linkClasses}
+        aria-current={locale === "en" ? "page" : undefined}
+      >
         EN
       </Link>
       <span>/</span>
-      <Link href="/es" aria-current={locale === "es" ? "page" : undefined}>
+      <Link
+        href="/es"
+        className={linkClasses}
+        aria-current={locale === "es" ? "page" : undefined}
+      >
         ES
       </Link>
     </div>

@@ -16,9 +16,10 @@ type HeaderProps = {
 
 export function Header({ locale }: HeaderProps) {
   return (
-    <header>
-      <Link href={`/${locale}`}>
+    <header className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-brand-sand bg-brand-white px-gutter text-brand-black md:h-20 md:px-gutter-lg">
+      <Link href={`/${locale}`} className="flex min-h-11 items-center">
         <Image
+          className="h-[22px] w-auto md:h-7"
           src="/flux-logo-black.svg"
           alt="Flux Studio"
           width={74}
