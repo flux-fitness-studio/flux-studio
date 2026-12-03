@@ -7,7 +7,9 @@
 
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
+import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
+import { fitcoScheduleUrl } from "@/lib/site";
 
 interface CallToActionProps {
   dict: Dictionary["callToAction"];
@@ -17,6 +19,7 @@ export function CallToAction({ dict }: CallToActionProps) {
   return (
     <Section background="sand">
       <Heading>{dict.title}</Heading>
+      <Button href={fitcoScheduleUrl}>{dict.cta}</Button>
     </Section>
   );
 }
