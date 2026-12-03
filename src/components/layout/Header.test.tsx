@@ -10,5 +10,8 @@ describe("Header", () => {
     const logo = screen.getByRole("link", { name: "Flux Studio" });
     expect(logo.getAttribute("href")).toBe("/es");
   });
-  it.todo("shows the language toggle");
+  it("shows the language toggle", () => {
+    render(<Header locale="es" />);
+    screen.getByRole("link", { name: "ES", current: "page" });
+  });
 });
