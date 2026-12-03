@@ -7,7 +7,7 @@
 // white once the visitor scrolls past half the Hero. Pages without a Hero: white.
 
 import Image from "next/image";
-import Link from "next/link";
+import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
 
 type HeaderProps = {
@@ -17,7 +17,7 @@ type HeaderProps = {
 export function Header({ locale }: HeaderProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-brand-sand bg-brand-white px-gutter text-brand-black md:h-20 md:px-gutter-lg">
-      <Link href={`/${locale}`} className="flex min-h-11 items-center">
+      <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
         <Image
           className="h-[22px] w-auto md:h-7"
           src="/flux-logo-black.svg"
@@ -25,7 +25,7 @@ export function Header({ locale }: HeaderProps) {
           width={74}
           height={28}
         />
-      </Link>
+      </HomeLink>
       <div className="flex items-center">
         <LanguageToggle locale={locale} />
       </div>
