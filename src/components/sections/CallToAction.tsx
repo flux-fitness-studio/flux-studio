@@ -17,9 +17,11 @@ interface CallToActionProps {
 
 export function CallToAction({ dict }: CallToActionProps) {
   return (
-    <Section background="sand">
-      <Heading>{dict.title}</Heading>
-      <Button href={fitcoScheduleUrl}>{dict.cta}</Button>
-    </Section>
+    <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between md:gap-12">
+      <Section background="sand">
+        <Heading>{dict.title}</Heading>
+        <Button href={fitcoScheduleUrl}>{dict.cta}</Button>
+      </Section>
+    </div>
   );
 }
