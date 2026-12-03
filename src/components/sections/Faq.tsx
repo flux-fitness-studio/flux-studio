@@ -20,13 +20,43 @@ interface FaqProps {
 export function Faq({ dict, items }: FaqProps) {
   return (
     <Section>
-      <Heading>{dict.title}</Heading>
-      {items.map((item) => (
-        <details key={item.question}>
-          <summary>{item.question}</summary>
-          <p>{item.answer}</p>
-        </details>
-      ))}
+      <div className="grid gap-6 md:grid-cols-[4fr_7fr] md:gap-24">
+        <div className="flex flex-col gap-3 md:gap-5">
+          <p className="text-label md:text-label-lg tracking-label font-bold uppercase">
+            {dict.label}
+          </p>
+          <Heading>{dict.title}</Heading>
+        </div>
+        <div className="border-t border-brand-sand">
+          {items.map((item) => (
+            <details
+              key={item.question}
+              className="group border-b border-brand-sand"
+            >
+              <summary className="flex min-h-17 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold md:min-h-20 md:gap-6 md:py-4 [&::-webkit-details-marker]:hidden">
+                <span>{item.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 flex-none items-center justify-center rounded-full border-[1.5px] border-brand-black md:size-11"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" className="group-open:hidden" />
+                  </svg>
+                </span>
+              </summary>
+              <p className="pb-5 pr-14 md:pb-7 md:pr-20">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
     </Section>
   );
 }
