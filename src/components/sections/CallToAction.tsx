@@ -4,3 +4,19 @@
 // Fitco links (booking and payment) open in a new browser tab. Button already
 // does this for any outside link, so there's nothing to add here.
 // Tests to write first: CallToAction.test.tsx
+
+import { Heading } from "@/components/ui/Heading";
+import { Section } from "@/components/ui/Section";
+import type { Dictionary } from "@/lib/i18n";
+
+interface CallToActionProps {
+  dict: Dictionary["callToAction"];
+}
+
+export function CallToAction({ dict }: CallToActionProps) {
+  return (
+    <Section background="sand">
+      <Heading>{dict.title}</Heading>
+    </Section>
+  );
+}
