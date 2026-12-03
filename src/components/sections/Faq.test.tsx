@@ -14,6 +14,10 @@ describe("Faq", () => {
     render(<Faq dict={{ ...en.faq, title: "TEST TITLE" }} items={items} />);
     screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
   });
-  it.todo("shows every question");
+  it("shows every question", () => {
+    render(<Faq dict={en.faq} items={items} />);
+    screen.getByText("TEST QUESTION 1");
+    screen.getByText("TEST QUESTION 2");
+  });
   it.todo("opens an answer when its question is tapped");
 });
