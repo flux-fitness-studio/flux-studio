@@ -8,6 +8,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { LanguageToggle } from "./LanguageToggle";
 
 type HeaderProps = {
   locale: string;
@@ -24,6 +25,9 @@ export function Header({ locale }: HeaderProps) {
           height={28}
         />
       </Link>
+      <div className="flex items-center">
+        <LanguageToggle locale={locale} />
+      </div>
     </header>
   );
 }
