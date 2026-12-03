@@ -1,0 +1,95 @@
+// SEO: the information search engines and AI tools read about each page.
+// Visitors never see it; it goes in the page's <head> or in a hidden script.
+// - pageMetadata: title, description, links between /en and /es (hreflang),
+//   and the preview shown when someone shares the link (Open Graph)
+// - studioJsonLd: facts about the studio (address, phone, hours) in the
+//   schema.org format (JSON-LD), so Google and AI answers can quote them
+// Docs: node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md
+//       node_modules/next/dist/docs/01-app/02-guides/json-ld.md
+import type { Metadata } from "next";
+import type { Dictionary } from "./i18n";
+import { siteUrl, studio } from "./site";
+
+// The same page in each language. x-default is the one to show people whose
+// language is neither (English, like the "/" redirect in src/proxy.ts).
+const languages = {
+  en: `${siteUrl}/en`,
+  es: `${siteUrl}/es`,
+  "x-default": `${siteUrl}/en`,
+};
+
+// Open Graph writes languages with a region: English (US), Spanish (Mexico).
+const ogLocales: Record<string, string> = { en: "en_US", es: "es_MX" };
+
+export function pageMetadata(locale: string, dict: Dictionary): Metadata {
+  const url = `${siteUrl}/${locale}`;
+  return {
+    title: dict.meta.title,
+    description: dict.meta.description,
+    alternates: { canonical: url, languages },
+    openGraph: {
+      title: dict.meta.title,
+      description: dict.meta.description,
+      url,
+      siteName: studio.name,
+      locale: ogLocales[locale],
+      alternateLocale: Object.keys(ogLocales)
+        .filter((other) => other !== locale)
+        .map((other) => ogLocales[other]),
+      type: "website",
+      images: [
+        {
+          url: `${siteUrl}/images/og-image.jpg`,
+          width: 1200,
+          height: 630,
+          alt: dict.hero.imageAlt,
+        },
+      ],
+    },
+  };
+}
+
+// ExerciseGym: schema.org's type for a fitness studio.
+export function studioJsonLd(locale: string, dict: Dictionary) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ExerciseGym",
+    name: studio.name,
+    // Another name the studio is known by, so a search for it finds Flux.
+    alternateName: studio.formerName,
+    url: `${siteUrl}/${locale}`,
+    description: dict.meta.description,
+    image: `${siteUrl}/images/og-image.jpg`,
+    telephone: studio.phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: studio.address.street,
+      addressLocality: studio.address.city,
+      addressRegion: studio.address.region,
+      postalCode: studio.address.postalCode,
+      addressCountry: studio.address.country,
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: studio.geo.latitude,
+      longitude: studio.geo.longitude,
+    },
+    hasMap: studio.googleMapsUrl,
+    // The studio's profiles on other sites. Add more here (TripAdvisor, Wellhub)
+    // once they exist.
+    sameAs: [studio.instagramUrl],
+    openingHoursSpecification: studio.hours.map((hours) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: hours.days,
+      opens: hours.opens,
+      closes: hours.closes,
+    })),
+  };
+}
+
+// Turns the data into text for a <script type="application/ld+json"> tag.
+// "<" becomes <, so no text can close the tag early and run code there
+// (the Next.js docs recommend this). JSON readers still see a normal "<".
+export function toJsonLdHtml(data: object): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

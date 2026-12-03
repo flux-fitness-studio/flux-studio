@@ -6,11 +6,13 @@
 //
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/03-layouts-and-pages.md
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingButton } from "@/components/layout/FloatingButton";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
+import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
 import { fitcoScheduleUrl } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
@@ -20,6 +22,17 @@ type HomePageProps = {
   params: Promise<{ locale: string }>;
 };
 
+// The page's <head>: title, description, hreflang and share preview
+// (src/lib/seo.ts). Next.js calls this by its name and adds the tags itself.
+export async function generateMetadata({
+  params,
+}: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const dict = await getDictionary(locale);
+  if (!dict) notFound();
+  return pageMetadata(locale, dict);
+}
+
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
@@ -27,6 +40,14 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <main>
+      {/* The studio's facts for Google and AI search (JSON-LD). Hidden from
+          visitors. A plain <script>, not next/script: it's data, not code. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLdHtml(studioJsonLd(locale, dict)),
+        }}
+      />
       <Hero
         dict={dict.hero}
         image={{
@@ -36,7 +57,6 @@ export default async function HomePage({ params }: HomePageProps) {
       />
       <FloatingButton href={fitcoScheduleUrl} label={dict.hero.cta} />
       <Video
-        dict={dict.video}
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
       />

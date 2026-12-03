@@ -2,7 +2,6 @@
 // Shows "EN / ES" with the current language underlined (from the mock-up,
 // decided 2026-11-12). EN links to /en, ES links to /es.
 // Later: keep the visitor on the same page when they switch.
-// Tests to write first: LanguageToggle.test.tsx
 
 import Link from "next/link";
 
@@ -17,7 +16,12 @@ type LanguageToggleProps = {
 
 export function LanguageToggle({ locale }: LanguageToggleProps) {
   return (
-    <div className="flex items-center text-base font-bold tracking-[0.12em]">
+    // translate="no": EN and ES are language codes, not words. Without it, a
+    // translation tool turns them into "IN / IS" (Spanish "en" and "es").
+    <div
+      className="flex items-center text-base font-bold tracking-[0.12em]"
+      translate="no"
+    >
       <Link
         href="/en"
         className={linkClasses}

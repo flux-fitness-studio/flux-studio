@@ -53,10 +53,18 @@ export function Hero({ dict, image }: HeroProps) {
           md: on desktop the motto sits in the middle of the screen. */}
       <div className="relative flex w-full items-start justify-center px-gutter pt-[calc(36lvh+43px)] md:h-svh md:items-center md:px-gutter-lg md:pt-0">
         {/* block: each line of the motto is on its own line. The {" "} keeps a space
-            between them for screen readers. Line 2 is brand sand. */}
+            between them for screen readers. Line 2 is brand sand.
+            The motto is Spanish on every page, so:
+            lang="es": screen readers say it with a Spanish voice, even on /en.
+            translate="no": Chrome and Google Translate leave it as it is when a
+            visitor translates the page (otherwise "Go for it, Mommy"). */}
         <Heading level={1} size="hero">
-          <span className="block">{dict.motto[0]}</span>{" "}
-          <span className="block text-brand-sand">{dict.motto[1]}</span>
+          <span className="block" lang="es" translate="no">
+            {dict.motto[0]}
+          </span>{" "}
+          <span className="block text-brand-sand" lang="es" translate="no">
+            {dict.motto[1]}
+          </span>
         </Heading>
       </div>
     </section>
