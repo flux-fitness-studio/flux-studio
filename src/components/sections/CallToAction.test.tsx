@@ -8,7 +8,7 @@ import { CallToAction } from "./CallToAction";
 describe("CallToAction", () => {
   it("shows the title", () => {
     render(<CallToAction dict={{ ...en.callToAction, title: "TEST TITLE" }} />);
-    screen.getByRole("heading", { level: 2, name: "TEST TITLE " });
+    screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
   });
   it.todo("has a Book a class button linking to the Fitco schedule");
 });
