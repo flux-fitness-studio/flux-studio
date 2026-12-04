@@ -1,8 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Header } from "./Header";
 
+// Adds a fake Hero and says where it is on the screen. jsdom doesnt do
+// layout, so every real position would be 0 (same trick as FloatingButton.test.tsx)
+function addHero(top: number) {
+  const hero = document.createElement("section");
+  hero.setAttribute("data-hero", "");
+  document.body.append(hero);
+  const spy = vi.spyOn(hero, "getBoundingClientRect");
+  const place = (t: number) => {
+    spy.mockReturnValue({ top: t, height: 800 } as DOMRect);
+  };
+  place(top);
+  return place;
+}
+
 describe("Header", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelectorAll("[data-hero").forEach((el) => {
+      el.remove();
+    });
+  });
+
   it("shows the logo linking to the home page in the current language", () => {
     render(<Header locale="es" />);
     const logo = screen.getByRole("link", { name: "Flux Fitness Studio" });
@@ -11,5 +32,10 @@ describe("Header", () => {
   it("shows the language toggle", () => {
     render(<Header locale="es" />);
     screen.getByRole("link", { name: "ES", current: "page" });
+  });
+  it("is clear at the top of the Hero", () => {
+    addHero(0);
+    render(<Header locale="en" />);
+    expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
 });
