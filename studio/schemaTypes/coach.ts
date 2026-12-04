@@ -8,6 +8,8 @@
 import { defineField, defineType } from "sanity";
 
 // Must match the names in the Class entries in the Studio exactly.
+// Each saved coach stores the ticked names as text, so renaming a class also
+// means updating every saved coach that has the old name (steps in class.ts).
 const classNames = ["Bike & Beats", "Strength & Tempo", "Sculpt & Pulse"];
 
 export const coachType = defineType({

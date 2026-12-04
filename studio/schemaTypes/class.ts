@@ -19,8 +19,13 @@ export const classType = defineType({
     defineField({
       name: "name",
       title: "Name",
+      // Renaming a class takes 3 steps (a developer's job):
+      // 1. change the name in this Class entry,
+      // 2. change it in classNames in coach.ts (the coach checkboxes),
+      // 3. update every saved coach that has the old name ticked: they keep
+      //    storing the old name until changed.
       description:
-        "Stays in English on the Spanish site too. Rename it in the coach form's checkboxes as well (coach.ts).",
+        "Stays in English on the Spanish site too. Don't rename a class here: the coaches' class checkboxes use this exact name. Ask Kanami.",
       type: "string",
       validation: (rule) => rule.required(),
     }),

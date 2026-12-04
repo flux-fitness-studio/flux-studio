@@ -59,6 +59,15 @@ describe("Class form", () => {
     expect(getField("name")?.type).toBe("string");
   });
 
+  // The coaches' class checkboxes store this exact name, so renaming it here
+  // alone would break the link. The owner can't fix that herself.
+  it("tells the owner not to rename a class, and to ask Kanami", () => {
+    const description = (getField("name") as { description?: string })
+      .description;
+    expect(description).toMatch(/Don't rename/);
+    expect(description).toMatch(/Ask Kanami/);
+  });
+
   // Each photo is its own card in the classes slideshow.
   it("has a list of 1 to 2 photos", () => {
     const photos = getField("photos") as PhotosField | undefined;
