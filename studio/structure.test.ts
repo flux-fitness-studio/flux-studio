@@ -26,7 +26,7 @@ describe("document menu actions", () => {
     },
   );
 
-  it.each(["coach", "faq"])("%s keeps Duplicate", (schemaType) => {
+  it.each(["class", "coach", "faq"])("%s keeps Duplicate", (schemaType) => {
     expect(actionsFor(schemaType)).toEqual(["publish", "duplicate", "delete"]);
   });
 });

@@ -1,0 +1,69 @@
+// Class: one class (like Bike & Beats), shown as cards in the classes
+// slideshow on the landing page. It sits in the Classes folder (structure.ts).
+// - The name stays in English on both languages and is never translated, so
+//   there's one name and no tabs (like the coach form)
+// - 1 to 2 photos; each photo is its own card in the slideshow. The photos
+//   show square on the website, so each one has a hotspot
+// - Each photo's description (alt text) is in English and Spanish
+// - No description or button on the cards (decided 12-02)
+// Tests to write first: class.test.ts
+// The variable is classType, not class, because `class` is a reserved word in
+// JavaScript.
+import { defineArrayMember, defineField, defineType } from "sanity";
+
+export const classType = defineType({
+  name: "class",
+  title: "Class",
+  type: "document",
+  fields: [
+    defineField({
+      name: "name",
+      title: "Name",
+      description:
+        "Stays in English on the Spanish site too. Rename it in the coach form's checkboxes as well (coach.ts).",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "photos",
+      title: "Photos",
+      description: "1 or 2 photos. Each one is its own card in the slideshow.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "image",
+          // hotspot: the owner can choose which part of the photo stays
+          // visible when it's cropped square on the website.
+          options: { hotspot: true },
+          // Alt text describes each photo for screen readers and search engines.
+          fields: [
+            defineField({
+              name: "altEn",
+              title: "Photo description (English)",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "altEs",
+              title: "Photo description (Spanish)",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+        }),
+      ],
+      validation: (rule) => rule.required().min(1).max(2),
+    }),
+    defineField({
+      name: "order",
+      title: "Order",
+      description: "1 shows first.",
+      type: "number",
+      validation: (rule) => rule.required().integer(),
+    }),
+  ],
+  // How each class looks in the Studio's list.
+  preview: {
+    select: { title: "name", media: "photos.0" },
+  },
+});
