@@ -32,7 +32,8 @@ Like a database table: the form defines the columns, and the owner adds the rows
 
 - `studio/`: the Studio, with its own `package.json`. Copy `.env.example` to `.env.local` (ask Kanami for the values).
 - `studio/schemaTypes/<form>.ts`: one file per form, with a `<form>.test.ts` next to it.
-- `studio/schemaTypes/index.ts`: the list of forms. **A form only appears in the Studio once it's in this list.**
+- `studio/schemaTypes/index.ts`: the list of forms. **A form only works in the Studio once it's in this list.**
+- `studio/structure.ts`: the sidebar, one folder per landing-page section. **A form only shows in the sidebar once it's added to a folder here.** A form with a single entry (like each section heading) also goes in `singleEntries`, which hides it from "Create new" and removes Duplicate.
 
 ## Reading a form
 
@@ -56,7 +57,7 @@ A form is a `defineType`. Each box on it is a `defineField`. Use `coach.ts` as t
 ## Adding or changing a form (tests first)
 
 1. **Red:** write `<form>.test.ts` (copy the helpers from `coach.test.ts`) and watch it fail.
-2. **Green:** write `<form>.ts` until the tests pass, then add it to `index.ts`.
+2. **Green:** write `<form>.ts` until the tests pass, then add it to `index.ts` and to a folder in `structure.ts`.
 3. **Look:** run the Studio and check the form. Then open a PR into `dev`.
 
 From the `studio/` folder:
