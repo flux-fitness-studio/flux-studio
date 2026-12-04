@@ -1,10 +1,12 @@
-// About section: the heading and intro sentences at the top of the About
-// section on the landing page. There is only one of these. The paragraph and
-// photo get added with FLU-45; it sits in the About folder (structure.ts).
+// About section: the heading, intro, and photos of the About section on the
+// landing page. There is only one of these; it sits in the About folder
+// (structure.ts).
 // - English and Spanish each have their own tab
 // - The intro is plain text (a few sentences), not rich text
+// - 1 to 4 photos, the same in both languages, so they show on both tabs.
+//   The website shows the first one; a tap switches to the next.
 // Tests to write first: aboutSection.test.ts
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const aboutSectionType = defineType({
   name: "aboutSection",
@@ -47,6 +49,39 @@ export const aboutSectionType = defineType({
       rows: 4,
       group: "es",
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "photos",
+      title: "Photos",
+      description:
+        "1 to 4 photos of the studio. The first one shows first; drag to reorder.",
+      type: "array",
+      // On both tabs: a field with no tab would only show under "All fields".
+      group: ["en", "es"],
+      of: [
+        defineArrayMember({
+          type: "image",
+          // hotspot: the owner can choose which part of the photo stays
+          // visible when it's cropped square on the website.
+          options: { hotspot: true },
+          // Alt text describes each photo for screen readers and search engines.
+          fields: [
+            defineField({
+              name: "altEn",
+              title: "Photo description (English)",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "altEs",
+              title: "Photo description (Spanish)",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+        }),
+      ],
+      validation: (rule) => rule.required().min(1).max(4),
     }),
   ],
   // How it's named in the Studio.
