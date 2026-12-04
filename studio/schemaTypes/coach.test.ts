@@ -31,8 +31,9 @@ describe("Coach form", () => {
     ]);
   });
 
-  // The classes live in the website's code, not in Sanity, so the owner ticks
-  // them: a list of text values with fixed options shows up as checkboxes.
+  // The owner ticks the classes from a fixed list of the three names (so the
+  // 12 coaches don't need re-ticking): a list of text values with fixed
+  // options shows up as checkboxes.
   it("picks classes with checkboxes of the three class names", () => {
     const classes = getField("classes") as {
       of?: { type: string }[];
