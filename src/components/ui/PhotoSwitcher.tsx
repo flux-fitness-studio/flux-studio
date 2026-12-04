@@ -4,12 +4,15 @@
 // - All photos are in the page, stacked, so a tap switches instantly. Only the
 //   one on top is visible; the others are hidden from screen readers too
 // - With one photo there's nothing to switch, so there's no button
+// - The button's label ("Show the next photo") replaces what's inside it for
+//   screen readers, so the photo on top's alt text is the button's
+//   description (aria-describedby), read after the label
 // - The dots under the photo show which one is on top (decoration only)
 // Tests: PhotoSwitcher.test.tsx
 "use client"; // useState and onClick only work in the browser
 
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 type Photo = { src: string; alt: string };
 
@@ -22,6 +25,9 @@ type PhotoSwitcherProps = {
 export function PhotoSwitcher({ photos, nextLabel }: PhotoSwitcherProps) {
   // Which photo is on top: 0 is the first.
   const [current, setCurrent] = useState(0);
+  // A unique id for the hidden description, so two switchers on one page
+  // never share one.
+  const descriptionId = useId();
   const canSwitch = photos.length > 1;
 
   const frame = (
@@ -50,12 +56,18 @@ export function PhotoSwitcher({ photos, nextLabel }: PhotoSwitcherProps) {
       <button
         type="button"
         aria-label={nextLabel}
+        aria-describedby={descriptionId}
         // % photos.length: after the last photo, back to 0 (the first).
         onClick={() => setCurrent((current + 1) % photos.length)}
         className="w-full cursor-pointer rounded-2xl"
       >
         {frame}
       </button>
+      {/* hidden: not shown, and not read on its own (so it isn't read twice).
+          Screen readers still read it as the button's description. */}
+      <span id={descriptionId} hidden>
+        {photos[current].alt}
+      </span>
       <div aria-hidden="true" className="flex gap-2">
         {photos.map((photo, index) => (
           <span
