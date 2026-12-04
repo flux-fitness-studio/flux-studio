@@ -2,7 +2,7 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
-import { singleEntries, structure } from "./structure";
+import { singleEntries, singleEntryActions, structure } from "./structure";
 
 export default defineConfig({
   title: "Flux Studio",
@@ -18,5 +18,7 @@ export default defineConfig({
     // "Create new" menu to stop a second one being made by accident.
     newDocumentOptions: (options) =>
       options.filter((option) => !singleEntries.includes(option.templateId)),
+    // ...and remove Duplicate from their menu (structure.ts).
+    actions: singleEntryActions,
   },
 });
