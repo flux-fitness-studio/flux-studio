@@ -1,0 +1,43 @@
+// The Studio's left sidebar, grouped by landing-page section (in page order),
+// so each section's heading sits in the same folder as its content:
+//   About   → Section heading
+//   Classes → Section heading (the class cards live in the repo)
+//   Coaches → Section heading, Coaches
+//   FAQ     → Questions (its heading is fixed, in the dictionaries)
+import type { StructureBuilder, StructureResolver } from "sanity/structure";
+
+// The forms that have only one entry: each section's heading.
+export const singleEntries = [
+  "aboutSection",
+  "classesSection",
+  "coachesSection",
+];
+
+// A "Section heading" item that always opens the same single entry.
+function sectionHeading(S: StructureBuilder, schemaType: string) {
+  return S.listItem()
+    .title("Section heading")
+    .child(S.document().schemaType(schemaType).documentId(schemaType));
+}
+
+// One folder in the sidebar.
+function folder(
+  S: StructureBuilder,
+  title: string,
+  items: ReturnType<StructureBuilder["listItem"]>[],
+) {
+  return S.listItem().title(title).child(S.list().title(title).items(items));
+}
+
+export const structure: StructureResolver = (S) =>
+  S.list()
+    .title("Content")
+    .items([
+      folder(S, "About", [sectionHeading(S, "aboutSection")]),
+      folder(S, "Classes", [sectionHeading(S, "classesSection")]),
+      folder(S, "Coaches", [
+        sectionHeading(S, "coachesSection"),
+        S.documentTypeListItem("coach").title("Coaches"),
+      ]),
+      folder(S, "FAQ", [S.documentTypeListItem("faq").title("Questions")]),
+    ]);
