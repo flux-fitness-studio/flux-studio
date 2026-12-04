@@ -83,7 +83,7 @@ describe("getAbout", () => {
     expect(await getAbout("en")).toBeNull();
   });
 
-  it("refreshes from Sanity about every minute", async () => {
+  it("uses Next.js's 'minutes' cache (reused for about 1 minute)", async () => {
     await getAbout("en");
     expect(cacheLife).toHaveBeenCalledWith("minutes");
   });
