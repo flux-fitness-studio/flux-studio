@@ -51,12 +51,12 @@ export function Header({ locale }: HeaderProps) {
     : "border-brand-sand bg-brand-white text-brand-black";
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b  px-gutter md:h-20 md:px-gutter-lg ${colors}`}
+      className={`fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b px-gutter transition-colors duration-200 motion-reduce:transition-none md:h-20 md:px-gutter-lg ${colors}`}
     >
       <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
         <Image
           className="h-[22px] w-auto md:h-7"
-          src={clear ? "/flux-logo-black.svg" : "/flux-logo-black.svg"}
+          src={clear ? "/flux-logo-white.svg" : "/flux-logo-black.svg"}
           alt="Flux Fitness Studio"
           width={74}
           height={28}
