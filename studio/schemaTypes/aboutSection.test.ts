@@ -13,6 +13,7 @@ function runValidation(field: { validation?: unknown } | undefined) {
     required: vi.fn(() => rule),
     min: vi.fn(() => rule),
     max: vi.fn(() => rule),
+    assetRequired: vi.fn(() => rule),
   };
   const validation = field?.validation as
     ((r: typeof rule) => unknown) | undefined;
@@ -34,6 +35,7 @@ type PhotosField = {
   of?: {
     type?: string;
     options?: { hotspot?: boolean };
+    validation?: unknown;
     fields?: { name: string; validation?: unknown }[];
   }[];
 };
@@ -94,6 +96,15 @@ describe("About section form", () => {
   // A field with no tab would only show under "All fields".
   it("shows the photos on both the English and Español tabs", () => {
     expect(getField("photos")?.group).toEqual(["en", "es"]);
+  });
+
+  // Without this, an entry with only alt text and no uploaded photo would
+  // count toward the 1 to 4, so the section could publish with no real photo.
+  it("needs an uploaded photo in every entry", () => {
+    const photo = (getField("photos") as PhotosField | undefined)?.of?.[0];
+    const rule = runValidation(photo);
+    expect(rule.required).toHaveBeenCalled();
+    expect(rule.assetRequired).toHaveBeenCalled();
   });
 
   // The photos are portrait but show square on the website, so the top and

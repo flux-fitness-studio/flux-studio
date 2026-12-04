@@ -14,6 +14,7 @@ function runValidation(field: { validation?: unknown } | undefined) {
     integer: vi.fn(() => rule),
     min: vi.fn(() => rule),
     max: vi.fn(() => rule),
+    assetRequired: vi.fn(() => rule),
   };
   const validation = field?.validation as
     ((r: typeof rule) => unknown) | undefined;
@@ -31,6 +32,7 @@ type PhotosField = {
   of?: {
     type?: string;
     options?: { hotspot?: boolean };
+    validation?: unknown;
     fields?: { name: string; validation?: unknown }[];
   }[];
 };
@@ -65,6 +67,14 @@ describe("Class form", () => {
     const rule = runValidation(getField("photos"));
     expect(rule.min).toHaveBeenCalledWith(1);
     expect(rule.max).toHaveBeenCalledWith(2);
+  });
+
+  // Without this, an entry with only alt text and no uploaded photo would
+  // count toward the 1 to 2, so a class could publish with no real photo.
+  it("needs an uploaded photo in every entry", () => {
+    const rule = runValidation(photoOf());
+    expect(rule.required).toHaveBeenCalled();
+    expect(rule.assetRequired).toHaveBeenCalled();
   });
 
   // The photos are portrait but show square on the website, so the top and

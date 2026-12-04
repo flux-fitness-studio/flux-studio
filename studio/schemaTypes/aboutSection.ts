@@ -61,6 +61,8 @@ export const aboutSectionType = defineType({
       of: [
         defineArrayMember({
           type: "image",
+          // Each entry needs an uploaded photo, not just alt text.
+          validation: (rule) => rule.required().assetRequired(),
           // hotspot: the owner can choose which part of the photo stays
           // visible when it's cropped square on the website.
           options: { hotspot: true },
