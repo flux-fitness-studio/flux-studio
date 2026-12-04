@@ -1,3 +1,4 @@
+"use client";
 // Header: the top bar on every page.
 // - Logo (links to the home page in the current language)
 // - Language toggle (EN/ES)
@@ -9,14 +10,47 @@
 import Image from "next/image";
 import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
+import { usePathname } from "next/navigation";
+import { use, useSyncExternalStore } from "react";
+
+// Is the visitor still in the top half of the Hero? No Hero on the page: white
+function isOverHero(): boolean {
+  const hero = document.querySelector("[data-hero]");
+  if (!hero) return false;
+  const { top, height } = hero.getBoundingClientRect();
+  return top > -height / 2;
+}
+
+// Checks again whenever the page scrolls or the window changes size.
+function subscribe(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener("scroll", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
 
 type HeaderProps = {
   locale: string;
 };
 
 export function Header({ locale }: HeaderProps) {
+  const pathName = usePathname();
+  // The server cant measure the page, so it guesses from the URL:
+  // the home page (/en or /es) has the Hero, so it starts clear
+  const clear = useSyncExternalStore(
+    subscribe,
+    isOverHero,
+    () => pathName === `/${locale}`,
+  );
+  const colors = clear
+    ? "border-transparent bg-transparent text-brand-white"
+    : "border-brand-sand bg-brand-white text-brand-black";
   return (
-    <header className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-brand-sand bg-brand-white px-gutter text-brand-black md:h-20 md:px-gutter-lg">
+    <header
+      className={`fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b  px-gutter md:h-20 md:px-gutter-lg ${colors}`}
+    >
       <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
         <Image
           className="h-[22px] w-auto md:h-7"
