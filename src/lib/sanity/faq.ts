@@ -31,9 +31,14 @@ export async function getFaq(locale: string): Promise<FaqItem[]> {
   // 'use cache': Next.js saves this function's answer and reuses it, so the
   // page doesn't ask Sanity again on every visit.
   "use cache";
-  // "minutes": after about 1 minute the saved answer counts as old, and the
-  // next visit fetches it again in the background. So a change published in
-  // the Studio shows on the site within about a minute.
+  // "minutes": Next.js reuses the saved answer for 1 minute. After that, the
+  // next visit still gets the saved answer, but makes Next.js fetch a fresh
+  // one in the background, so the visits after it see the change. It isn't a
+  // timer: with no visits, nothing is fetched. A visitor who already has the
+  // page open can keep their copy for up to 5 minutes.
+  // The webhook (after launch) will replace this: Sanity tells the site when
+  // something is published.
+  // Docs: node_modules/next/dist/docs/01-app/03-api-reference/04-functions/cacheLife.md
   cacheLife("minutes");
 
   const entries = await sanityClient.fetch<FaqEntry[]>(faqQuery);
