@@ -1,6 +1,6 @@
 // Classes section: the heading and intro sentences shown beside the classes
-// slideshow on the landing page. There is only one of these (the class cards
-// themselves live in the repo); it sits in the Classes folder (structure.ts).
+// slideshow on the landing page. There is only one of these (each class is
+// its own entry, class.ts); it sits in the Classes folder (structure.ts).
 // - English and Spanish each have their own tab
 // - The intro is plain text (a few sentences), not rich text
 // Tests to write first: classesSection.test.ts

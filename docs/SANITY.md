@@ -7,6 +7,7 @@ Sanity is where the owner edits the website's text and photos, without code. She
 > - Your component gets its content as **props**, like always. Build it with made-up data.
 > - Later, a page fetches the real content from Sanity and passes it in. You don't change anything.
 > - Images will be a URL on Sanity's image server (`https://cdn.sanity.io/…`) instead of a path like `/images/hero.webp`. To your component, it's still just a `src` string.
+> - About and class photos are **square**: a wrapper with `relative aspect-square`, and `next/image` inside with `fill` and `object-cover`.
 
 Everything below is for whoever maintains the Studio's forms.
 

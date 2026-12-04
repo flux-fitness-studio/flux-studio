@@ -1,12 +1,15 @@
 // Coach: one coach, shown in the Marquee on the landing page.
 // - The name and photo are the same in both languages, so there are no tabs
 // - The photo's description (alt text) is in English and Spanish
-// - Classes are checkboxes of the three class names. The classes themselves
-//   live in the website's code (src/dictionaries), not in Sanity.
+// - Classes are checkboxes of the three class names (a fixed list, so the 12
+//   coaches don't need re-ticking). The classes themselves are entries in the
+//   Class form (class.ts).
 // Tests to write first: coach.test.ts
 import { defineField, defineType } from "sanity";
 
-// Must match the class names on the website exactly.
+// Must match the names in the Class entries in the Studio exactly.
+// Each saved coach stores the ticked names as text, so renaming a class also
+// means updating every saved coach that has the old name (steps in class.ts).
 const classNames = ["Bike & Beats", "Strength & Tempo", "Sculpt & Pulse"];
 
 export const coachType = defineType({
@@ -23,6 +26,8 @@ export const coachType = defineType({
     defineField({
       name: "portrait",
       title: "Photo",
+      description:
+        "Shown as a circle on the website. To choose what stays in the circle: click the crop icon, drag the circle over the face, and check the Square preview.",
       type: "image",
       // hotspot: the owner can choose which part of the photo stays visible when it's cropped.
       options: { hotspot: true },
@@ -41,7 +46,8 @@ export const coachType = defineType({
           validation: (rule) => rule.required(),
         }),
       ],
-      validation: (rule) => rule.required(),
+      // Needs an uploaded photo, not just alt text.
+      validation: (rule) => rule.required().assetRequired(),
     }),
     defineField({
       name: "classes",

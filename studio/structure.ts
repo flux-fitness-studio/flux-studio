@@ -1,7 +1,7 @@
 // The Studio's left sidebar, grouped by landing-page section (in page order),
 // so each section's heading sits in the same folder as its content:
 //   About   → Section heading
-//   Classes → Section heading (the class cards live in the repo)
+//   Classes → Section heading, Classes
 //   Coaches → Section heading, Coaches
 //   FAQ     → Questions (its heading is fixed, in the dictionaries)
 import type { DocumentActionsResolver } from "sanity";
@@ -45,7 +45,10 @@ export const structure: StructureResolver = (S) =>
     .title("Content")
     .items([
       folder(S, "About", [sectionHeading(S, "aboutSection")]),
-      folder(S, "Classes", [sectionHeading(S, "classesSection")]),
+      folder(S, "Classes", [
+        sectionHeading(S, "classesSection"),
+        S.documentTypeListItem("class").title("Classes"),
+      ]),
       folder(S, "Coaches", [
         sectionHeading(S, "coachesSection"),
         S.documentTypeListItem("coach").title("Coaches"),
