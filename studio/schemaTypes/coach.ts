@@ -44,7 +44,8 @@ export const coachType = defineType({
           validation: (rule) => rule.required(),
         }),
       ],
-      validation: (rule) => rule.required(),
+      // Needs an uploaded photo, not just alt text.
+      validation: (rule) => rule.required().assetRequired(),
     }),
     defineField({
       name: "classes",

@@ -6,13 +6,22 @@ function getField(name: string) {
   return coachType.fields.find((field) => field.name === name);
 }
 
-// Runs a field's validation with a fake rule, and reports whether it asked to be required.
-function isRequired(name: string) {
-  const rule = { required: vi.fn(() => rule), integer: vi.fn(() => rule) };
+// Runs a field's validation with a fake rule, and returns the rule so a test
+// can check what it asked for (required, whole number, an uploaded photo).
+function runValidation(name: string) {
+  const rule = {
+    required: vi.fn(() => rule),
+    integer: vi.fn(() => rule),
+    assetRequired: vi.fn(() => rule),
+  };
   const validation = getField(name)?.validation as
     ((r: typeof rule) => unknown) | undefined;
   validation?.(rule);
-  return rule.required.mock.calls.length > 0;
+  return rule;
+}
+
+function isRequired(name: string) {
+  return runValidation(name).required.mock.calls.length > 0;
 }
 
 describe("Coach form", () => {
@@ -22,6 +31,12 @@ describe("Coach form", () => {
       expect(isRequired(name)).toBe(true);
     },
   );
+
+  // Without this, a portrait with only alt text and no uploaded photo would
+  // pass, so a coach could publish with no real photo.
+  it("needs an uploaded portrait photo", () => {
+    expect(runValidation("portrait").assetRequired).toHaveBeenCalled();
+  });
 
   // Sanity's crop tool shows an oval, which looks like a crop shape but only
   // marks what must stay visible. The hint says the portrait shows as a circle.
