@@ -2,16 +2,21 @@
 // src/components/sections/ in this order:
 //   1. Hero  2. Video  3. About  4. Classes  5. Coaches  6. FAQ  7. Call to action
 // Keep this file thin: each section's UI lives in its own component.
-// Each section gets its text from the dictionary for the current language.
+// Each section gets its fixed text from the dictionary for the current language,
+// and the owner's content from Sanity (src/lib/sanity/).
 //
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/03-layouts-and-pages.md
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingButton } from "@/components/layout/FloatingButton";
+import { About } from "@/components/sections/About";
+import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
+import { getAbout } from "@/lib/sanity/about";
+import { getFaq } from "@/lib/sanity/faq";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
 import { fitcoScheduleUrl } from "@/lib/site";
 
@@ -37,6 +42,9 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
+  // The owner's content, from Sanity. Promise.all asks for both at once
+  // instead of one after the other.
+  const [about, faq] = await Promise.all([getAbout(locale), getFaq(locale)]);
 
   return (
     <main>
@@ -60,6 +68,10 @@ export default async function HomePage({ params }: HomePageProps) {
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
       />
+      {/* No About entry published yet (null): leave the section out. */}
+      {about && <About dict={dict.about} content={about} />}
+      {/* Classes and Coaches go here when they're built. */}
+      <Faq dict={dict.faq} items={faq} />
     </main>
   );
 }
