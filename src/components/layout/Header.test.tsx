@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { Header } from "./Header";
 
 // Adds a fake Hero and says where it is on the screen. jsdom doesnt do
@@ -16,6 +16,13 @@ function addHero(top: number) {
   return place;
 }
 
+// Pretends the visitor scrolled, so the Header checks the Hero again
+function scroll() {
+  act(() => {
+    window.dispatchEvent(new Event("scroll"));
+  });
+}
+
 describe("Header", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -28,6 +35,24 @@ describe("Header", () => {
     render(<Header locale="es" />);
     const logo = screen.getByRole("link", { name: "Flux Fitness Studio" });
     expect(logo.getAttribute("href")).toBe("/es");
+  });
+  it("turns white halfway down the Hero", () => {
+    const place = addHero(0);
+    render(<Header locale="en" />);
+    place(-400);
+    scroll();
+    expect(screen.getByRole("banner").className).toContain("bg-brand-white");
+  });
+  it("turns clear again when scrolling back up", () => {
+    const place = addHero(-400);
+    render(<Header locale="en" />);
+    place(-100);
+    scroll();
+    expect(screen.getByRole("banner").className).toContain("bg-transparent");
+  });
+  it("is white on a page without a Hero", () => {
+    render(<Header locale="en" />);
+    expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
   it("shows the language toggle", () => {
     render(<Header locale="es" />);
