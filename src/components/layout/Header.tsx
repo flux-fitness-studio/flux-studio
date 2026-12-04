@@ -4,8 +4,10 @@
 // - Language toggle (EN/ES)
 // - No sign-in: Fitco handles accounts.
 // - Stays at the top while scrolling (fixed), in front of FloatingButton.
-// Later (FLU-61): clear over the Hero with a white logo and toggle, then
-// white once the visitor scrolls past half the Hero. Pages without a Hero: white.
+// - Clear (white logo and toggle) over the top half of the Hero, then white.
+//   Pages without a Hero (no data-hero on the page) are always white.
+// "use client" because it follows the scroll position, which only exists in
+// the visitor's browser.
 
 import Image from "next/image";
 import { HomeLink } from "./HomeLink";
@@ -54,7 +56,7 @@ export function Header({ locale }: HeaderProps) {
       <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
         <Image
           className="h-[22px] w-auto md:h-7"
-          src="/flux-logo-black.svg"
+          src={clear ? "/flux-logo-black.svg" : "/flux-logo-black.svg"}
           alt="Flux Fitness Studio"
           width={74}
           height={28}

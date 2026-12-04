@@ -28,6 +28,8 @@ export function Hero({ dict, image }: HeroProps) {
     // page behind their see-through bottom bar, which lvh doesn't count.
     <section
       data-dark
+      // data-hero tells the Header to stay clear over the top half of this section
+      data-hero
       className="relative flex min-h-[calc(100lvh+120px)] bg-brand-black text-brand-white md:min-h-lvh"
     >
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
