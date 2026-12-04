@@ -16,9 +16,16 @@
     "visitLabel": "Visit us",
     "visitTitle": "Find the studio",
     "address": "Address",
+    "phone": "Phone",
     "hours": "Hours",
+    "hoursLines": [
+      "Mon–Fri · 6:30 AM–6:30 PM",
+      "Sat · 8:30 AM–12:30 PM",
+      "Sun · 8:30–11:30 AM"
+    ],
     "whatsapp": "Chat with us",
-    "directions": "Get directions"
+    "directions": "Get directions",
+    "mapTitle": "Map showing Flux Fitness Studio in La Punta, Puerto Escondido"
   },
   "classes": {
     "label": "Classes",
