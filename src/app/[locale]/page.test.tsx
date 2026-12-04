@@ -1,10 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import es from "@/dictionaries/es.json";
+import { getAbout } from "@/lib/sanity/about";
 import { getFaq } from "@/lib/sanity/faq";
 import HomePage from "./page";
 
-// Fake getFaq, so the test never calls the real Sanity database.
+// Fake getAbout and getFaq, so the tests never call the real Sanity database.
+vi.mock("@/lib/sanity/about", () => ({
+  getAbout: vi.fn(async () => ({
+    title: "TEST ABOUT TITLE",
+    intro: "TEST ABOUT INTRO",
+    photos: [
+      { src: "https://cdn.sanity.io/images/p/d/a.jpg", alt: "TEST PHOTO" },
+    ],
+  })),
+}));
 vi.mock("@/lib/sanity/faq", () => ({
   getFaq: vi.fn(async () => [
     { question: "TEST QUESTION", answer: "TEST ANSWER" },
@@ -21,6 +31,29 @@ async function renderPage(locale: string) {
 }
 
 describe("HomePage", () => {
+  it("shows the About section from Sanity, in the page's language", async () => {
+    await renderPage("es");
+    expect(getAbout).toHaveBeenCalledWith("es");
+    screen.getByRole("heading", { level: 2, name: "TEST ABOUT TITLE" });
+  });
+
+  it("puts About before the FAQ", async () => {
+    await renderPage("es");
+    const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    expect(about.compareDocumentPosition(faq)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  // getAbout returns null until the About entry is published in the Studio.
+  it("leaves out About, but still shows the rest, when there's no About entry", async () => {
+    vi.mocked(getAbout).mockResolvedValueOnce(null);
+    await renderPage("es");
+    expect(screen.queryByText("TEST ABOUT TITLE")).toBeNull();
+    screen.getByText("TEST QUESTION");
+  });
+
   it("shows the FAQ from Sanity, in the page's language", async () => {
     await renderPage("es");
     expect(getFaq).toHaveBeenCalledWith("es");
