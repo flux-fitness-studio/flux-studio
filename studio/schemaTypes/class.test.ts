@@ -73,6 +73,14 @@ describe("Class form", () => {
     expect(photoOf()?.options?.hotspot).toBe(true);
   });
 
+  // Sanity's crop tool shows an oval, which looks like a crop shape but only
+  // marks what must stay visible. The hint says the photos show square.
+  it("explains the crop tool: shown square, check the Square preview", () => {
+    const description = getField("photos")?.description;
+    expect(description).toMatch(/shown square/);
+    expect(description).toMatch(/Square preview/);
+  });
+
   // Alt text describes each photo for screen readers and search engines.
   it("asks for each photo's alt text in both languages, both required", () => {
     expect(photoOf()?.fields?.map((field) => field.name)).toEqual([

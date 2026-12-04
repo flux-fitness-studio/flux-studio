@@ -27,7 +27,8 @@ export const classType = defineType({
     defineField({
       name: "photos",
       title: "Photos",
-      description: "1 or 2 photos. Each one is its own card in the slideshow.",
+      description:
+        "1 or 2 photos, shown square on the website. Each one is its own card in the slideshow. To choose what stays in the square: open a photo, click the crop icon, drag the circle over what matters, and check the Square preview.",
       type: "array",
       of: [
         defineArrayMember({

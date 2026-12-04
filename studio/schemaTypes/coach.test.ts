@@ -23,6 +23,14 @@ describe("Coach form", () => {
     },
   );
 
+  // Sanity's crop tool shows an oval, which looks like a crop shape but only
+  // marks what must stay visible. The hint says the portrait shows as a circle.
+  it("explains the crop tool: shown as a circle, check the Square preview", () => {
+    const portrait = getField("portrait") as { description?: string };
+    expect(portrait.description).toMatch(/shown as a circle/i);
+    expect(portrait.description).toMatch(/Square preview/);
+  });
+
   it("asks for the portrait's alt text in both languages", () => {
     const portrait = getField("portrait") as { fields?: { name: string }[] };
     expect(portrait.fields?.map((field) => field.name)).toEqual([

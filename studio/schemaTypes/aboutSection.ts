@@ -54,7 +54,7 @@ export const aboutSectionType = defineType({
       name: "photos",
       title: "Photos",
       description:
-        "1 to 4 photos of the studio. The first one shows first; drag to reorder.",
+        "1 to 4 photos of the studio, shown square on the website. The first one shows first; drag to reorder. To choose what stays in the square: open a photo, click the crop icon, drag the circle over what matters, and check the Square preview.",
       type: "array",
       // On both tabs: a field with no tab would only show under "All fields".
       group: ["en", "es"],

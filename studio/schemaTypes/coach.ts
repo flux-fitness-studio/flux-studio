@@ -24,6 +24,8 @@ export const coachType = defineType({
     defineField({
       name: "portrait",
       title: "Photo",
+      description:
+        "Shown as a circle on the website. To choose what stays in the circle: click the crop icon, drag the circle over the face, and check the Square preview.",
       type: "image",
       // hotspot: the owner can choose which part of the photo stays visible when it's cropped.
       options: { hotspot: true },
