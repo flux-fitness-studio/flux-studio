@@ -36,6 +36,21 @@ describe("PhotoSwitcher", () => {
     expect(visiblePhoto()).toBe("FIRST PHOTO");
   });
 
+  // The button's label ("Next photo") replaces what's inside it for screen
+  // readers, so the photo's alt text is added as the button's description
+  // (aria-describedby points to the text that describes it).
+  it("describes the photo on top to screen readers, and updates on a tap", () => {
+    render(<PhotoSwitcher photos={photos} nextLabel="Next photo" />);
+    const button = screen.getByRole("button", { name: "Next photo" });
+    const description = () =>
+      document.getElementById(button.getAttribute("aria-describedby") ?? "")
+        ?.textContent;
+
+    expect(description()).toBe("FIRST PHOTO");
+    fireEvent.click(button);
+    expect(description()).toBe("SECOND PHOTO");
+  });
+
   it("has no button when there's only one photo", () => {
     render(<PhotoSwitcher photos={[photos[0]]} nextLabel="Next photo" />);
     expect(screen.queryByRole("button")).toBeNull();
