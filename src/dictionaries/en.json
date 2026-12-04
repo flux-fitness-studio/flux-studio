@@ -19,8 +19,8 @@
     "phone": "Phone",
     "hours": "Hours",
     "hoursLines": [
-      "Mon–Fri · 6:30 AM–6:30 PM",
-      "Sat · 8:30 AM–12:30 PM",
+      "Mon–Fri · 6:30–11:30 AM",
+      "Sat · 8:30–11:30 AM",
       "Sun · 8:30–11:30 AM"
     ],
     "whatsapp": "Chat with us",
