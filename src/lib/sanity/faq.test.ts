@@ -65,9 +65,9 @@ describe("getFaq", () => {
     expect(await getFaq("en")).toEqual([]);
   });
 
-  // "minutes" = Next.js keeps the answer for about 1 minute, then fetches it
-  // again, so a change published in the Studio shows within about a minute.
-  it("refreshes from Sanity about every minute", async () => {
+  // "minutes" = Next.js reuses the saved answer for 1 minute; after that, a
+  // visit makes it fetch a fresh one (see the comment in faq.ts).
+  it("uses Next.js's 'minutes' cache (reused for about 1 minute)", async () => {
     await getFaq("en");
     expect(cacheLife).toHaveBeenCalledWith("minutes");
   });
