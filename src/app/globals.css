@@ -53,8 +53,8 @@
 /* Layout and body text (from the mock-up, approved 2026-11-12).
    Gives us py-section, px-gutter, max-w-content, text-label and text-body (plus md: -lg versions) tracking-button and tracking-label. */
 @theme {
-  --spacing-section: 4.5rem; /* 72px */
-  --spacing-section-lg: 9rem; /* 144px */
+  --spacing-section: 3rem; /* 48px: two sections meet with 96px between them (phones) */
+  --spacing-section-lg: 6rem; /* 96px: 192px between sections, close to BLOK (desktop, 12-04) */
   --spacing-gutter: 1.25rem; /* 20px */
   --spacing-gutter-lg: 2.5rem; /* 40px */
   --container-content: 75rem; /* 1200px */
