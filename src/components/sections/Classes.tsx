@@ -37,3 +37,29 @@
 // they're only used in this section, and the classes page will have its own
 // layout.
 // Tests to write first: Classes.test.tsx
+
+import { Heading } from "@/components/ui/Heading";
+import { Section } from "@/components/ui/Section";
+import type { Dictionary } from "@/lib/i18n";
+
+type ClassItem = {
+  name: string;
+  image: string;
+  imageAlt: string;
+};
+
+type ClassesProps = {
+  dict: Dictionary["classes"];
+  items: ClassItem[];
+};
+
+export function Classes({ dict }: ClassesProps) {
+  return (
+    <Section id="classes">
+      <div className="flex flex-col gap-4 md:gap-6">
+        <Heading>{dict.title}</Heading>
+        <p>{dict.intro}</p>
+      </div>
+    </Section>
+  );
+}
