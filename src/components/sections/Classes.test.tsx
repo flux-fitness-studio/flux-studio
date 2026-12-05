@@ -30,7 +30,12 @@ describe("Classes", () => {
       }
     }
   });
-  it.todo("gives each card's photo its alt text");
+  it("gives each card's photo its alt text", () => {
+    render(<Classes dict={en.classes} items={en.classes.items} />);
+    for (const item of en.classes.items) {
+      screen.getByRole("img", { name: item.imageAlt });
+    }
+  });
   it.todo("puts each photo in a square frame (aspect-square)");
   it.todo("puts the cards inside the Marquee");
 });
