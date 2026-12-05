@@ -38,6 +38,7 @@
 // layout.
 // Tests to write first: Classes.test.tsx
 
+import Image from "next/image";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
 import type { Dictionary } from "@/lib/i18n";
@@ -53,12 +54,19 @@ type ClassesProps = {
   items: ClassItem[];
 };
 
-export function Classes({ dict }: ClassesProps) {
+export function Classes({ dict, items }: ClassesProps) {
   return (
     <Section id="classes">
       <div className="flex flex-col gap-4 md:gap-6">
         <Heading>{dict.title}</Heading>
         <p>{dict.intro}</p>
+      </div>
+      <div>
+        {items.map((item) => (
+          <div key={item.image}>
+            <Image src={item.image} alt={item.name} fill />
+          </div>
+        ))}
       </div>
     </Section>
   );
