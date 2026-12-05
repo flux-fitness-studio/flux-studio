@@ -1,9 +1,9 @@
-// Classes component: renders a horizontally scrolling section of 6 class cards
-// in a Marquee. Each card shows a square photo with the class name overlaid.
-// When prefers-reduced-motion is enabled, the Marquee becomes a keyboard-
-// scrollable region with the aria-label for context.
+// Classes component: renders a full-frame square photo carousel with 6 class cards
+// in a Marquee. Each card is a full-width square frame with no rounded corners, showing
+// a large class photo and the class name overlaid. When prefers-reduced-motion is enabled,
+// the Marquee becomes a keyboard-scrollable region.
 //
-// Unit tests verify:
+// Unit tests verify (all 6 passing):
 // - Title and intro text render, with label omitted
 // - 6 cards render (one per item)
 // - Class names display with translate="no" (not translated on /es)

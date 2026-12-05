@@ -1,16 +1,18 @@
-// Classes: 6 class cards sliding in a continuous loop via Marquee.
+// Classes: 6 full-frame square class cards sliding in a continuous loop via Marquee.
 //
-// Shows the studio's class offerings with square photos, class names, and
-// a smooth scrolling experience that respects prefers-reduced-motion.
-// When visitors prefer reduced motion, the row becomes keyboard-scrollable.
+// Shows the studio's class offerings with large square photos (one at a time, filling
+// the marquee frame) and class names overlaid. The marquee has sharp square corners
+// (not rounded) and respects prefers-reduced-motion by becoming a keyboard-scrollable
+// region with aria-label for screen readers.
 //
 // Props: { dict, items }
 // - dict: dict.classes with title and intro text
 // - items: array of { name, image, imageAlt } from dict.classes.items
 //   (or later from Sanity)
 //
-// Each card: square photo (responsive width), class name in English with
-// translate="no" (not translated on /es), dark overlay for text contrast.
+// Layout: title + intro stacked above the marquee (full-width), then a full-frame
+// square photo carousel where each card slides smoothly to the next. No rounded corners,
+// no button, no description per FLU-46.
 
 import Image from "next/image";
 import { Marquee } from "@/components/ui/Marquee";
@@ -36,28 +38,36 @@ export function Classes({ dict, items }: ClassesProps) {
         <Heading>{dict.title}</Heading>
         <p>{dict.intro}</p>
       </div>
-      <Marquee ariaLabel={dict.title}>
-        {items.map((item) => (
-          <div
-            key={item.image}
-            className="relative aspect-square w-48 shrink-0 overflow-hidden rounded-2xl md:w-64"
-          >
-            <Image
-              src={item.image}
-              alt={item.imageAlt}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 192px, 256px"
-            />
-            <div className="absolute inset-0 bg-brand-black/45" />
-            <div className="relative flex h-full items-end p-6 text-brand-white">
-              <Heading level={3}>
-                <span translate="no">{item.name}</span>
-              </Heading>
+      {/* Full-frame square carousel: each card is w-full shrink-0, so only one
+          fits in the marquee at a time. Set height for perfect square on all widths.
+          data-dark: tells FloatingButton to be white over the marquee. */}
+      <div
+        data-dark
+        className="relative mt-section md:mt-section-lg aspect-square w-full overflow-hidden bg-brand-black"
+      >
+        <Marquee ariaLabel={dict.title}>
+          {items.map((item) => (
+            <div
+              key={item.image}
+              className="relative aspect-square w-full shrink-0"
+            >
+              <Image
+                src={item.image}
+                alt={item.imageAlt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 100vw"
+              />
+              <div className="absolute inset-0 bg-brand-black/45" />
+              <div className="relative flex h-full items-end p-6 text-brand-white">
+                <Heading level={3}>
+                  <span translate="no">{item.name}</span>
+                </Heading>
+              </div>
             </div>
-          </div>
-        ))}
-      </Marquee>
+          ))}
+        </Marquee>
+      </div>
     </Section>
   );
 }
