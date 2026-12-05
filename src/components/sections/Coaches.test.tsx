@@ -1,13 +1,105 @@
-// TDD to-do list for Coaches. Turn each it.todo into a real test, watch it fail,
-// then write the code (see CONTRIBUTING → TDD).
-// Use made-up coaches in the tests, in the { name, src, alt, classes } shape.
-import { describe, it } from "vitest";
+// Coaches: the title, intro and coaches come from Sanity (getCoaches), already
+// in the visitor's language.
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import en from "@/dictionaries/en.json";
+import { Coaches } from "./Coaches";
+
+// A stand-in Marquee (the real one has its own tests). The real one repeats
+// the cards in hidden copies to make the loop, so every name would show up
+// twice. This one shows them once, inside a box the tests can find, and keeps
+// the label it was given.
+vi.mock("@/components/ui/Marquee", () => ({
+  Marquee: ({
+    children,
+    ariaLabel,
+  }: {
+    children: ReactNode;
+    ariaLabel?: string;
+  }) => (
+    <div data-testid="marquee" data-label={ariaLabel}>
+      {children}
+    </div>
+  ),
+}));
+
+// Made-up coaches in the shape getCoaches gives.
+const content = {
+  title: "TEST TITLE",
+  intro: "TEST INTRO",
+  coaches: [
+    {
+      name: "Ana",
+      src: "https://cdn.sanity.io/images/p/d/ana.jpg",
+      alt: "ANA PORTRAIT",
+      classes: ["Bike & Beats", "Sculpt & Pulse"],
+    },
+    {
+      name: "Leo",
+      src: "https://cdn.sanity.io/images/p/d/leo.jpg",
+      alt: "LEO PORTRAIT",
+      classes: ["Strength & Tempo"],
+    },
+  ],
+};
+
+// Each card is an item in a list, so screen readers say how many coaches
+// there are.
+function cards() {
+  return screen.getAllByRole("listitem");
+}
 
 describe("Coaches", () => {
-  it.todo("shows the section title and intro, with no label");
-  it.todo("shows one card per coach, with the name");
-  it.todo('shows each coach\'s classes under the name, with translate="no"');
-  it.todo("gives each portrait its alt text");
-  it.todo("shows each portrait in a round frame (rounded-full)");
-  it.todo("puts the cards inside the Marquee");
+  // Section intros are Title + Intro only (decided 12-03).
+  it("shows the section title and intro, with no label", () => {
+    render(<Coaches content={content} />);
+    screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
+    screen.getByText("TEST INTRO");
+    expect(screen.queryByText(en.coaches.label)).toBeNull();
+  });
+
+  it("shows one card per coach, with the name", () => {
+    render(<Coaches content={content} />);
+    expect(cards()).toHaveLength(2);
+    within(cards()[0]).getByText("Ana");
+    within(cards()[1]).getByText("Leo");
+  });
+
+  // Class names are never translated (decided 12-03), like the motto.
+  it('shows each coach\'s classes under the name, with translate="no"', () => {
+    render(<Coaches content={content} />);
+    const anaClasses = within(cards()[0]).getByText(
+      "Bike & Beats · Sculpt & Pulse",
+    );
+    expect(anaClasses.getAttribute("translate")).toBe("no");
+    within(cards()[1]).getByText("Strength & Tempo");
+  });
+
+  it("gives each portrait its alt text", () => {
+    render(<Coaches content={content} />);
+    expect(within(cards()[0]).getByRole("img").getAttribute("alt")).toBe(
+      "ANA PORTRAIT",
+    );
+    expect(within(cards()[1]).getByRole("img").getAttribute("alt")).toBe(
+      "LEO PORTRAIT",
+    );
+  });
+
+  // The photo fills a square frame that's cut into a circle.
+  it("shows each portrait in a round frame (rounded-full)", () => {
+    render(<Coaches content={content} />);
+    for (const card of cards()) {
+      const frame = within(card).getByRole("img").parentElement;
+      expect(frame?.className).toContain("aspect-square");
+      expect(frame?.className).toContain("rounded-full");
+    }
+  });
+
+  it("puts the cards inside the Marquee, labelled with the title", () => {
+    render(<Coaches content={content} />);
+    const marquee = screen.getByTestId("marquee");
+    expect(marquee.getAttribute("data-label")).toBe("TEST TITLE");
+    expect(within(marquee).getAllByRole("listitem")).toHaveLength(2);
+  });
 });
