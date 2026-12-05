@@ -36,6 +36,13 @@ describe("Classes", () => {
       screen.getByRole("img", { name: item.imageAlt });
     }
   });
-  it.todo("puts each photo in a square frame (aspect-square)");
+  it("puts each photo in a square frame (aspect-square)", () => {
+    render(<Classes dict={en.classes} items={en.classes.items} />);
+    for (const img of screen.getAllByRole("img")) {
+      expect(img.className).toContain("object-cover");
+      expect(img.parentElement?.className).toContain("aspect-square");
+      expect(img.parentElement?.className).toContain("relative");
+    }
+  });
   it.todo("puts the cards inside the Marquee");
 });
