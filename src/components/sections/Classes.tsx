@@ -65,9 +65,14 @@ export function Classes({ dict, items }: ClassesProps) {
         {items.map((item) => (
           <div
             key={item.image}
-            className="relative overflow-hidden rounded-2xl"
+            className="relative aspect-square overflow-hidden rounded-2xl"
           >
-            <Image src={item.image} alt={item.imageAlt} fill />
+            <Image
+              src={item.image}
+              alt={item.imageAlt}
+              fill
+              className="object-cover"
+            />
             <div className="absolute inset-0 bg-brand-black/45" />
             <div className="relative flex h-full items-end p-6 text-brand-white">
               <Heading level={3}>
