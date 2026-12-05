@@ -3,8 +3,9 @@
 //
 // Props, like About: { content }
 // - content: { title, intro, coaches }, already in the visitor's language.
-//   Show the title (<Heading>) and the intro under it. No small label above
-//   the title (decided 12-03, like BLOK).
+//   Show the title (<Heading>) and the intro under it, keeping the owner's
+//   paragraph breaks. No small label above the title (decided 12-03, like
+//   BLOK).
 // - coaches: each { name, src, alt, classes }. Show them in the order they
 //   come in (the Order set in the Studio).
 //
@@ -22,9 +23,10 @@
 //   `object-cover`. src is already cut around the face the owner chose in the
 //   Studio (squarePhotoUrl in image.ts).
 // - The name, as a card title (<Heading level={3}>).
-// - The classes they teach under the name, joined with " · " (for example
-//   "Bike & Beats · Sculpt & Pulse"). Class names are never translated, so
-//   they have translate="no" (like the motto in Hero.tsx).
+// - The classes they teach under the name, one per line (a long pair like
+//   "Strength & Tempo · Sculpt & Pulse" broke mid-name on phones). Class
+//   names are never translated, so they have translate="no" (like the motto
+//   in Hero.tsx).
 // - No role, description or button.
 //
 // The Marquee
@@ -53,7 +55,11 @@ export function Coaches({ content }: CoachesProps) {
     <Section id="coaches">
       <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
         <Heading>{content.title}</Heading>
-        <p className="text-body md:text-body-lg">{content.intro}</p>
+        {/* whitespace-pre-line: keeps the line breaks the owner typed in
+            Sanity, so her paragraphs stay apart. */}
+        <p className="text-body md:text-body-lg whitespace-pre-line">
+          {content.intro}
+        </p>
       </div>
 
       <div className="mt-12 md:mt-16">
@@ -61,14 +67,15 @@ export function Coaches({ content }: CoachesProps) {
           <ul className="flex">
             {content.coaches.map((coach) => (
               <li key={coach.name} className="shrink-0 pr-6 md:pr-10">
-                <div className="flex w-40 flex-col items-center gap-3 text-center md:w-56 md:gap-4">
+                <div className="flex w-48 flex-col items-center gap-3 text-center md:w-56 md:gap-4">
                   <div className="relative aspect-square w-full overflow-hidden rounded-full">
                     <Image
                       src={coach.src}
                       alt={coach.alt}
                       fill
-                      // The card is 160px wide on phones, 224px on desktop.
-                      sizes="(min-width: 768px) 224px, 160px"
+                      // The card is 192px wide on phones (room for "Strength & Tempo" on one
+                      // line), 224px on desktop.
+                      sizes="(min-width: 768px) 224px, 192px"
                       className="object-cover"
                     />
                   </div>
@@ -77,7 +84,11 @@ export function Coaches({ content }: CoachesProps) {
                     translate="no"
                     className="text-label md:text-label-lg tracking-label uppercase"
                   >
-                    {coach.classes.join(" · ")}
+                    {coach.classes.map((name) => (
+                      <span key={name} className="block">
+                        {name}
+                      </span>
+                    ))}
                   </p>
                 </div>
               </li>

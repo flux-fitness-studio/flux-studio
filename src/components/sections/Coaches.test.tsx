@@ -59,6 +59,15 @@ describe("Coaches", () => {
     expect(screen.queryByText(en.coaches.label)).toBeNull();
   });
 
+  // The owner writes the intro in Sanity with blank lines between paragraphs.
+  // whitespace-pre-line keeps those line breaks on the page.
+  it("keeps the intro's paragraph breaks (whitespace-pre-line)", () => {
+    render(<Coaches content={content} />);
+    expect(screen.getByText("TEST INTRO").className).toContain(
+      "whitespace-pre-line",
+    );
+  });
+
   it("shows one card per coach, with the name", () => {
     render(<Coaches content={content} />);
     expect(cards()).toHaveLength(2);
@@ -66,13 +75,15 @@ describe("Coaches", () => {
     within(cards()[1]).getByText("Leo");
   });
 
+  // Each class on its own line, so long names don't wrap mid-name on phones.
   // Class names are never translated (decided 12-03), like the motto.
-  it('shows each coach\'s classes under the name, with translate="no"', () => {
+  it('shows each of the coach\'s classes on its own line, with translate="no"', () => {
     render(<Coaches content={content} />);
-    const anaClasses = within(cards()[0]).getByText(
-      "Bike & Beats · Sculpt & Pulse",
-    );
-    expect(anaClasses.getAttribute("translate")).toBe("no");
+    for (const name of ["Bike & Beats", "Sculpt & Pulse"]) {
+      const line = within(cards()[0]).getByText(name);
+      expect(line.className).toContain("block");
+      expect(line.closest('[translate="no"]')).not.toBeNull();
+    }
     within(cards()[1]).getByText("Strength & Tempo");
   });
 
