@@ -1,9 +1,10 @@
-// Classes component: renders a full-frame square photo carousel with 6 class cards
-// in a Marquee. Each card is a full-width square frame with no rounded corners, showing
-// a large class photo and the class name overlaid. When prefers-reduced-motion is enabled,
-// the Marquee becomes a keyboard-scrollable region.
+// Classes component: renders a 2-column BLOK London-inspired layout with a square
+// marquee carousel on the left and title + intro on the right (stacked on mobile).
+// Each of 6 class cards fills the square frame with a sharp-cornered photo and bold
+// uppercase class name centered on top. When prefers-reduced-motion is enabled, the
+// Marquee becomes a keyboard-scrollable region.
 //
-// Unit tests verify (all 6 passing):
+// Unit tests (all 6 passing):
 // - Title and intro text render, with label omitted
 // - 6 cards render (one per item)
 // - Class names display with translate="no" (not translated on /es)

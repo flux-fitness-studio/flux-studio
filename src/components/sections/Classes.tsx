@@ -1,18 +1,17 @@
-// Classes: 6 full-frame square class cards sliding in a continuous loop via Marquee.
+// Classes: 2-column BLOK London-inspired layout with 6 square class cards sliding
+// in a marquee carousel.
 //
-// Shows the studio's class offerings with large square photos (one at a time, filling
-// the marquee frame) and class names overlaid. The marquee has sharp square corners
-// (not rounded) and respects prefers-reduced-motion by becoming a keyboard-scrollable
-// region with aria-label for screen readers.
+// Left column (or stacked first on mobile): Full-frame square marquee carousel with
+// each of 6 class cards filling the frame (w-full shrink-0). Sharp square corners
+// (no rounded), class names centered and bold uppercase on top of photos.
+// Right column (or stacked second on mobile): Title and intro text, vertically
+// centered next to the carousel. No label, no description, no button per FLU-46.
+// Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
 // Props: { dict, items }
 // - dict: dict.classes with title and intro text
 // - items: array of { name, image, imageAlt } from dict.classes.items
 //   (or later from Sanity)
-//
-// Layout: title + intro stacked above the marquee (full-width), then a full-frame
-// square photo carousel where each card slides smoothly to the next. No rounded corners,
-// no button, no description per FLU-46.
 
 import Image from "next/image";
 import { Marquee } from "@/components/ui/Marquee";
@@ -34,39 +33,43 @@ type ClassesProps = {
 export function Classes({ dict, items }: ClassesProps) {
   return (
     <Section id="classes">
-      <div className="flex flex-col gap-4 md:gap-6">
-        <Heading>{dict.title}</Heading>
-        <p>{dict.intro}</p>
-      </div>
-      {/* Full-frame square carousel: each card is w-full shrink-0, so only one
-          fits in the marquee at a time. Set height for perfect square on all widths.
-          data-dark: tells FloatingButton to be white over the marquee. */}
-      <div
-        data-dark
-        className="relative mt-section md:mt-section-lg aspect-square w-full overflow-hidden bg-brand-black"
-      >
-        <Marquee ariaLabel={dict.title}>
-          {items.map((item) => (
-            <div
-              key={item.image}
-              className="relative aspect-square w-full shrink-0"
-            >
-              <Image
-                src={item.image}
-                alt={item.imageAlt}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 100vw"
-              />
-              <div className="absolute inset-0 bg-brand-black/45" />
-              <div className="relative flex h-full items-end p-6 text-brand-white">
-                <Heading level={3}>
-                  <span translate="no">{item.name}</span>
-                </Heading>
+      {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
+        {/* Left: Square marquee carousel, capped to viewport with max-w-lg */}
+        <div
+          data-dark
+          className="relative aspect-square w-full max-w-lg mx-auto overflow-hidden rounded-none bg-brand-black"
+        >
+          <Marquee ariaLabel={dict.title}>
+            {items.map((item) => (
+              <div
+                key={item.image}
+                className="relative aspect-square w-full shrink-0"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.imageAlt}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 512px"
+                />
+                <div className="absolute inset-0 bg-brand-black/45" />
+                {/* Class name: centered, bold, uppercase, on top of photo */}
+                <div className="absolute inset-0 flex items-center justify-center p-6">
+                  <p className="text-center font-bold uppercase text-brand-white">
+                    <span translate="no">{item.name}</span>
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </Marquee>
+            ))}
+          </Marquee>
+        </div>
+
+        {/* Right: Title and intro, vertically centered */}
+        <div className="flex flex-col gap-4 md:gap-6">
+          <Heading>{dict.title}</Heading>
+          <p>{dict.intro}</p>
+        </div>
       </div>
     </Section>
   );
