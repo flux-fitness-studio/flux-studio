@@ -5,8 +5,7 @@
 // if the visitor is already on the home page, it scrolls back to the top
 // instead. On any other page it's a normal link home.
 // "use client" because it needs to know the current page (usePathname) and to
-// scroll, which only happen in the visitor's browser. The Header itself stays a
-// server component.
+// scroll, which only happen in the visitor's browser.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
