@@ -2,8 +2,9 @@
 // in a marquee carousel.
 //
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
-// each of 6 class cards filling the frame (w-full shrink-0). Sharp square corners
-// (no rounded), class names centered and bold uppercase on top of photos.
+// each of 6 class cards filling the frame (explicit responsive widths instead of w-full
+// to prevent CSS percentage collapse in flex layout). Sharp square corners (no rounded),
+// class names centered and bold uppercase on top of photos.
 // Right column (or stacked second on mobile): Title and intro text, vertically
 // centered next to the carousel. No label, no description, no button per FLU-46.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
@@ -35,25 +36,28 @@ export function Classes({ dict, items }: ClassesProps) {
     <Section id="classes">
       {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
       <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
-        {/* Left: Square marquee carousel, capped to viewport with max-w-lg */}
+        {/* Left: Square marquee carousel with explicit responsive widths
+            (w-full causes percentage collapse inside Marquee's flex layout).
+            Sizes: mobile 85vw, sm 28rem (448px), lg 32rem (512px). */}
         <div
           data-dark
-          className="relative aspect-square w-full max-w-lg mx-auto overflow-hidden rounded-none bg-brand-black"
+          className="relative aspect-square w-[min(85vw,28rem)] sm:w-md lg:w-lg mx-auto overflow-hidden bg-brand-black"
         >
           <Marquee ariaLabel={dict.title}>
             {items.map((item) => (
               <div
                 key={item.image}
-                className="relative aspect-square w-full shrink-0"
+                className="relative aspect-square w-[min(85vw,28rem)] sm:w-md lg:w-lg shrink-0"
               >
                 <Image
                   src={item.image}
                   alt={item.imageAlt}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 512px"
+                  sizes="(max-width: 640px) 85vw, (max-width: 1024px) 28rem, 32rem"
                 />
-                <div className="absolute inset-0 bg-brand-black/45" />
+                {/* Subtle dark overlay for text contrast */}
+                <div className="absolute inset-0 bg-black/25" />
                 {/* Class name: centered, bold, uppercase, on top of photo */}
                 <div className="absolute inset-0 flex items-center justify-center p-6">
                   <p className="text-center font-bold uppercase text-brand-white">

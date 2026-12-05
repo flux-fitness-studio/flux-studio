@@ -1,8 +1,9 @@
 // Classes component: renders a 2-column BLOK London-inspired layout with a square
-// marquee carousel on the left and title + intro on the right (stacked on mobile).
-// Each of 6 class cards fills the square frame with a sharp-cornered photo and bold
-// uppercase class name centered on top. When prefers-reduced-motion is enabled, the
-// Marquee becomes a keyboard-scrollable region.
+// marquee carousel (explicit responsive widths) on the left and title + intro on the
+// right (stacked on mobile). Each of 6 class cards fills the square frame with explicit
+// widths (w-[min(85vw,28rem)] sm:w-[28rem] lg:w-[32rem]), sharp corners, and bold
+// uppercase class name centered on top of the photo. When prefers-reduced-motion is
+// enabled, the Marquee becomes a keyboard-scrollable region.
 //
 // Unit tests (all 6 passing):
 // - Title and intro text render, with label omitted
