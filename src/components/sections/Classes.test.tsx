@@ -1,7 +1,7 @@
 // TDD to-do list for Classes. Turn each it.todo into a real test, watch it fail,
 // then write the code (see CONTRIBUTING → TDD).
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
 import { Classes } from "./Classes";
 
@@ -44,5 +44,28 @@ describe("Classes", () => {
       expect(img.parentElement?.className).toContain("relative");
     }
   });
-  it.todo("puts the cards inside the Marquee");
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("puts the cards inside the Marquee", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
+    render(<Classes dict={en.classes} items={en.classes.items} />);
+    const marquee = screen.getByRole("region", { name: en.classes.title });
+    expect(within(marquee).getAllByRole("img")).toHaveLength(
+      en.classes.items.length,
+    );
+  });
 });
