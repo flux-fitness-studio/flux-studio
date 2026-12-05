@@ -23,13 +23,17 @@ function isOverHero(): boolean {
   return top > -height / 2;
 }
 
-// Checks again whenever the page scrolls or the window changes size.
+// Checks again whenever the page scrolls, the window changes size, or the
+// page's content changes (like moving to the home page, where the Hero appears).
 function subscribe(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
   window.addEventListener("resize", onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.body, { childList: true, subtree: true });
   return () => {
     window.removeEventListener("scroll", onChange);
     window.removeEventListener("resize", onChange);
+    observer.disconnect();
   };
 }
 
