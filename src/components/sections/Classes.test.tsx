@@ -19,7 +19,17 @@ describe("Classes", () => {
     render(<Classes dict={en.classes} items={en.classes.items} />);
     expect(screen.getAllByRole("img")).toHaveLength(en.classes.items.length);
   });
-  it.todo('shows each card\'s class name as text, with translate="no"');
+  it('shows each card\'s class name as text, with translate="no"', () => {
+    render(<Classes dict={en.classes} items={en.classes.items} />);
+    const names = new Set(en.classes.items.map((item) => item.name));
+    for (const name of names) {
+      const labels = screen.getAllByText(name);
+      expect(labels.length).toBeGreaterThanOrEqual(2);
+      for (const label of labels) {
+        expect(label.getAttribute("translate")).toBe("no");
+      }
+    }
+  });
   it.todo("gives each card's photo its alt text");
   it.todo("puts each photo in a square frame (aspect-square)");
   it.todo("puts the cards inside the Marquee");
