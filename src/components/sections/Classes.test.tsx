@@ -15,7 +15,10 @@ describe("Classes", () => {
     screen.getByText(en.classes.intro);
     expect(screen.queryByText(en.classes.label)).toBeNull();
   });
-  it.todo("shows one card per item in the items prop (6)");
+  it("shows one card per item in the items prop (6)", () => {
+    render(<Classes dict={en.classes} items={en.classes.items} />);
+    expect(screen.getAllByRole("img")).toHaveLength(en.classes.items.length);
+  });
   it.todo('shows each card\'s class name as text, with translate="no"');
   it.todo("gives each card's photo its alt text");
   it.todo("puts each photo in a square frame (aspect-square)");
