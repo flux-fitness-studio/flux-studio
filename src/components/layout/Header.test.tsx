@@ -63,4 +63,19 @@ describe("Header", () => {
     render(<Header locale="en" />);
     expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
+  it("turns clear when the Hero appears without a scroll", async () => {
+    render(<Header locale="en" />);
+    await act(async () => {
+      addHero(0);
+    });
+    expect(screen.getByRole("banner").className).toContain("bg-transparent");
+  });
+  it("turns white when the Hero goes away without a scroll", async () => {
+    addHero(0);
+    render(<Header locale="en" />);
+    await act(async () => {
+      document.querySelector("[data-hero]")?.remove();
+    });
+    expect(screen.getByRole("banner").className).toContain("bg-brand-white");
+  });
 });
