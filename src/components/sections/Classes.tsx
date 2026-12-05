@@ -1,13 +1,13 @@
 // Classes: 2-column BLOK London-inspired layout with 6 square class cards sliding
-// in a marquee carousel.
+// in a marquee carousel at 115px/s.
 //
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
 // each of 6 class cards filling the frame (explicit responsive widths instead of w-full
 // to prevent CSS percentage collapse in flex layout). Sharp square corners (no rounded),
-// class names centered and bold uppercase on top of photos. Portrait photos align from
-// the top (object-top) so heads aren't cropped off inside the square frame.
-// Right column (or stacked second on mobile): Title and intro text, vertically
-// centered next to the carousel. No label, no description, no button per FLU-46.
+// class names centered and bold uppercase on top of photos (text-2xl sm:text-3xl lg:text-4xl).
+// Portrait photos align from the top (object-top) so heads aren't cropped off inside
+// the square frame. Right column (or stacked second on mobile): Title and intro text,
+// vertically centered next to the carousel. No label, no description, no button per FLU-46.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
 // Props: { dict, items }
@@ -44,7 +44,7 @@ export function Classes({ dict, items }: ClassesProps) {
           data-dark
           className="relative aspect-square w-[min(85vw,28rem)] sm:w-md lg:w-lg mx-auto overflow-hidden bg-brand-black"
         >
-          <Marquee ariaLabel={dict.title}>
+          <Marquee ariaLabel={dict.title} speed={115}>
             {items.map((item) => (
               <div
                 key={item.image}
@@ -59,9 +59,9 @@ export function Classes({ dict, items }: ClassesProps) {
                 />
                 {/* Subtle dark overlay for text contrast */}
                 <div className="absolute inset-0 bg-black/25" />
-                {/* Class name: centered, bold, uppercase, on top of photo */}
+                {/* Class name: centered, bold, uppercase, larger on each square photo */}
                 <div className="absolute inset-0 flex items-center justify-center p-6">
-                  <p className="text-center font-bold uppercase text-brand-white">
+                  <p className="text-center text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wider text-brand-white">
                     <span translate="no">{item.name}</span>
                   </p>
                 </div>
