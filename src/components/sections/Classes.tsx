@@ -4,7 +4,8 @@
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
 // each of 6 class cards filling the frame (explicit responsive widths instead of w-full
 // to prevent CSS percentage collapse in flex layout). Sharp square corners (no rounded),
-// class names centered and bold uppercase on top of photos.
+// class names centered and bold uppercase on top of photos. Portrait photos align from
+// the top (object-top) so heads aren't cropped off inside the square frame.
 // Right column (or stacked second on mobile): Title and intro text, vertically
 // centered next to the carousel. No label, no description, no button per FLU-46.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
@@ -53,7 +54,7 @@ export function Classes({ dict, items }: ClassesProps) {
                   src={item.image}
                   alt={item.imageAlt}
                   fill
-                  className="object-cover"
+                  className="object-cover object-top"
                   sizes="(max-width: 640px) 85vw, (max-width: 1024px) 28rem, 32rem"
                 />
                 {/* Subtle dark overlay for text contrast */}
