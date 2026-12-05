@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingButton } from "@/components/layout/FloatingButton";
 import { About } from "@/components/sections/About";
+import { Classes } from "@/components/sections/Classes";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
@@ -68,6 +69,7 @@ export default async function HomePage({ params }: HomePageProps) {
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
       />
+      <Classes dict={dict.classes} items={dict.classes.items} />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
       {/* Classes and Coaches go here when they're built. */}

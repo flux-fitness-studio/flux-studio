@@ -1,5 +1,16 @@
-// TDD to-do list for Classes. Turn each it.todo into a real test, watch it fail,
-// then write the code (see CONTRIBUTING → TDD).
+// Classes component: renders a horizontally scrolling section of 6 class cards
+// in a Marquee. Each card shows a square photo with the class name overlaid.
+// When prefers-reduced-motion is enabled, the Marquee becomes a keyboard-
+// scrollable region with the aria-label for context.
+//
+// Unit tests verify:
+// - Title and intro text render, with label omitted
+// - 6 cards render (one per item)
+// - Class names display with translate="no" (not translated on /es)
+// - Photos have correct alt text
+// - Photos are in square frames with proper styling
+// - Cards are inside the Marquee with correct accessibility
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import en from "@/dictionaries/en.json";

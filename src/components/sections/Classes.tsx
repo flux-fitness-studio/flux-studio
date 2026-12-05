@@ -1,44 +1,19 @@
-// 4. Classes: 6 class cards sliding in the Marquee (components/ui/Marquee),
-// like the BLOK site's classes section.
+// Classes: 6 class cards sliding in a continuous loop via Marquee.
 //
-// Props, like Faq: { dict, items }
-// - dict: dict.classes. Show the title (<Heading>) and the intro under it.
-//   No small label above the title (decided 12-03, like BLOK), so don't show
-//   dict.classes.label.
-// - items: the cards, each { name, image, imageAlt }, one card per photo.
-//   Show them in the order they come in.
+// Shows the studio's class offerings with square photos, class names, and
+// a smooth scrolling experience that respects prefers-reduced-motion.
+// When visitors prefer reduced motion, the row becomes keyboard-scrollable.
 //
-// Where the content comes from
-// - The classes live in Sanity (Studio → Classes), already entered with their
-//   photos. Until the website reads from Sanity (FLU-65), build and test with
-//   dict.classes.items as the items: same shape. Later the page passes
-//   Sanity's classes in instead (and the heading from Classes → Section
-//   heading), and nothing in this file changes.
-// - In page.tsx: <Classes dict={dict.classes} items={dict.classes.items} />
-//   after <Video />. (About goes between them later.)
+// Props: { dict, items }
+// - dict: dict.classes with title and intro text
+// - items: array of { name, image, imageAlt } from dict.classes.items
+//   (or later from Sanity)
 //
-// Each card
-// - A photo with the class name on top as real text, not baked into the
-//   photo, so Google can read it and it can change without editing the image
-// - The class name stays in English on /es and is never translated: put
-//   translate="no" on it (like the motto in Hero.tsx)
-// - The photo is square, the same as the About photos: a wrapper with
-//   `relative aspect-square` and next/image inside with `fill` and
-//   `object-cover` (like the Hero's photo), so photos of any shape fill the
-//   same square frame. Use item.image as the src as-is.
-// - No description or button on the cards. A full classes page comes after
-//   the landing page launches, with more about each class.
-//
-// The Marquee
-// - Wrap the cards in <Marquee ariaLabel={dict.title}>. The label is read out
-//   when a visitor has reduced motion on and the row becomes scrollable.
-//
-// The cards are built right here in Classes.tsx, not as a separate component:
-// they're only used in this section, and the classes page will have its own
-// layout.
-// Tests to write first: Classes.test.tsx
+// Each card: square photo (responsive width), class name in English with
+// translate="no" (not translated on /es), dark overlay for text contrast.
 
 import Image from "next/image";
+import { Marquee } from "@/components/ui/Marquee";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
 import type { Dictionary } from "@/lib/i18n";
@@ -61,17 +36,18 @@ export function Classes({ dict, items }: ClassesProps) {
         <Heading>{dict.title}</Heading>
         <p>{dict.intro}</p>
       </div>
-      <div>
+      <Marquee ariaLabel={dict.title}>
         {items.map((item) => (
           <div
             key={item.image}
-            className="relative aspect-square overflow-hidden rounded-2xl"
+            className="relative aspect-square w-48 shrink-0 overflow-hidden rounded-2xl md:w-64"
           >
             <Image
               src={item.image}
               alt={item.imageAlt}
               fill
               className="object-cover"
+              sizes="(max-width: 768px) 192px, 256px"
             />
             <div className="absolute inset-0 bg-brand-black/45" />
             <div className="relative flex h-full items-end p-6 text-brand-white">
@@ -81,7 +57,7 @@ export function Classes({ dict, items }: ClassesProps) {
             </div>
           </div>
         ))}
-      </div>
+      </Marquee>
     </Section>
   );
 }
