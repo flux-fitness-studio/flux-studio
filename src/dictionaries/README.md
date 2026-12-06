@@ -32,4 +32,5 @@ Group keys by the component that uses them:
 ## Rules
 
 - Add every key to **both** files, in the same place.
-- The motto "Échale mami, dale papi" stays in Spanish in both files on purpose.
+- The motto "Échale Mami Dale Papi" stays in Spanish in both files on purpose.
+  It's a list of two lines (`hero.motto`).

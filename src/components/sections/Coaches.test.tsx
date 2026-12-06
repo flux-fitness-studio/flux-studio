@@ -1,8 +1,116 @@
-// TDD to-do list for Coaches. Turn each it.todo into a real test, watch it fail,
-// then write the code (see CONTRIBUTING → TDD).
-import { describe, it } from "vitest";
+// Coaches: the title, intro and coaches come from Sanity (getCoaches), already
+// in the visitor's language.
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import en from "@/dictionaries/en.json";
+import { Coaches } from "./Coaches";
+
+// A stand-in Marquee (the real one has its own tests). The real one repeats
+// the cards in hidden copies to make the loop, so every name would show up
+// twice. This one shows them once, inside a box the tests can find, and keeps
+// the label it was given.
+vi.mock("@/components/ui/Marquee", () => ({
+  Marquee: ({
+    children,
+    ariaLabel,
+  }: {
+    children: ReactNode;
+    ariaLabel?: string;
+  }) => (
+    <div data-testid="marquee" data-label={ariaLabel}>
+      {children}
+    </div>
+  ),
+}));
+
+// Made-up coaches in the shape getCoaches gives.
+const content = {
+  title: "TEST TITLE",
+  intro: "TEST INTRO",
+  coaches: [
+    {
+      name: "Ana",
+      src: "https://cdn.sanity.io/images/p/d/ana.jpg",
+      alt: "ANA PORTRAIT",
+      classes: ["Bike & Beats", "Sculpt & Pulse"],
+    },
+    {
+      name: "Leo",
+      src: "https://cdn.sanity.io/images/p/d/leo.jpg",
+      alt: "LEO PORTRAIT",
+      classes: ["Strength & Tempo"],
+    },
+  ],
+};
+
+// Each card is an item in a list, so screen readers say how many coaches
+// there are.
+function cards() {
+  return screen.getAllByRole("listitem");
+}
 
 describe("Coaches", () => {
-  it.todo("shows the section title");
-  it.todo("shows one card per coach with name and role");
+  // Section intros are Title + Intro only (decided 12-03).
+  it("shows the section title and intro, with no label", () => {
+    render(<Coaches content={content} />);
+    screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
+    screen.getByText("TEST INTRO");
+    expect(screen.queryByText(en.coaches.label)).toBeNull();
+  });
+
+  // The owner writes the intro in Sanity with blank lines between paragraphs.
+  // whitespace-pre-line keeps those line breaks on the page.
+  it("keeps the intro's paragraph breaks (whitespace-pre-line)", () => {
+    render(<Coaches content={content} />);
+    expect(screen.getByText("TEST INTRO").className).toContain(
+      "whitespace-pre-line",
+    );
+  });
+
+  it("shows one card per coach, with the name", () => {
+    render(<Coaches content={content} />);
+    expect(cards()).toHaveLength(2);
+    within(cards()[0]).getByText("Ana");
+    within(cards()[1]).getByText("Leo");
+  });
+
+  // Each class on its own line, so long names don't wrap mid-name on phones.
+  // Class names are never translated (decided 12-03), like the motto.
+  it('shows each of the coach\'s classes on its own line, with translate="no"', () => {
+    render(<Coaches content={content} />);
+    for (const name of ["Bike & Beats", "Sculpt & Pulse"]) {
+      const line = within(cards()[0]).getByText(name);
+      expect(line.className).toContain("block");
+      expect(line.closest('[translate="no"]')).not.toBeNull();
+    }
+    within(cards()[1]).getByText("Strength & Tempo");
+  });
+
+  it("gives each portrait its alt text", () => {
+    render(<Coaches content={content} />);
+    expect(within(cards()[0]).getByRole("img").getAttribute("alt")).toBe(
+      "ANA PORTRAIT",
+    );
+    expect(within(cards()[1]).getByRole("img").getAttribute("alt")).toBe(
+      "LEO PORTRAIT",
+    );
+  });
+
+  // The photo fills a square frame that's cut into a circle.
+  it("shows each portrait in a round frame (rounded-full)", () => {
+    render(<Coaches content={content} />);
+    for (const card of cards()) {
+      const frame = within(card).getByRole("img").parentElement;
+      expect(frame?.className).toContain("aspect-square");
+      expect(frame?.className).toContain("rounded-full");
+    }
+  });
+
+  it("puts the cards inside the Marquee, labelled with the title", () => {
+    render(<Coaches content={content} />);
+    const marquee = screen.getByTestId("marquee");
+    expect(marquee.getAttribute("data-label")).toBe("TEST TITLE");
+    expect(within(marquee).getAllByRole("listitem")).toHaveLength(2);
+  });
 });

@@ -1,0 +1,123 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import es from "@/dictionaries/es.json";
+import { getAbout } from "@/lib/sanity/about";
+import { getCoaches } from "@/lib/sanity/coaches";
+import { getFaq } from "@/lib/sanity/faq";
+import HomePage from "./page";
+
+// Fake getAbout, getCoaches and getFaq, so the tests never call the real Sanity database.
+vi.mock("@/lib/sanity/about", () => ({
+  getAbout: vi.fn(async () => ({
+    title: "TEST ABOUT TITLE",
+    intro: "TEST ABOUT INTRO",
+    photos: [
+      { src: "https://cdn.sanity.io/images/p/d/a.jpg", alt: "TEST PHOTO" },
+    ],
+  })),
+}));
+vi.mock("@/lib/sanity/coaches", () => ({
+  getCoaches: vi.fn(async () => ({
+    title: "TEST COACHES TITLE",
+    intro: "TEST COACHES INTRO",
+    coaches: [
+      {
+        name: "TEST COACH",
+        src: "https://cdn.sanity.io/images/p/d/c.jpg",
+        alt: "TEST PORTRAIT",
+        classes: ["Bike & Beats"],
+      },
+    ],
+  })),
+}));
+vi.mock("@/lib/sanity/faq", () => ({
+  getFaq: vi.fn(async () => [
+    { question: "TEST QUESTION", answer: "TEST ANSWER" },
+  ]),
+}));
+// jsdom (the fake browser the tests use) can't play videos, and the Video has
+// its own tests (Video.test.tsx), so here it's a stand-in that shows nothing.
+vi.mock("@/components/sections/Video", () => ({ Video: () => null }));
+
+// The page is an async Server Component: call it like a function with the
+// URL's params, then render what it returns.
+async function renderPage(locale: string) {
+  render(await HomePage({ params: Promise.resolve({ locale }) }));
+}
+
+describe("HomePage", () => {
+  it("shows the About section from Sanity, in the page's language", async () => {
+    await renderPage("es");
+    expect(getAbout).toHaveBeenCalledWith("es");
+    screen.getByRole("heading", { level: 2, name: "TEST ABOUT TITLE" });
+  });
+
+  it("puts About before the FAQ", async () => {
+    await renderPage("es");
+    const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    expect(about.compareDocumentPosition(faq)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  // getAbout returns null until the About entry is published in the Studio.
+  it("leaves out About, but still shows the rest, when there's no About entry", async () => {
+    vi.mocked(getAbout).mockResolvedValueOnce(null);
+    await renderPage("es");
+    expect(screen.queryByText("TEST ABOUT TITLE")).toBeNull();
+    screen.getByText("TEST QUESTION");
+  });
+
+  it("shows the Coaches section from Sanity, in the page's language", async () => {
+    await renderPage("es");
+    expect(getCoaches).toHaveBeenCalledWith("es");
+    screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
+  });
+
+  // Order on the page: About, Classes, Coaches, FAQ.
+  it("puts Classes after About and before Coaches", async () => {
+    await renderPage("es");
+    const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+    const classes = screen.getByRole("heading", { name: es.classes.title });
+    const coaches = screen.getByRole("heading", { name: "TEST COACHES TITLE" });
+    expect(about.compareDocumentPosition(classes)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(classes.compareDocumentPosition(coaches)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("puts Coaches after About and before the FAQ", async () => {
+    await renderPage("es");
+    const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+    const coaches = screen.getByRole("heading", { name: "TEST COACHES TITLE" });
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    expect(about.compareDocumentPosition(coaches)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(coaches.compareDocumentPosition(faq)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  // getCoaches returns null until the Coaches section heading is published.
+  it("leaves out Coaches, but still shows the rest, when there's no Coaches heading", async () => {
+    vi.mocked(getCoaches).mockResolvedValueOnce(null);
+    await renderPage("es");
+    expect(screen.queryByText("TEST COACHES TITLE")).toBeNull();
+    screen.getByText("TEST QUESTION");
+  });
+
+  it("shows the FAQ from Sanity, in the page's language", async () => {
+    await renderPage("es");
+    expect(getFaq).toHaveBeenCalledWith("es");
+    screen.getByText("TEST QUESTION");
+  });
+
+  it("gives the FAQ its title from the dictionary", async () => {
+    await renderPage("es");
+    screen.getByRole("heading", { level: 2, name: es.faq.title });
+  });
+});

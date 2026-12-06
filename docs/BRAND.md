@@ -46,10 +46,12 @@ Phone → desktop (desktop starts at 768px wide, Tailwind's `md:`).
 | Level | Phone | Desktop | Classes                               |
 | ----- | ----- | ------- | ------------------------------------- |
 | h1    | 48px  | 72px    | `text-heading-1 md:text-heading-1-lg` |
+| Hero  | 48px  | 96px    | `<Heading level={1} size="hero">`     |
 | h2    | 40px  | 64px    | `text-heading-2 md:text-heading-2-lg` |
 | h3    | 24px  | 32px    | `text-heading-3 md:text-heading-3-lg` |
 
-Line spacing is 1.05 for all levels (decided 2026-11-12); the same classes set it.
+Line spacing is 1.05 for all levels (decided 2026-11-12), except the Hero on
+desktop (0.95); the same classes set it.
 
 Use the `Heading` component instead of adding these classes by hand.
 
@@ -80,31 +82,48 @@ From the mock-up (decided 2026-11-12). The `Section` component uses these.
 
 ## Buttons
 
-From the mock-up (decided 2026-11-11; details added 2026-11-12):
+From the mock-up (decided 2026-11-11; details added 2026-11-12; dark-background
+rules added 2026-11-28):
 
 - Pill shape (`rounded-full`), at least 48px tall (`min-h-12`), 24px side
   padding (`px-6`)
-- **Primary:** black fill, white text
+- **Primary (default, on light/sand backgrounds):** black fill, white text,
+  black keyboard focus ring (`focus-visible:outline-brand-black`)
+- **Primary on dark backgrounds / photos (Hero):** soft off-white fill (white
+  at 90%, `bg-brand-white/90`, like the BLOK site), black text
+  (`text-brand-black`), sand background on hover
+  (`hover:bg-brand-sand`), white keyboard focus ring
+  (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
+  ring so it stays visible on dark backgrounds)
+- **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
+  and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
-  hover
+  hover. (No secondary button appears on dark backgrounds in the mock-up; if
+  needed later, style to be decided by the team.)
 - Cormorant Garamond bold, 15px, all caps, letter spacing 0.16em
   (`tracking-button`)
-- Keyboard focus: already handled site-wide (see below)
+- Keyboard focus: handled site-wide (see below), with primary buttons
+  overriding the outline color so the ring matches the background rather than
+  the button's text color
 
 ## Keyboard focus
 
 Every link and button gets a 2px outline in the text color, 3px away, when it's
 reached with the keyboard (`:focus-visible` in `globals.css`). Black on light
-sections, white on black ones. Nothing to add per component.
+sections, white on black ones.
+
+**Exception: primary buttons** set their own outline color, because their text
+color would be invisible against the page: black for the default tone, white for
+`tone="light"` (see Buttons above).
 
 ## Other styles (built-in Tailwind classes, no tokens)
 
 - Corners: pills `rounded-full`, small `rounded-lg` (8px), cards `rounded-2xl`
   (16px)
-- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity)
+- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity). The Hero
+  uses 55%.
 - Divider lines: 1px sand, `border-brand-sand`
 
 ## Open questions
 
-- The mock-up's hero title is bigger than our h1 (58px phone, 136px desktop).
-  Give the hero its own size when it's built?
+None right now.

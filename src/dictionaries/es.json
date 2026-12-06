@@ -1,30 +1,68 @@
 {
   "meta": {
-    "title": "Flux Studio | Clases de fitness en Puerto Escondido",
-    "description": "Flux Fitness Studio en Puerto Escondido, México. Aprovechamos el poder del ritmo y la energía para crear entrenamientos que transforman cuerpo y mente."
+    "title": "Flux Fitness Studio | Clases sueltas en Puerto Escondido",
+    "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, clases sueltas bienvenidas. Antes Cleta."
   },
   "hero": {
-    "motto": "Échale mami, dale papi",
+    "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
-    "cta": "Reserva"
-  },
-  "video": {
-    "title": "We Are Flux"
+    "cta": "Reserva",
+    "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Fitness Studio"
   },
   "about": {
     "label": "Quiénes somos",
     "title": "El movimiento es más que ejercicio.",
+    "nextPhoto": "Ver la siguiente foto",
     "visitLabel": "Visítanos",
     "visitTitle": "Encuentra el estudio",
     "address": "Dirección",
+    "phone": "Teléfono",
     "hours": "Horarios",
+    "hoursLines": [
+      "Lun–Vie · 6:30–11:30",
+      "Sáb · 8:30–11:30",
+      "Dom · 8:30–11:30"
+    ],
     "whatsapp": "Chatea con nosotros",
-    "directions": "Cómo llegar"
+    "directions": "Cómo llegar",
+    "mapTitle": "Mapa de Flux Fitness Studio en La Punta, Puerto Escondido"
   },
   "classes": {
     "label": "Clases",
-    "title": "Nuestras disciplinas",
-    "intro": "Ofrecemos clases en español e inglés."
+    "title": "Nuestras clases",
+    "intro": "Ofrecemos clases en español e inglés.",
+    "items": [
+      {
+        "name": "Bike & Beats",
+        "image": "/images/classes/bike-and-beats-1.jpg",
+        "imageAlt": "Una persona de pie en una bicicleta de ciclismo indoor en un estudio oscuro con luz azul"
+      },
+      {
+        "name": "Strength & Tempo",
+        "image": "/images/classes/strength-and-tempo-1.jpg",
+        "imageAlt": "Dos personas haciendo plancha sobre mancuernas"
+      },
+      {
+        "name": "Sculpt & Pulse",
+        "image": "/images/classes/sculpt-and-pulse-1.jpg",
+        "imageAlt": "Una persona haciendo plancha sobre un tapete en un estudio luminoso"
+      },
+      {
+        "name": "Bike & Beats",
+        "image": "/images/classes/bike-and-beats-2.jpg",
+        "imageAlt": "Una persona sonriendo en una bicicleta de ciclismo indoor, con el cabello en movimiento"
+      },
+      {
+        "name": "Strength & Tempo",
+        "image": "/images/classes/strength-and-tempo-2.jpg",
+        "imageAlt": "Una persona en plancha lateral, levantando una mancuerna"
+      },
+      {
+        "name": "Sculpt & Pulse",
+        "image": "/images/classes/sculpt-and-pulse-2.jpg",
+        "imageAlt": "Una persona en equilibrio sobre un tapete con un aro de pilates"
+      }
+    ]
   },
   "coaches": {
     "label": "Instructores",
@@ -35,8 +73,8 @@
     "title": "Lo que debes saber"
   },
   "callToAction": {
-    "title": "¡Regístrate ahora!",
-    "cta": "Reserva"
+    "title": "¿De visita en Puerto Escondido? Clases sueltas bienvenidas.",
+    "cta": "Ver precios"
   },
   "footer": {
     "contact": "Contacto",
@@ -49,7 +87,7 @@
     "terms": "Términos y condiciones",
     "privacy": "Políticas de privacidad",
     "follow": "Síguenos en",
-    "instagram": "Flux Studio en Instagram"
+    "instagram": "Flux Fitness Studio en Instagram"
   },
   "policies": {
     "title": "Términos y condiciones"
