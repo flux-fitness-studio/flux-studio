@@ -22,3 +22,25 @@
 //   last line. It's up to 64px tall and sits 26px above the bottom of the screen.
 // - No data-dark: the Footer is light, so the button stays black over it.
 // Tests to write first: Footer.test.tsx
+
+// 1. Describe the props the Footer accepts (the same four the test passes)
+import type { Dictionary } from "@/lib/i18n";
+
+type FooterProps = {
+  dict: Dictionary["footer"];
+  motto: string[];
+  locale: string;
+  year: number;
+};
+
+// 2. Export a function called Footer that takes those props
+// 3. Return a <footer> with the motto inside, as one line, marked lang="es" and translate="no"
+export function Footer({ motto }: FooterProps) {
+  return (
+    <footer>
+      <p lang="es" translate="no">
+        {motto.join(" ")}
+      </p>
+    </footer>
+  );
+}
