@@ -23,9 +23,9 @@
 // - No data-dark: the Footer is light, so the button stays black over it.
 // Tests to write first: Footer.test.tsx
 
+import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-
-import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
+import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
 
 type FooterProps = {
   dict: Dictionary["footer"];
@@ -34,19 +34,56 @@ type FooterProps = {
   year: number;
 };
 
-export function Footer({ dict, motto }: FooterProps) {
+export function Footer({ dict, motto, locale, year }: FooterProps) {
   return (
     <footer>
+      {/* Logo + motto */}
       <p lang="es" translate="no">
         {motto.join(" ")}
       </p>
 
-      <a href={fitcoScheduleUrl} target="_blank" rel="noopener noreferrer">
-        {dict.bookClass} <span aria-hidden="true">↗</span>
-      </a>
-      <a href={fitcoPackagesUrl} target="_blank" rel="noopener noreferrer">
-        {dict.packages} <span aria-hidden="true">↗</span>
-      </a>
+      {/* Book column: Fitco, in a new tab */}
+      <div>
+        <p>{dict.book}</p>
+        <a href={fitcoScheduleUrl} target="_blank" rel="noopener noreferrer">
+          {dict.bookClass} <span aria-hidden="true">↗</span>
+        </a>
+        <a href={fitcoPackagesUrl} target="_blank" rel="noopener noreferrer">
+          {dict.packages} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      {/* Follow column: Instagram, an icon with a label for screen readers */}
+      <div>
+        <p>{dict.follow}</p>
+        <a
+          href={studio.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={dict.instagram}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+          </svg>
+        </a>
+      </div>
+
+      {/* Bottom line: © year + policy links in the current language */}
+      <div>
+        <p>
+          © {year} {studio.name}
+        </p>
+        <Link href={`/${locale}/policies`}>{dict.terms}</Link>
+        <Link href={`/${locale}/privacy`}>{dict.privacy}</Link>
+      </div>
     </footer>
   );
 }
