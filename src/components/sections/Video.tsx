@@ -60,6 +60,10 @@ export function Video({ src, poster, labels }: VideoProps) {
   const pausedRef = useRef(paused);
   useEffect(() => {
     pausedRef.current = paused;
+    // Paused while it's playing, e.g. reduced motion turned on mid-visit:
+    // stop it. (The button stops it itself, so it's already paused then.)
+    const video = videoRef.current;
+    if (paused && video && !video.paused) video.pause();
   }, [paused]);
 
   useEffect(() => {
