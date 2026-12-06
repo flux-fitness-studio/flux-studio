@@ -5,7 +5,8 @@
 //   containers without gaps and scroll speed stays constant (default 70px/s)
 // - Fades the left and right edges with a CSS mask
 // - Pauses movement when paused={true} (defaults to false)
-// - Accepts optional speed prop to override scroll speed (px/s)
+// - Accepts optional speed prop to override scroll speed (px/s); 0, negative,
+//   NaN, or Infinity fall back to the default
 // - Marks duplicated loop copies with aria-hidden="true" and inert so screen
 //   readers and keyboard focus only visit the primary items once
 // - Uses motion-safe: animation to avoid a pre-hydration motion flash and falls
@@ -97,6 +98,10 @@ export function Marquee({
   ariaLabel,
   speed = DEFAULT_SPEED_PX_PER_SECOND,
 }: MarqueeProps) {
+  // Only a real number above 0 makes sense as px/s; anything else would stop the
+  // row (0 → "Infinitys", a negative time, NaN), so use the default instead.
+  const pxPerSecond =
+    Number.isFinite(speed) && speed > 0 ? speed : DEFAULT_SPEED_PX_PER_SECOND;
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [repeatCount, setRepeatCount] = useState(1);
@@ -124,7 +129,7 @@ export function Marquee({
           ? Math.max(1, Math.ceil(containerWidth / contentWidth))
           : 1;
       setRepeatCount(copies);
-      setDuration((copies * contentWidth) / speed);
+      setDuration((copies * contentWidth) / pxPerSecond);
     };
 
     updateMetrics();
@@ -145,7 +150,7 @@ export function Marquee({
     observer.observe(contentEl);
 
     return () => observer.disconnect();
-  }, [prefersReducedMotion, speed]);
+  }, [prefersReducedMotion, pxPerSecond]);
 
   const trackStyle = duration
     ? ({ "--marquee-duration": `${duration}s` } as CSSProperties)

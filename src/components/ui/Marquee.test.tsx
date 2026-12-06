@@ -151,6 +151,29 @@ describe("Marquee", () => {
     );
   });
 
+  // 0 would give "Infinitys", a negative number a negative time, and NaN or
+  // Infinity no time at all: the row would stop. Use the default 70px/s instead.
+  it.each([0, -50, Number.NaN, Number.POSITIVE_INFINITY])(
+    "falls back to 70px/s when speed is %s",
+    (speed) => {
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+        width: 700,
+      } as DOMRect);
+
+      const { container } = render(
+        <Marquee speed={speed}>
+          <h3>Pilates</h3>
+          <h3>Sculpt</h3>
+        </Marquee>,
+      );
+
+      const hiddenCopy = container.querySelector('[aria-hidden="true"]');
+      const track = hiddenCopy?.parentElement as HTMLElement | null;
+      // 700px / 70px/s = 10s, the same as with no speed at all
+      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+    },
+  );
+
   it("pauses the marquee when paused={true} and runs by default", () => {
     const { container, rerender } = render(
       <Marquee>
