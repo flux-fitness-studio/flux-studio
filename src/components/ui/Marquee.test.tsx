@@ -1,5 +1,5 @@
 // Unit tests for Marquee covering screen-reader and focus deduplication
-// (aria-hidden and inert on duplicate copies), scroll speed sizing (default 70px/s,
+// (aria-hidden and inert on duplicate copies), scroll speed sizing (default 100px/s,
 // custom speed prop), short-row repetition on wide containers, faded edges, paused
 // state, and prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
@@ -111,7 +111,7 @@ describe("Marquee", () => {
     expect(hiddenCopy?.textContent).toContain("Sculpt");
   });
 
-  it("sets --marquee-duration from measured width at 70px/s and fades left/right edges", () => {
+  it("sets --marquee-duration from measured width at 100px/s and fades left/right edges", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 700,
     } as DOMRect);
@@ -125,13 +125,13 @@ describe("Marquee", () => {
 
     const hiddenCopy = container.querySelector('[aria-hidden="true"]');
     const track = hiddenCopy?.parentElement as HTMLElement | null;
-    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("7s");
 
     const wrapper = container.firstElementChild as HTMLElement | null;
     expect(wrapper?.className).toMatch(/mask-/);
   });
 
-  it("calculates duration using custom speed prop (e.g., 115px/s faster than default 70px/s)", () => {
+  it("calculates duration using custom speed prop (e.g., 115px/s faster than default 100px/s)", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 700,
     } as DOMRect);
@@ -152,9 +152,9 @@ describe("Marquee", () => {
   });
 
   // 0 would give "Infinitys", a negative number a negative time, and NaN or
-  // Infinity no time at all: the row would stop. Use the default 70px/s instead.
+  // Infinity no time at all: the row would stop. Use the default 100px/s instead.
   it.each([0, -50, Number.NaN, Number.POSITIVE_INFINITY])(
-    "falls back to 70px/s when speed is %s",
+    "falls back to 100px/s when speed is %s",
     (speed) => {
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
         width: 700,
@@ -169,8 +169,8 @@ describe("Marquee", () => {
 
       const hiddenCopy = container.querySelector('[aria-hidden="true"]');
       const track = hiddenCopy?.parentElement as HTMLElement | null;
-      // 700px / 70px/s = 10s, the same as with no speed at all
-      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+      // 700px / 100px/s = 7s, the same as with no speed at all
+      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("7s");
     },
   );
 
@@ -271,7 +271,7 @@ describe("Marquee", () => {
     expect(hasMarqueeAnimation()).toBe(true);
   });
 
-  it("repeats inert aria-hidden copies to cover wide containers while keeping 70px/s speed", () => {
+  it("repeats inert aria-hidden copies to cover wide containers while keeping 100px/s speed", () => {
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -315,8 +315,8 @@ describe("Marquee", () => {
       expect(copy.hasAttribute("inert")).toBe(true);
     });
 
-    // Half-track width is 3 * 350 = 1050px, so at 70px/s duration is 15s.
+    // Half-track width is 3 * 350 = 1050px, so at 100px/s duration is 10.5s.
     const track = hiddenCopies[0]?.parentElement as HTMLElement | null;
-    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("15s");
+    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10.5s");
   });
 });

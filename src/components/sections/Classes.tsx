@@ -1,5 +1,5 @@
 // Classes: 2-column BLOK London-inspired layout with 6 square class cards sliding
-// in a marquee carousel at 115px/s.
+// in a marquee carousel at the Marquee's default pace (same as Coaches).
 //
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
 // each of 6 class cards filling the frame. The frame fits its grid column (up to 448px,
@@ -46,7 +46,7 @@ export function Classes({ dict, items }: ClassesProps) {
           data-dark
           className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black"
         >
-          <Marquee ariaLabel={dict.title} speed={115}>
+          <Marquee ariaLabel={dict.title}>
             {items.map((item) => (
               <div
                 key={item.image}

@@ -2,7 +2,7 @@
 // no prev/next buttons).
 // - Measures the outer container and primary group widths (updating via
 //   ResizeObserver) so short rows repeat enough inert copies to cover wide
-//   containers without gaps and scroll speed stays constant (default 70px/s)
+//   containers without gaps and scroll speed stays constant (default 100px/s, one pace for every row)
 // - Fades the left and right edges with a CSS mask
 // - Pauses movement when paused={true} (defaults to false)
 // - Accepts optional speed prop to override scroll speed (px/s); 0, negative,
@@ -23,7 +23,7 @@ import {
   type ReactNode,
 } from "react";
 
-const DEFAULT_SPEED_PX_PER_SECOND = 70;
+const DEFAULT_SPEED_PX_PER_SECOND = 100;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DEFAULT_ARIA_LABEL = "Scrolling content";
 
