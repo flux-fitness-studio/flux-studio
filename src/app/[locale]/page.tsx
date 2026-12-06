@@ -55,6 +55,12 @@ export default async function HomePage({ params }: HomePageProps) {
     getFaq(locale),
   ]);
 
+  // The tiny pause buttons' labels (FLU-71), in the page's language.
+  const sliderLabels = {
+    pause: dict.motion.pauseSlider,
+    play: dict.motion.playSlider,
+  };
+
   return (
     <main>
       {/* The studio's facts for Google and AI search (JSON-LD). Hidden from
@@ -76,13 +82,14 @@ export default async function HomePage({ params }: HomePageProps) {
       <Video
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
+        labels={{ pause: dict.motion.pauseVideo, play: dict.motion.playVideo }}
       />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
       {/* No Classes heading published yet (null): leave the section out. */}
-      {classes && <Classes content={classes} />}
+      {classes && <Classes content={classes} pauseLabels={sliderLabels} />}
       {/* No Coaches heading published yet (null): leave the section out. */}
-      {coaches && <Coaches content={coaches} />}
+      {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
       <Faq dict={dict.faq} items={faq} />
     </main>
   );

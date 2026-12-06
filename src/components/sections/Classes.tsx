@@ -23,9 +23,11 @@ import type { ClassesContent } from "@/lib/sanity/classes";
 
 type ClassesProps = {
   content: ClassesContent;
+  // The tiny pause button's labels (dict.motion), passed on to the Marquee.
+  pauseLabels?: { pause: string; play: string };
 };
 
-export function Classes({ content }: ClassesProps) {
+export function Classes({ content, pauseLabels }: ClassesProps) {
   return (
     <Section id="classes">
       {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
@@ -35,9 +37,9 @@ export function Classes({ content }: ClassesProps) {
             (the frame's width) instead of w-full, which collapses in the Marquee. */}
         <div
           data-dark
-          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black"
+          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black text-brand-white"
         >
-          <Marquee ariaLabel={content.title}>
+          <Marquee ariaLabel={content.title} labels={pauseLabels}>
             {content.cards.map((card) => (
               <div
                 key={card.src}

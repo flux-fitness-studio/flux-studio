@@ -62,5 +62,11 @@
   },
   "privacy": {
     "title": "Políticas de privacidad"
+  },
+  "motion": {
+    "pauseSlider": "Pausar carrusel",
+    "playSlider": "Reanudar carrusel",
+    "pauseVideo": "Pausar video",
+    "playVideo": "Reanudar video"
   }
 }

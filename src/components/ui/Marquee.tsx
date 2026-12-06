@@ -5,6 +5,8 @@
 //   containers without gaps and scroll speed stays constant (default 100px/s, one pace for every row)
 // - Fades the left and right edges with a CSS mask
 // - Pauses movement when paused={true} (defaults to false)
+// - With labels, shows a tiny pause/play button in its top-right corner
+//   (PauseButton, FLU-71); not with reduced motion, where the row doesn't move
 // - Accepts optional speed prop to override scroll speed (px/s); 0, negative,
 //   NaN, or Infinity fall back to the default
 // - Marks duplicated loop copies with aria-hidden="true" and inert so screen
@@ -22,6 +24,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { PauseButton } from "./PauseButton";
 
 const DEFAULT_SPEED_PX_PER_SECOND = 100;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -90,6 +93,8 @@ type MarqueeProps = {
   paused?: boolean;
   ariaLabel?: string;
   speed?: number;
+  // The pause button's labels, from the dictionary. No labels: no button.
+  labels?: { pause: string; play: string };
 };
 
 export function Marquee({
@@ -97,7 +102,11 @@ export function Marquee({
   paused = false,
   ariaLabel,
   speed = DEFAULT_SPEED_PX_PER_SECOND,
+  labels,
 }: MarqueeProps) {
+  // Paused by the visitor with the pause button. Resets on each visit.
+  const [pausedByVisitor, setPausedByVisitor] = useState(false);
+  const isPaused = paused || pausedByVisitor;
   // Only a real number above 0 makes sense as px/s; anything else would stop the
   // row (0 → "Infinitys", a negative time, NaN), so use the default instead.
   const pxPerSecond =
@@ -156,7 +165,7 @@ export function Marquee({
     ? ({ "--marquee-duration": `${duration}s` } as CSSProperties)
     : undefined;
 
-  return (
+  const row = (
     <div
       ref={containerRef}
       tabIndex={prefersReducedMotion ? 0 : undefined}
@@ -170,14 +179,21 @@ export function Marquee({
           : "overflow-hidden mask-x-from-90%"
       }
     >
+      {/* Paused as an inline style: a class loses to the motion-safe:animate
+          shorthand, which sets the play state back to running. */}
       <div
-        style={prefersReducedMotion ? undefined : trackStyle}
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                ...trackStyle,
+                animationPlayState: isPaused ? "paused" : undefined,
+              }
+        }
         className={
           prefersReducedMotion
             ? "flex w-max"
-            : `flex w-max motion-safe:animate-[marquee_var(--marquee-duration,20s)_linear_infinite] ${
-                paused ? "[animation-play-state:paused]" : ""
-              }`
+            : "flex w-max motion-safe:animate-[marquee_var(--marquee-duration,20s)_linear_infinite]"
         }
       >
         <div ref={contentRef} className="flex shrink-0">
@@ -190,6 +206,21 @@ export function Marquee({
             </div>
           ))}
       </div>
+    </div>
+  );
+
+  if (!labels || prefersReducedMotion) return row;
+
+  // The button sits outside the row, so the faded edges don't fade it.
+  return (
+    <div className="relative">
+      {row}
+      <PauseButton
+        paused={pausedByVisitor}
+        onToggle={() => setPausedByVisitor((wasPaused) => !wasPaused)}
+        labels={labels}
+        className="absolute top-0 right-0 z-10"
+      />
     </div>
   );
 }

@@ -187,10 +187,7 @@ describe("Marquee", () => {
         ?.parentElement as HTMLElement | null;
 
     const isTrackPaused = (track: HTMLElement | null) =>
-      Boolean(
-        track?.className.includes("[animation-play-state:paused]") ||
-        track?.style.animationPlayState === "paused",
-      );
+      Boolean(track?.style.animationPlayState === "paused");
 
     expect(isTrackPaused(getTrack())).toBe(false);
 
@@ -332,13 +329,13 @@ describe("Marquee", () => {
     const track = () =>
       container.querySelector('[aria-hidden="true"]')
         ?.parentElement as HTMLElement;
-    expect(track().className).not.toContain("[animation-play-state:paused]");
+    expect(track().style.animationPlayState).not.toBe("paused");
 
     fireEvent.click(screen.getByRole("button", { name: "Pause slider" }));
-    expect(track().className).toContain("[animation-play-state:paused]");
+    expect(track().style.animationPlayState).toBe("paused");
 
     fireEvent.click(screen.getByRole("button", { name: "Play slider" }));
-    expect(track().className).not.toContain("[animation-play-state:paused]");
+    expect(track().style.animationPlayState).not.toBe("paused");
   });
 
   it("has no pause button with reduced motion, because the row doesn't move", () => {
