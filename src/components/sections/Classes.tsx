@@ -2,8 +2,10 @@
 // in a marquee carousel at 115px/s.
 //
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
-// each of 6 class cards filling the frame (explicit responsive widths instead of w-full
-// to prevent CSS percentage collapse in flex layout). Sharp square corners (no rounded),
+// each of 6 class cards filling the frame. The frame fits its grid column (up to 448px,
+// 512px on large screens) and is a container, so each card is 100cqw: the frame's
+// width. Plain w-full on a card would collapse inside Marquee's flex strip, whose
+// width comes from the cards themselves. Sharp square corners (no rounded),
 // class names centered and bold uppercase on top of photos (text-2xl sm:text-3xl lg:text-4xl).
 // Portrait photos align from the top (object-top) so heads aren't cropped off inside
 // the square frame. Right column (or stacked second on mobile): Title and intro text,
@@ -37,25 +39,25 @@ export function Classes({ dict, items }: ClassesProps) {
     <Section id="classes">
       {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
       <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
-        {/* Left: Square marquee carousel with explicit responsive widths
-            (w-full causes percentage collapse inside Marquee's flex layout).
-            Sizes: mobile 85vw, sm 28rem (448px), lg 32rem (512px). */}
+        {/* Left: Square marquee carousel. Fills its column, up to 28rem (448px),
+            32rem (512px) on large screens. @container lets each card use 100cqw
+            (the frame's width) instead of w-full, which collapses in the Marquee. */}
         <div
           data-dark
-          className="relative aspect-square w-[min(85vw,28rem)] sm:w-md lg:w-lg mx-auto overflow-hidden bg-brand-black"
+          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black"
         >
           <Marquee ariaLabel={dict.title} speed={115}>
             {items.map((item) => (
               <div
                 key={item.image}
-                className="relative aspect-square w-[min(85vw,28rem)] sm:w-md lg:w-lg shrink-0"
+                className="relative aspect-square w-[100cqw] shrink-0"
               >
                 <Image
                   src={item.image}
                   alt={item.imageAlt}
                   fill
                   className="object-cover object-top"
-                  sizes="(max-width: 640px) 85vw, (max-width: 1024px) 28rem, 32rem"
+                  sizes="(min-width: 1024px) 32rem, (min-width: 768px) 50vw, 100vw"
                 />
                 {/* Subtle dark overlay for text contrast */}
                 <div className="absolute inset-0 bg-black/25" />
