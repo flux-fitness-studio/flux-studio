@@ -1,7 +1,7 @@
 // Unit tests for Marquee covering screen-reader and focus deduplication
-// (aria-hidden and inert on duplicate copies), 70px/s duration sizing, short-row
-// repetition on wide containers, faded edges, paused state, and
-// prefers-reduced-motion fallback behavior.
+// (aria-hidden and inert on duplicate copies), scroll speed sizing (default 70px/s,
+// custom speed prop), short-row repetition on wide containers, faded edges, paused
+// state, and prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
@@ -130,6 +130,49 @@ describe("Marquee", () => {
     const wrapper = container.firstElementChild as HTMLElement | null;
     expect(wrapper?.className).toMatch(/mask-/);
   });
+
+  it("calculates duration using custom speed prop (e.g., 115px/s faster than default 70px/s)", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 700,
+    } as DOMRect);
+
+    const { container } = render(
+      <Marquee speed={115}>
+        <h3>Pilates</h3>
+        <h3>Sculpt</h3>
+      </Marquee>,
+    );
+
+    const hiddenCopy = container.querySelector('[aria-hidden="true"]');
+    const track = hiddenCopy?.parentElement as HTMLElement | null;
+    // 700px / 115px/s ≈ 6.09s, rounded
+    expect(track?.style.getPropertyValue("--marquee-duration")).toMatch(
+      /6\.\d+s/,
+    );
+  });
+
+  // 0 would give "Infinitys", a negative number a negative time, and NaN or
+  // Infinity no time at all: the row would stop. Use the default 70px/s instead.
+  it.each([0, -50, Number.NaN, Number.POSITIVE_INFINITY])(
+    "falls back to 70px/s when speed is %s",
+    (speed) => {
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+        width: 700,
+      } as DOMRect);
+
+      const { container } = render(
+        <Marquee speed={speed}>
+          <h3>Pilates</h3>
+          <h3>Sculpt</h3>
+        </Marquee>,
+      );
+
+      const hiddenCopy = container.querySelector('[aria-hidden="true"]');
+      const track = hiddenCopy?.parentElement as HTMLElement | null;
+      // 700px / 70px/s = 10s, the same as with no speed at all
+      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+    },
+  );
 
   it("pauses the marquee when paused={true} and runs by default", () => {
     const { container, rerender } = render(

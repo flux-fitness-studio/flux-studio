@@ -1,39 +1,83 @@
-// 4. Classes: 6 class cards sliding in the Marquee (components/ui/Marquee),
-// like the BLOK site's classes section.
+// Classes: 2-column BLOK London-inspired layout with 6 square class cards sliding
+// in a marquee carousel at 115px/s.
 //
-// Props, like Faq: { dict, items }
-// - dict: dict.classes. Show the title (<Heading>) and the intro under it.
-//   No small label above the title (decided 12-03, like BLOK), so don't show
-//   dict.classes.label.
-// - items: the cards, each { name, image, imageAlt }, one card per photo.
-//   Show them in the order they come in.
+// Left column (or stacked first on mobile): Full-frame square marquee carousel with
+// each of 6 class cards filling the frame. The frame fits its grid column (up to 448px,
+// 512px on large screens) and is a container, so each card is 100cqw: the frame's
+// width. Plain w-full on a card would collapse inside Marquee's flex strip, whose
+// width comes from the cards themselves. Sharp square corners (no rounded),
+// class names centered and bold uppercase on top of photos (text-2xl sm:text-3xl lg:text-4xl).
+// Portrait photos align from the top (object-top) so heads aren't cropped off inside
+// the square frame. Right column (or stacked second on mobile): Title and intro text,
+// vertically centered next to the carousel. No label, no description, no button per FLU-46.
+// Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
-// Where the content comes from
-// - The classes live in Sanity (Studio → Classes), already entered with their
-//   photos. Until the website reads from Sanity (FLU-65), build and test with
-//   dict.classes.items as the items: same shape. Later the page passes
-//   Sanity's classes in instead (and the heading from Classes → Section
-//   heading), and nothing in this file changes.
-// - In page.tsx: <Classes dict={dict.classes} items={dict.classes.items} />
-//   after <Video />. (About goes between them later.)
-//
-// Each card
-// - A photo with the class name on top as real text, not baked into the
-//   photo, so Google can read it and it can change without editing the image
-// - The class name stays in English on /es and is never translated: put
-//   translate="no" on it (like the motto in Hero.tsx)
-// - The photo is square, the same as the About photos: a wrapper with
-//   `relative aspect-square` and next/image inside with `fill` and
-//   `object-cover` (like the Hero's photo), so photos of any shape fill the
-//   same square frame. Use item.image as the src as-is.
-// - No description or button on the cards. A full classes page comes after
-//   the landing page launches, with more about each class.
-//
-// The Marquee
-// - Wrap the cards in <Marquee ariaLabel={dict.title}>. The label is read out
-//   when a visitor has reduced motion on and the row becomes scrollable.
-//
-// The cards are built right here in Classes.tsx, not as a separate component:
-// they're only used in this section, and the classes page will have its own
-// layout.
-// Tests to write first: Classes.test.tsx
+// Props: { dict, items }
+// - dict: dict.classes with title and intro text
+// - items: array of { name, image, imageAlt } from dict.classes.items
+//   (or later from Sanity)
+
+import Image from "next/image";
+import { Marquee } from "@/components/ui/Marquee";
+import { Heading } from "@/components/ui/Heading";
+import { Section } from "@/components/ui/Section";
+import type { Dictionary } from "@/lib/i18n";
+
+type ClassItem = {
+  name: string;
+  image: string;
+  imageAlt: string;
+};
+
+type ClassesProps = {
+  dict: Dictionary["classes"];
+  items: ClassItem[];
+};
+
+export function Classes({ dict, items }: ClassesProps) {
+  return (
+    <Section id="classes">
+      {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
+        {/* Left: Square marquee carousel. Fills its column, up to 28rem (448px),
+            32rem (512px) on large screens. @container lets each card use 100cqw
+            (the frame's width) instead of w-full, which collapses in the Marquee. */}
+        <div
+          data-dark
+          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black"
+        >
+          <Marquee ariaLabel={dict.title} speed={115}>
+            {items.map((item) => (
+              <div
+                key={item.image}
+                className="relative aspect-square w-[100cqw] shrink-0"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.imageAlt}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(min-width: 1024px) 32rem, (min-width: 768px) 50vw, 100vw"
+                />
+                {/* Subtle dark overlay for text contrast */}
+                <div className="absolute inset-0 bg-black/25" />
+                {/* Class name: centered, bold, uppercase, larger on each square photo */}
+                <div className="absolute inset-0 flex items-center justify-center p-6">
+                  <p className="text-center text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wider text-brand-white">
+                    <span translate="no">{item.name}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </Marquee>
+        </div>
+
+        {/* Right: Title and intro, vertically centered */}
+        <div className="flex flex-col gap-4 md:gap-6">
+          <Heading>{dict.title}</Heading>
+          <p>{dict.intro}</p>
+        </div>
+      </div>
+    </Section>
+  );
+}

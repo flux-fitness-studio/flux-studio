@@ -11,15 +11,22 @@ import { useCallback, useRef, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 
 // Is there a dark section behind the middle of the button? Measures the real button,
-// because it's shorter on phones (48px) than on desktop (64px).
+// because it's shorter on phones (48px) than on desktop (64px). Checks left and
+// right too: on desktop the dark Classes photo fills only the left column.
 function isOverDark(wrapper: HTMLElement | null): boolean {
   const button = wrapper?.querySelector("a");
   if (!button) return true; // not on the page yet: it starts on the dark Hero
-  const { top: buttonTop, height } = button.getBoundingClientRect();
+  const {
+    top: buttonTop,
+    height,
+    left: buttonLeft,
+    width,
+  } = button.getBoundingClientRect();
+  const x = buttonLeft + width / 2;
   const y = buttonTop + height / 2;
   return [...document.querySelectorAll("[data-dark]")].some((element) => {
-    const { top, bottom } = element.getBoundingClientRect();
-    return top <= y && bottom >= y;
+    const { top, bottom, left, right } = element.getBoundingClientRect();
+    return top <= y && bottom >= y && left <= x && right >= x;
   });
 }
 

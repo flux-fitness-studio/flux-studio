@@ -2,9 +2,11 @@
 // no prev/next buttons).
 // - Measures the outer container and primary group widths (updating via
 //   ResizeObserver) so short rows repeat enough inert copies to cover wide
-//   containers without gaps and scroll speed stays constant at 70px/s
+//   containers without gaps and scroll speed stays constant (default 70px/s)
 // - Fades the left and right edges with a CSS mask
 // - Pauses movement when paused={true} (defaults to false)
+// - Accepts optional speed prop to override scroll speed (px/s); 0, negative,
+//   NaN, or Infinity fall back to the default
 // - Marks duplicated loop copies with aria-hidden="true" and inert so screen
 //   readers and keyboard focus only visit the primary items once
 // - Uses motion-safe: animation to avoid a pre-hydration motion flash and falls
@@ -21,7 +23,7 @@ import {
   type ReactNode,
 } from "react";
 
-const SPEED_PX_PER_SECOND = 70;
+const DEFAULT_SPEED_PX_PER_SECOND = 70;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DEFAULT_ARIA_LABEL = "Scrolling content";
 
@@ -87,9 +89,19 @@ type MarqueeProps = {
   children: ReactNode;
   paused?: boolean;
   ariaLabel?: string;
+  speed?: number;
 };
 
-export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
+export function Marquee({
+  children,
+  paused = false,
+  ariaLabel,
+  speed = DEFAULT_SPEED_PX_PER_SECOND,
+}: MarqueeProps) {
+  // Only a real number above 0 makes sense as px/s; anything else would stop the
+  // row (0 → "Infinitys", a negative time, NaN), so use the default instead.
+  const pxPerSecond =
+    Number.isFinite(speed) && speed > 0 ? speed : DEFAULT_SPEED_PX_PER_SECOND;
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [repeatCount, setRepeatCount] = useState(1);
@@ -117,7 +129,7 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
           ? Math.max(1, Math.ceil(containerWidth / contentWidth))
           : 1;
       setRepeatCount(copies);
-      setDuration((copies * contentWidth) / SPEED_PX_PER_SECOND);
+      setDuration((copies * contentWidth) / pxPerSecond);
     };
 
     updateMetrics();
@@ -138,7 +150,7 @@ export function Marquee({ children, paused = false, ariaLabel }: MarqueeProps) {
     observer.observe(contentEl);
 
     return () => observer.disconnect();
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, pxPerSecond]);
 
   const trackStyle = duration
     ? ({ "--marquee-duration": `${duration}s` } as CSSProperties)
