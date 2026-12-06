@@ -112,4 +112,82 @@ describe("Video", () => {
     expect(frame?.className).toContain("h-[340px]");
     expect(frame?.className).toContain("md:h-[670px]");
   });
+  // FLU-71: a tiny pause button in the video's top-right corner. Its label
+  // always says what the next tap does (no aria-pressed).
+  const labels = { pause: "Pause video", play: "Play video" };
+
+  it("has a small Pause video button that pauses it, then Play video plays it again", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, "pause")
+      .mockImplementation(() => {});
+    render(<Video src={src} poster={poster} labels={labels} />);
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
+    expect(play).toHaveBeenCalledTimes(2);
+    screen.getByRole("button", { name: "Pause video" });
+  });
+
+  it("stays paused when it scrolls back into view", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    render(<Video src={src} poster={poster} labels={labels} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
+    act(() => scrollToVideo(true));
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops when the visitor turns on reduced motion while it's playing", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, "pause")
+      .mockImplementation(() => {});
+    // A fake device setting that can change while the page is open.
+    let reduce = false;
+    const onChange = new Set<() => void>();
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        get matches() {
+          return reduce;
+        },
+        addEventListener: (_: string, listener: () => void) =>
+          onChange.add(listener),
+        removeEventListener: (_: string, listener: () => void) =>
+          onChange.delete(listener),
+      })),
+    );
+    const { container } = render(
+      <Video src={src} poster={poster} labels={labels} />,
+    );
+    // jsdom can't really play, so say it's playing.
+    Object.defineProperty(container.querySelector("video")!, "paused", {
+      get: () => false,
+    });
+
+    act(() => {
+      reduce = true;
+      onChange.forEach((listener) => listener());
+    });
+    expect(pause).toHaveBeenCalledTimes(1);
+    screen.getByRole("button", { name: "Play video" });
+  });
+
+  it("doesn't play by itself when the visitor asked for reduced motion", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+      })),
+    );
+    render(<Video src={src} poster={poster} labels={labels} />);
+    act(() => scrollToVideo(true));
+    expect(play).not.toHaveBeenCalled();
+    screen.getByRole("button", { name: "Play video" });
+  });
 });

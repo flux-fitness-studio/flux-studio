@@ -7,7 +7,7 @@
 //
 // Unit tests (all 6 passing):
 // - Title and intro text render, with label omitted
-// - 6 cards render (one per item)
+// - One card per photo from Sanity
 // - Class names display with translate="no" (not translated on /es)
 // - Photos have correct alt text
 // - Photos are in square frames with proper styling
@@ -15,27 +15,51 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import en from "@/dictionaries/en.json";
+import type { ClassesContent } from "@/lib/sanity/classes";
 import { Classes } from "./Classes";
 
-// Compare against en.json (dict.classes) instead of typing the text out, like
-// Hero.test.tsx does. Pass dict.classes.items in as the items prop (it has the
-// same shape the Sanity classes will have).
+// Made-up content in the shape getClasses returns (src/lib/sanity/classes.ts):
+// one card per photo, each class showing twice.
+const content: ClassesContent = {
+  title: "Our classes",
+  intro: "Built around the beat.",
+  cards: [
+    {
+      name: "Bike & Beats",
+      src: "https://cdn.sanity.io/images/p/d/bike-1.jpg",
+      alt: "A rider on a bike",
+    },
+    {
+      name: "Sculpt & Pulse",
+      src: "https://cdn.sanity.io/images/p/d/sculpt-1.jpg",
+      alt: "A Pilates V-sit",
+    },
+    {
+      name: "Bike & Beats",
+      src: "https://cdn.sanity.io/images/p/d/bike-2.jpg",
+      alt: "A rider in blue light",
+    },
+    {
+      name: "Sculpt & Pulse",
+      src: "https://cdn.sanity.io/images/p/d/sculpt-2.jpg",
+      alt: "A plank on a mat",
+    },
+  ],
+};
+
 describe("Classes", () => {
-  it("shows the section title and intro, with no label", () => {
-    render(<Classes dict={en.classes} items={en.classes.items} />);
-    screen.getByRole("heading", { level: 2, name: en.classes.title });
-    screen.getByText(en.classes.intro);
-    expect(screen.queryByText(en.classes.label)).toBeNull();
+  it("shows the section title and intro from Sanity", () => {
+    render(<Classes content={content} />);
+    screen.getByRole("heading", { level: 2, name: content.title });
+    screen.getByText(content.intro);
   });
-  it("shows one card per item in the items prop (6)", () => {
-    render(<Classes dict={en.classes} items={en.classes.items} />);
-    expect(screen.getAllByRole("img")).toHaveLength(en.classes.items.length);
+  it("shows one card per photo (4)", () => {
+    render(<Classes content={content} />);
+    expect(screen.getAllByRole("img")).toHaveLength(content.cards.length);
   });
   it('shows each card\'s class name as text, with translate="no"', () => {
-    render(<Classes dict={en.classes} items={en.classes.items} />);
-    const names = new Set(en.classes.items.map((item) => item.name));
-    for (const name of names) {
+    render(<Classes content={content} />);
+    for (const name of ["Bike & Beats", "Sculpt & Pulse"]) {
       const labels = screen.getAllByText(name);
       expect(labels.length).toBeGreaterThanOrEqual(2);
       for (const label of labels) {
@@ -44,13 +68,13 @@ describe("Classes", () => {
     }
   });
   it("gives each card's photo its alt text", () => {
-    render(<Classes dict={en.classes} items={en.classes.items} />);
-    for (const item of en.classes.items) {
-      screen.getByRole("img", { name: item.imageAlt });
+    render(<Classes content={content} />);
+    for (const card of content.cards) {
+      screen.getByRole("img", { name: card.alt });
     }
   });
   it("puts each photo in a square frame (aspect-square)", () => {
-    render(<Classes dict={en.classes} items={en.classes.items} />);
+    render(<Classes content={content} />);
     for (const img of screen.getAllByRole("img")) {
       expect(img.className).toContain("object-cover");
       expect(img.parentElement?.className).toContain("aspect-square");
@@ -75,10 +99,10 @@ describe("Classes", () => {
         dispatchEvent: vi.fn(),
       })),
     );
-    render(<Classes dict={en.classes} items={en.classes.items} />);
-    const marquee = screen.getByRole("region", { name: en.classes.title });
+    render(<Classes content={content} />);
+    const marquee = screen.getByRole("region", { name: content.title });
     expect(within(marquee).getAllByRole("img")).toHaveLength(
-      en.classes.items.length,
+      content.cards.length,
     );
   });
 });

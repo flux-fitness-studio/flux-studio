@@ -30,39 +30,7 @@
   "classes": {
     "label": "Classes",
     "title": "Our classes",
-    "intro": "We offer classes in Spanish and English.",
-    "items": [
-      {
-        "name": "Bike & Beats",
-        "image": "/images/classes/bike-and-beats-1.jpg",
-        "imageAlt": "A rider standing on an indoor bike in a dark studio, lit in blue"
-      },
-      {
-        "name": "Strength & Tempo",
-        "image": "/images/classes/strength-and-tempo-1.jpg",
-        "imageAlt": "Two people holding a plank on dumbbells"
-      },
-      {
-        "name": "Sculpt & Pulse",
-        "image": "/images/classes/sculpt-and-pulse-1.jpg",
-        "imageAlt": "A person holding a plank on a mat in a bright studio"
-      },
-      {
-        "name": "Bike & Beats",
-        "image": "/images/classes/bike-and-beats-2.jpg",
-        "imageAlt": "A smiling rider on an indoor bike, hair in motion"
-      },
-      {
-        "name": "Strength & Tempo",
-        "image": "/images/classes/strength-and-tempo-2.jpg",
-        "imageAlt": "A person in a side plank, lifting a dumbbell overhead"
-      },
-      {
-        "name": "Sculpt & Pulse",
-        "image": "/images/classes/sculpt-and-pulse-2.jpg",
-        "imageAlt": "A person balancing on a mat with a Pilates ring"
-      }
-    ]
+    "intro": "We offer classes in Spanish and English."
   },
   "coaches": {
     "label": "Coaches",
@@ -94,5 +62,11 @@
   },
   "privacy": {
     "title": "Privacy policy"
+  },
+  "motion": {
+    "pauseSlider": "Pause slider",
+    "playSlider": "Play slider",
+    "pauseVideo": "Pause video",
+    "playVideo": "Play video"
   }
 }
