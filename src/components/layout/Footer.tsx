@@ -23,8 +23,9 @@
 // - No data-dark: the Footer is light, so the button stays black over it.
 // Tests to write first: Footer.test.tsx
 
-// 1. Describe the props the Footer accepts (the same four the test passes)
 import type { Dictionary } from "@/lib/i18n";
+
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 
 type FooterProps = {
   dict: Dictionary["footer"];
@@ -33,14 +34,19 @@ type FooterProps = {
   year: number;
 };
 
-// 2. Export a function called Footer that takes those props
-// 3. Return a <footer> with the motto inside, as one line, marked lang="es" and translate="no"
-export function Footer({ motto }: FooterProps) {
+export function Footer({ dict, motto }: FooterProps) {
   return (
     <footer>
       <p lang="es" translate="no">
         {motto.join(" ")}
       </p>
+
+      <a href={fitcoScheduleUrl} target="_blank" rel="noopener noreferrer">
+        {dict.bookClass} <span aria-hidden="true">↗</span>
+      </a>
+      <a href={fitcoPackagesUrl} target="_blank" rel="noopener noreferrer">
+        {dict.packages} <span aria-hidden="true">↗</span>
+      </a>
     </footer>
   );
 }
