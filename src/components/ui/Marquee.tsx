@@ -4,7 +4,6 @@
 //   ResizeObserver) so short rows repeat enough inert copies to cover wide
 //   containers without gaps and scroll speed stays constant (default 100px/s, one pace for every row)
 // - Fades the left and right edges with a CSS mask
-// - Pauses movement when paused={true} (defaults to false)
 // - With labels, shows a tiny pause/play button in its top-right corner
 //   (PauseButton, FLU-71); not with reduced motion, where the row doesn't move
 // - Accepts optional speed prop to override scroll speed (px/s); 0, negative,
@@ -90,7 +89,6 @@ function getReducedMotionServerSnapshot() {
 
 type MarqueeProps = {
   children: ReactNode;
-  paused?: boolean;
   ariaLabel?: string;
   speed?: number;
   // The pause button's labels, from the dictionary. No labels: no button.
@@ -99,14 +97,13 @@ type MarqueeProps = {
 
 export function Marquee({
   children,
-  paused = false,
   ariaLabel,
   speed = DEFAULT_SPEED_PX_PER_SECOND,
   labels,
 }: MarqueeProps) {
-  // Paused by the visitor with the pause button. Resets on each visit.
+  // Paused by the visitor with the pause button, the only way to pause a row.
+  // Resets on each visit.
   const [pausedByVisitor, setPausedByVisitor] = useState(false);
-  const isPaused = paused || pausedByVisitor;
   // Only a real number above 0 makes sense as px/s; anything else would stop the
   // row (0 → "Infinitys", a negative time, NaN), so use the default instead.
   const pxPerSecond =
@@ -187,7 +184,7 @@ export function Marquee({
             ? undefined
             : {
                 ...trackStyle,
-                animationPlayState: isPaused ? "paused" : undefined,
+                animationPlayState: pausedByVisitor ? "paused" : undefined,
               }
         }
         className={

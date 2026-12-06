@@ -1,7 +1,7 @@
 // Unit tests for Marquee covering screen-reader and focus deduplication
 // (aria-hidden and inert on duplicate copies), scroll speed sizing (default 100px/s,
-// custom speed prop), short-row repetition on wide containers, faded edges, paused
-// state, and prefers-reduced-motion fallback behavior.
+// custom speed prop), short-row repetition on wide containers, faded edges, the pause
+// button, and prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
@@ -173,40 +173,6 @@ describe("Marquee", () => {
       expect(track?.style.getPropertyValue("--marquee-duration")).toBe("7s");
     },
   );
-
-  it("pauses the marquee when paused={true} and runs by default", () => {
-    const { container, rerender } = render(
-      <Marquee>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-
-    const getTrack = () =>
-      container.querySelector('[aria-hidden="true"]')
-        ?.parentElement as HTMLElement | null;
-
-    const isTrackPaused = (track: HTMLElement | null) =>
-      Boolean(track?.style.animationPlayState === "paused");
-
-    expect(isTrackPaused(getTrack())).toBe(false);
-
-    rerender(
-      <Marquee paused={true}>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-    expect(isTrackPaused(getTrack())).toBe(true);
-
-    rerender(
-      <Marquee paused={false}>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-    expect(isTrackPaused(getTrack())).toBe(false);
-  });
 
   it("toggles between animated loop and accessible scrollable row when prefers-reduced-motion changes", () => {
     const setReducedMotion = stubReducedMotion(false);
