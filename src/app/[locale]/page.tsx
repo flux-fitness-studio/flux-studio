@@ -75,10 +75,9 @@ export default async function HomePage({ params }: HomePageProps) {
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
       />
-      <Classes dict={dict.classes} items={dict.classes.items} />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
-      {/* Classes goes here when it's built (FLU-46). */}
+      <Classes dict={dict.classes} items={dict.classes.items} />
       {/* No Coaches heading published yet (null): leave the section out. */}
       {coaches && <Coaches content={coaches} />}
       <Faq dict={dict.faq} items={faq} />

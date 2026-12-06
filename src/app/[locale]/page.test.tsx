@@ -75,7 +75,20 @@ describe("HomePage", () => {
     screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
   });
 
-  // Order on the page: About, (Classes), Coaches, FAQ.
+  // Order on the page: About, Classes, Coaches, FAQ.
+  it("puts Classes after About and before Coaches", async () => {
+    await renderPage("es");
+    const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+    const classes = screen.getByRole("heading", { name: es.classes.title });
+    const coaches = screen.getByRole("heading", { name: "TEST COACHES TITLE" });
+    expect(about.compareDocumentPosition(classes)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(classes.compareDocumentPosition(coaches)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it("puts Coaches after About and before the FAQ", async () => {
     await renderPage("es");
     const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
