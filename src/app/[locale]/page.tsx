@@ -18,6 +18,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
 import { getAbout } from "@/lib/sanity/about";
+import { getClasses } from "@/lib/sanity/classes";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
@@ -47,8 +48,9 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!dict) notFound(); // /fr → "page not found"
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, coaches, faq] = await Promise.all([
+  const [about, classes, coaches, faq] = await Promise.all([
     getAbout(locale),
+    getClasses(locale),
     getCoaches(locale),
     getFaq(locale),
   ]);
@@ -77,7 +79,8 @@ export default async function HomePage({ params }: HomePageProps) {
       />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
-      <Classes dict={dict.classes} items={dict.classes.items} />
+      {/* No Classes heading published yet (null): leave the section out. */}
+      {classes && <Classes content={classes} />}
       {/* No Coaches heading published yet (null): leave the section out. */}
       {coaches && <Coaches content={coaches} />}
       <Faq dict={dict.faq} items={faq} />
