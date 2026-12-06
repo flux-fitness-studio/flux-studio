@@ -3,7 +3,7 @@
 // custom speed prop), short-row repetition on wide containers, faded edges, paused
 // state, and prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
 
 type ChangeListener = (event: MediaQueryListEvent) => void;
@@ -318,5 +318,36 @@ describe("Marquee", () => {
     // Half-track width is 3 * 350 = 1050px, so at 100px/s duration is 10.5s.
     const track = hiddenCopies[0]?.parentElement as HTMLElement | null;
     expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10.5s");
+  });
+  // FLU-71: a tiny pause button in the row's top-right corner. Its label always
+  // says what the next tap does (no aria-pressed).
+  const labels = { pause: "Pause slider", play: "Play slider" };
+
+  it("has a small Pause slider button that stops the row, then Play slider starts it again", () => {
+    const { container } = render(
+      <Marquee labels={labels}>
+        <h3>Pilates</h3>
+      </Marquee>,
+    );
+    const track = () =>
+      container.querySelector('[aria-hidden="true"]')
+        ?.parentElement as HTMLElement;
+    expect(track().className).not.toContain("[animation-play-state:paused]");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause slider" }));
+    expect(track().className).toContain("[animation-play-state:paused]");
+
+    fireEvent.click(screen.getByRole("button", { name: "Play slider" }));
+    expect(track().className).not.toContain("[animation-play-state:paused]");
+  });
+
+  it("has no pause button with reduced motion, because the row doesn't move", () => {
+    stubReducedMotion(true);
+    render(
+      <Marquee labels={labels}>
+        <h3>Pilates</h3>
+      </Marquee>,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
