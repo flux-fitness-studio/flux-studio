@@ -11,11 +11,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingButton } from "@/components/layout/FloatingButton";
 import { About } from "@/components/sections/About";
+import { Coaches } from "@/components/sections/Coaches";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
 import { getAbout } from "@/lib/sanity/about";
+import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
 import { fitcoScheduleUrl } from "@/lib/site";
@@ -42,9 +44,13 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
-  // The owner's content, from Sanity. Promise.all asks for both at once
+  // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, faq] = await Promise.all([getAbout(locale), getFaq(locale)]);
+  const [about, coaches, faq] = await Promise.all([
+    getAbout(locale),
+    getCoaches(locale),
+    getFaq(locale),
+  ]);
 
   return (
     <main>
@@ -70,7 +76,9 @@ export default async function HomePage({ params }: HomePageProps) {
       />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
-      {/* Classes and Coaches go here when they're built. */}
+      {/* Classes goes here when it's built (FLU-46). */}
+      {/* No Coaches heading published yet (null): leave the section out. */}
+      {coaches && <Coaches content={coaches} />}
       <Faq dict={dict.faq} items={faq} />
     </main>
   );
