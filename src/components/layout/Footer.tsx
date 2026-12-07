@@ -40,8 +40,9 @@ export function Footer({ dict, year }: FooterProps) {
         {/* Top part. Phone: stacked. Desktop: logo left, columns right */}
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           {/* Logo + description. Smaller and softer than body text, like
-              BLOK's (black at 70% still passes contrast on sand). max-w-xl
-              keeps it to a few lines and leaves room for the columns. */}
+              BLOK's (black at 70% still passes contrast on sand). max-w-sm
+              (384px, about a third of the 1200px content) keeps it in the
+              left third, like BLOK's, clear of the floating button. */}
           <div>
             <Image
               src="/flux-logo-black.svg"
@@ -50,7 +51,7 @@ export function Footer({ dict, year }: FooterProps) {
               height={28}
               className="h-[30px] w-auto md:h-10"
             />
-            <p className="mt-4 max-w-xl text-lg text-brand-black/70">
+            <p className="mt-4 max-w-sm text-lg text-brand-black/70">
               {dict.description}
             </p>
           </div>
