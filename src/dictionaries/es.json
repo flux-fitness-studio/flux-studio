@@ -3,6 +3,9 @@
     "title": "Flux Fitness Studio | Clases sueltas en Puerto Escondido",
     "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, clases sueltas bienvenidas. Antes Cleta."
   },
+  "header": {
+    "prices": "Precios"
+  },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",

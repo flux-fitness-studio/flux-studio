@@ -15,7 +15,7 @@ describe("i18n", () => {
 
   it("getDictionary returns the Spanish text for es", async () => {
     const dict = await getDictionary("es");
-    expect(dict?.hero.cta).toBe("Reserva");
+    expect(dict?.hero.cta).toBe("Ver clases");
   });
 
   it("getDictionary returns null for other languages (e.g. fr)", async () => {
