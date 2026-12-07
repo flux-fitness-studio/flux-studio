@@ -9,12 +9,12 @@ import { Footer } from "./Footer";
 
 describe("Footer", () => {
   it("shows the studio description in the page's language", () => {
-    render(<Footer dict={es.footer} locale="es" year={2026} />);
+    render(<Footer dict={es.footer} year={2026} />);
     screen.getByText(es.footer.description);
   });
 
   it("links to the Fitco schedule and packages, in a new tab", () => {
-    render(<Footer dict={en.footer} locale="en" year={2026} />);
+    render(<Footer dict={en.footer} year={2026} />);
 
     const bookLink = screen.getByRole("link", { name: en.footer.bookClass });
     expect(bookLink.getAttribute("href")).toBe(fitcoScheduleUrl);
@@ -28,23 +28,15 @@ describe("Footer", () => {
   });
 
   it("links to Instagram, with a label for screen readers", () => {
-    render(<Footer dict={en.footer} locale="en" year={2026} />);
+    render(<Footer dict={en.footer} year={2026} />);
     const instagram = screen.getByRole("link", { name: en.footer.instagram });
     expect(instagram.getAttribute("href")).toBe(studio.instagramUrl);
     expect(instagram.getAttribute("target")).toBe("_blank");
     expect(instagram.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("links to the policies and privacy pages in the current language", () => {
-    render(<Footer dict={en.footer} locale="es" year={2026} />);
-    const policies = screen.getByRole("link", { name: en.footer.terms });
-    const privacy = screen.getByRole("link", { name: en.footer.privacy });
-    expect(policies.getAttribute("href")).toBe("/es/policies");
-    expect(privacy.getAttribute("href")).toBe("/es/privacy");
-  });
-
   it("shows the copyright line with the year it's given", () => {
-    render(<Footer dict={en.footer} locale="en" year={2030} />);
+    render(<Footer dict={en.footer} year={2030} />);
     screen.getByText(`© 2030 ${studio.name}`);
   });
 });
