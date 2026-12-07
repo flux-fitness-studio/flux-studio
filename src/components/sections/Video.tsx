@@ -4,31 +4,76 @@
 //   down the Hero photo
 // - A still photo (the poster) covers it until it's really playing, then fades out
 // - Plays by itself, with no sound, over and over
-// - Nothing on top of it, and no title under it (the "We Are Flux" title was
-//   removed 12-03; About will follow right after it)
+// - No title under it (the "We Are Flux" title was removed 12-03; About
+//   follows right after it). Only a tiny pause button in its top-right corner
+//   (PauseButton, FLU-71)
+// - Doesn't play by itself when the visitor asked for reduced motion, and
+//   stays paused once they pause it, even when it scrolls back into view
 // The video is in public/videos for now and moves to Sanity later, so its
 // address and the poster's come in as props.
 // "use client" because waiting and playing only work in the visitor's browser.
 // Tests to write first: Video.test.tsx
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { PauseButton } from "@/components/ui/PauseButton";
 
 interface VideoProps {
   src: string;
   poster: string;
+  // The pause button's labels, from the dictionary. No labels: no button.
+  labels?: { pause: string; play: string };
 }
 
-export function Video({ src, poster }: VideoProps) {
+// Has the visitor asked their device for less motion? Read like Marquee does,
+// so it updates if they change the setting while the page is open.
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+function reducedMotionQuery() {
+  return typeof window.matchMedia === "function"
+    ? window.matchMedia(REDUCED_MOTION_QUERY)
+    : null;
+}
+function subscribeReducedMotion(onChange: () => void) {
+  const query = reducedMotionQuery();
+  if (typeof query?.addEventListener !== "function") return () => {};
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const getReducedMotion = () => Boolean(reducedMotionQuery()?.matches);
+// The server can't know, so it guesses "no" (the still photo shows anyway).
+const getReducedMotionOnServer = () => false;
+
+export function Video({ src, poster, labels }: VideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getReducedMotionOnServer,
+  );
+  // The visitor's own choice with the pause button (null: not chosen yet).
+  // Until they choose, reduced motion means paused. Resets on each visit.
+  const [choice, setChoice] = useState<"paused" | "playing" | null>(null);
+  const paused = choice ? choice === "paused" : reducedMotion;
+  // A ref too, so the play checks below read the latest value without
+  // restarting the effect.
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+    // Paused while it's playing, e.g. reduced motion turned on mid-visit:
+    // stop it. (The button stops it itself, so it's already paused then.)
+    const video = videoRef.current;
+    if (paused && video && !video.paused) video.pause();
+  }, [paused]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    // The browser may refuse to play (e.g. low power mode). The still photo stays.
+    // The browser may refuse to play (e.g. low power mode). The still photo
+    // stays. Never restarts a video the visitor paused.
     const play = () => {
+      if (pausedRef.current) return;
       video.play().catch(() => {});
     };
 
@@ -48,6 +93,16 @@ export function Video({ src, poster }: VideoProps) {
       observer.disconnect();
     };
   }, []);
+
+  const togglePaused = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const pause = !paused;
+    pausedRef.current = pause;
+    setChoice(pause ? "paused" : "playing");
+    if (pause) video.pause();
+    else video.play().catch(() => {});
+  };
 
   return (
     <>
@@ -88,6 +143,14 @@ export function Video({ src, poster }: VideoProps) {
           sizes="(min-width: 768px) max(100vw, 1192px), max(100vw, 605px)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
+        {labels && (
+          <PauseButton
+            paused={paused}
+            onToggle={togglePaused}
+            labels={labels}
+            className="absolute top-0 right-0 z-10 text-brand-white"
+          />
+        )}
       </div>
     </>
   );

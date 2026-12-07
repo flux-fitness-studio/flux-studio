@@ -11,11 +11,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingButton } from "@/components/layout/FloatingButton";
 import { About } from "@/components/sections/About";
+import { Classes } from "@/components/sections/Classes";
+import { Coaches } from "@/components/sections/Coaches";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
 import { getDictionary } from "@/lib/i18n";
 import { getAbout } from "@/lib/sanity/about";
+import { getClasses } from "@/lib/sanity/classes";
+import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
 import { fitcoScheduleUrl } from "@/lib/site";
@@ -42,9 +46,20 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
-  // The owner's content, from Sanity. Promise.all asks for both at once
+  // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, faq] = await Promise.all([getAbout(locale), getFaq(locale)]);
+  const [about, classes, coaches, faq] = await Promise.all([
+    getAbout(locale),
+    getClasses(locale),
+    getCoaches(locale),
+    getFaq(locale),
+  ]);
+
+  // The tiny pause buttons' labels (FLU-71), in the page's language.
+  const sliderLabels = {
+    pause: dict.motion.pauseSlider,
+    play: dict.motion.playSlider,
+  };
 
   return (
     <main>
@@ -67,10 +82,14 @@ export default async function HomePage({ params }: HomePageProps) {
       <Video
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"
+        labels={{ pause: dict.motion.pauseVideo, play: dict.motion.playVideo }}
       />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
-      {/* Classes and Coaches go here when they're built. */}
+      {/* No Classes heading published yet (null): leave the section out. */}
+      {classes && <Classes content={classes} pauseLabels={sliderLabels} />}
+      {/* No Coaches heading published yet (null): leave the section out. */}
+      {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
       <Faq dict={dict.faq} items={faq} />
     </main>
   );
