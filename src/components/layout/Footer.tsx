@@ -1,8 +1,8 @@
 // Footer: the bottom of every page, BLOK-style (FLU-40, updated 12-04).
 // Sand background, black text. Sand is kept for the Footer only.
-// - Logo + motto ("Échale Mami Dale Papi"). In the dictionaries it's two lines;
-//   to show it as one: hero.motto.join(" "). It stays in Spanish on both
-//   versions: lang="es" translate="no", like the Hero.
+// - Logo + a short description of the studio (footer.description, FLU-72),
+//   in the page's language, like BLOK's. It replaced the motto, which is
+//   already the Hero's heading.
 // - Book: "Book a class" and "Packages" (links to Fitco, from src/lib/site.ts).
 //   Fitco links (booking and payment) must open in a NEW browser tab, never on
 //   this page, so visitors still have the Flux site open when they're done.
@@ -30,18 +30,19 @@ import Image from "next/image";
 
 type FooterProps = {
   dict: Dictionary["footer"];
-  motto: string[];
   locale: string;
   year: number;
 };
 
-export function Footer({ dict, motto, locale, year }: FooterProps) {
+export function Footer({ dict, locale, year }: FooterProps) {
   return (
     <footer className="bg-brand-sand text-brand-black px-gutter pt-14 pb-30 md:px-gutter-lg md:pt-24">
       <div className="mx-auto max-w-content">
         {/* Top part. Phone: stacked. Desktop: logo left, columns right */}
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
-          {/* Logo + motto */}
+          {/* Logo + description. Smaller and softer than body text, like
+              BLOK's (black at 70% still passes contrast on sand). max-w-xl
+              keeps it to a few lines and leaves room for the columns. */}
           <div>
             <Image
               src="/flux-logo-black.svg"
@@ -50,12 +51,8 @@ export function Footer({ dict, motto, locale, year }: FooterProps) {
               height={28}
               className="h-[30px] w-auto md:h-10"
             />
-            <p
-              lang="es"
-              translate="no"
-              className="mt-4 text-[24px] italic md:text-[28px]"
-            >
-              {motto.join(" ")}
+            <p className="mt-4 max-w-xl text-lg text-brand-black/70">
+              {dict.description}
             </p>
           </div>
 
@@ -115,7 +112,8 @@ export function Footer({ dict, motto, locale, year }: FooterProps) {
 
         {/* Bottom line: © year + policy links in the current language */}
         <div className="mt-12 flex flex-col gap-2 border-t border-brand-black/20 pt-6 md:flex-row md:items-center md:justify-between">
-          <p>
+          {/* Small, uppercase and spaced out, like the column headings */}
+          <p className="text-label md:text-label-lg tracking-label uppercase text-brand-black/70">
             © {year} {studio.name}
           </p>
           <div className="flex gap-6">

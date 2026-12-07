@@ -66,12 +66,7 @@ export default async function LocaleLayout({
       <body>
         <Header locale={locale} />
         {children}
-        <Footer
-          dict={dict.footer}
-          motto={dict.hero.motto}
-          locale={locale}
-          year={year}
-        />
+        <Footer dict={dict.footer} locale={locale} year={year} />
       </body>
     </html>
   );
