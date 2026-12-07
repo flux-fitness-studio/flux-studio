@@ -3,10 +3,13 @@
     "title": "Flux Fitness Studio | Clases sueltas en Puerto Escondido",
     "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, clases sueltas bienvenidas. Antes Cleta."
   },
+  "header": {
+    "prices": "Precios"
+  },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
-    "cta": "Reserva",
+    "cta": "Ver clases",
     "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Fitness Studio"
   },
   "about": {
@@ -20,8 +23,8 @@
     "hours": "Horarios",
     "hoursLines": [
       "Lun–Vie · 6:30–11:30",
-      "Sáb · 8:30–11:30",
-      "Dom · 8:30–11:30"
+      "Sáb · 8:30–12:30",
+      "Dom · 8:30–12:30"
     ],
     "whatsapp": "Chatea con nosotros",
     "directions": "Cómo llegar",
@@ -45,10 +48,10 @@
     "cta": "Ver precios"
   },
   "footer": {
+    "description": "Un estudio boutique de fitness con aire acondicionado en La Punta, Puerto Escondido. Tres disciplinas principales: indoor cycling, entrenamiento funcional y Pilates.",
     "book": "Reserva",
     "bookClass": "Reserva",
     "packages": "Paquetes",
-    "policies": "Políticas",
     "terms": "Términos y condiciones",
     "privacy": "Políticas de privacidad",
     "follow": "Síguenos en",

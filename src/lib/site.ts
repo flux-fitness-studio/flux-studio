@@ -36,7 +36,8 @@ export const studio = {
   geo: { latitude: 15.8365225, longitude: -97.0393847 },
   googleMapsUrl: "https://maps.google.com/?cid=17879117108234097595",
   instagramUrl: "https://www.instagram.com/fluxstudio.mx/",
-  // 24-hour times, the format search engines read. From the owner (12-04):
+  // 24-hour times, the format search engines read. From the owner (12-04;
+  // weekends close at 12:30 since 12-07):
   // Google Maps still shows the old hours until she updates it. Also in the
   // dictionaries (about.hoursLines); FLU-70 moves both into Sanity.
   hours: [
@@ -45,7 +46,7 @@ export const studio = {
       opens: "06:30",
       closes: "11:30",
     },
-    { days: ["Saturday"], opens: "08:30", closes: "11:30" },
-    { days: ["Sunday"], opens: "08:30", closes: "11:30" },
+    { days: ["Saturday"], opens: "08:30", closes: "12:30" },
+    { days: ["Sunday"], opens: "08:30", closes: "12:30" },
   ],
 };

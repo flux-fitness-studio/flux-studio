@@ -3,10 +3,13 @@
     "title": "Flux Fitness Studio | Drop-in classes in Puerto Escondido",
     "description": "Indoor cycling, functional training and Pilates in La Punta, Puerto Escondido. Air-conditioned studio, drop-ins welcome. Formerly Cleta."
   },
+  "header": {
+    "prices": "Prices"
+  },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio in Puerto Escondido, Mexico.",
-    "cta": "Book a class",
+    "cta": "View schedule",
     "imageAlt": "Two people doing dumbbell planks at Flux Fitness Studio"
   },
   "about": {
@@ -20,8 +23,8 @@
     "hours": "Hours",
     "hoursLines": [
       "Mon–Fri · 6:30–11:30 AM",
-      "Sat · 8:30–11:30 AM",
-      "Sun · 8:30–11:30 AM"
+      "Sat · 8:30 AM–12:30 PM",
+      "Sun · 8:30 AM–12:30 PM"
     ],
     "whatsapp": "Chat with us",
     "directions": "Get directions",
@@ -45,10 +48,10 @@
     "cta": "See prices"
   },
   "footer": {
+    "description": "A boutique, air-conditioned fitness studio in La Punta, Puerto Escondido. Three core disciplines: indoor cycling, functional training and Pilates.",
     "book": "Book",
     "bookClass": "Book a class",
     "packages": "Packages",
-    "policies": "Policies",
     "terms": "Terms and conditions",
     "privacy": "Privacy policy",
     "follow": "Follow us",
