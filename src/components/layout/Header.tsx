@@ -1,6 +1,8 @@
 "use client";
 // Header: the top bar on every page.
 // - Logo (links to the home page in the current language)
+// - Prices: Fitco's plans page, in a new tab (FLU-74). Always visible, so
+//   buying a package or a drop-in is one tap away from anywhere on the page.
 // - Language toggle (EN/ES)
 // - No sign-in: Fitco handles accounts.
 // - Stays at the top while scrolling (fixed), in front of FloatingButton.
@@ -10,6 +12,7 @@
 // the visitor's browser.
 
 import Image from "next/image";
+import { fitcoPackagesUrl } from "@/lib/site";
 import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
 import { usePathname } from "next/navigation";
@@ -39,9 +42,10 @@ function subscribe(onChange: () => void) {
 
 type HeaderProps = {
   locale: string;
+  pricesLabel: string; // "Prices" / "Precios", from the dictionary
 };
 
-export function Header({ locale }: HeaderProps) {
+export function Header({ locale, pricesLabel }: HeaderProps) {
   const pathName = usePathname();
   // The server cant measure the page, so it guesses from the URL:
   // the home page (/en or /es) has the Hero, so it starts clear
@@ -66,7 +70,17 @@ export function Header({ locale }: HeaderProps) {
           height={28}
         />
       </HomeLink>
-      <div className="flex items-center">
+      <div className="flex items-center gap-4 md:gap-8">
+        {/* Same look as EN / ES. A plain link to Fitco, so it opens in a new
+            tab like every Fitco link (see src/lib/site.ts). */}
+        <a
+          href={fitcoPackagesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center text-base font-bold tracking-[0.12em] uppercase hover:underline decoration-2 underline-offset-6 md:min-h-12"
+        >
+          {pricesLabel}
+        </a>
         <LanguageToggle locale={locale} />
       </div>
     </header>
