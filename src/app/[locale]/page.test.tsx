@@ -2,17 +2,31 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import es from "@/dictionaries/es.json";
 import { getAbout } from "@/lib/sanity/about";
+import { getClasses } from "@/lib/sanity/classes";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import HomePage from "./page";
 
-// Fake getAbout, getCoaches and getFaq, so the tests never call the real Sanity database.
+// Fake getAbout, getClasses, getCoaches and getFaq, so the tests never call the real Sanity database.
 vi.mock("@/lib/sanity/about", () => ({
   getAbout: vi.fn(async () => ({
     title: "TEST ABOUT TITLE",
     intro: "TEST ABOUT INTRO",
     photos: [
       { src: "https://cdn.sanity.io/images/p/d/a.jpg", alt: "TEST PHOTO" },
+    ],
+  })),
+}));
+vi.mock("@/lib/sanity/classes", () => ({
+  getClasses: vi.fn(async () => ({
+    title: "TEST CLASSES TITLE",
+    intro: "TEST CLASSES INTRO",
+    cards: [
+      {
+        name: "Bike & Beats",
+        src: "https://cdn.sanity.io/images/p/d/b.jpg",
+        alt: "TEST CLASS PHOTO",
+      },
     ],
   })),
 }));
@@ -75,11 +89,25 @@ describe("HomePage", () => {
     screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
   });
 
+  it("shows the Classes section from Sanity, in the page's language", async () => {
+    await renderPage("es");
+    expect(getClasses).toHaveBeenCalledWith("es");
+    screen.getByRole("heading", { level: 2, name: "TEST CLASSES TITLE" });
+  });
+
+  // getClasses returns null until the Classes section heading is published.
+  it("leaves out Classes, but still shows the rest, when there's no Classes heading", async () => {
+    vi.mocked(getClasses).mockResolvedValueOnce(null);
+    await renderPage("es");
+    expect(screen.queryByText("TEST CLASSES TITLE")).toBeNull();
+    screen.getByText("TEST QUESTION");
+  });
+
   // Order on the page: About, Classes, Coaches, FAQ.
   it("puts Classes after About and before Coaches", async () => {
     await renderPage("es");
     const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
-    const classes = screen.getByRole("heading", { name: es.classes.title });
+    const classes = screen.getByRole("heading", { name: "TEST CLASSES TITLE" });
     const coaches = screen.getByRole("heading", { name: "TEST COACHES TITLE" });
     expect(about.compareDocumentPosition(classes)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

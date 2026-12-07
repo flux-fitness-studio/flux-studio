@@ -48,9 +48,11 @@ import type { CoachesContent } from "@/lib/sanity/coaches";
 
 type CoachesProps = {
   content: CoachesContent;
+  // The tiny pause button's labels (dict.motion), passed on to the Marquee.
+  pauseLabels?: { pause: string; play: string };
 };
 
-export function Coaches({ content }: CoachesProps) {
+export function Coaches({ content, pauseLabels }: CoachesProps) {
   return (
     <Section id="coaches">
       <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
@@ -63,7 +65,7 @@ export function Coaches({ content }: CoachesProps) {
       </div>
 
       <div className="mt-12 md:mt-16">
-        <Marquee ariaLabel={content.title}>
+        <Marquee ariaLabel={content.title} labels={pauseLabels}>
           <ul className="flex">
             {content.coaches.map((coach) => (
               <li key={coach.name} className="shrink-0 pr-6 md:pr-10">

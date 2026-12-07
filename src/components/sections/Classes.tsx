@@ -1,40 +1,33 @@
-// Classes: 2-column BLOK London-inspired layout with 6 square class cards sliding
-// in a marquee carousel at 115px/s.
+// Classes: 2-column BLOK London-inspired layout with square class cards sliding
+// in a marquee carousel at the Marquee's default pace (same as Coaches).
 //
 // Left column (or stacked first on mobile): Full-frame square marquee carousel with
-// each of 6 class cards filling the frame. The frame fits its grid column (up to 448px,
+// each class card filling the frame. The frame fits its grid column (up to 448px,
 // 512px on large screens) and is a container, so each card is 100cqw: the frame's
 // width. Plain w-full on a card would collapse inside Marquee's flex strip, whose
 // width comes from the cards themselves. Sharp square corners (no rounded),
 // class names centered and bold uppercase on top of photos (text-2xl sm:text-3xl lg:text-4xl).
-// Portrait photos align from the top (object-top) so heads aren't cropped off inside
-// the square frame. Right column (or stacked second on mobile): Title and intro text,
+// The photos come from Sanity already square, cut around the hotspot Charlotte
+// sets in the Studio. Right column (or stacked second on mobile): Title and intro text,
 // vertically centered next to the carousel. No label, no description, no button per FLU-46.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
-// Props: { dict, items }
-// - dict: dict.classes with title and intro text
-// - items: array of { name, image, imageAlt } from dict.classes.items
-//   (or later from Sanity)
+// Props: { content } from getClasses (src/lib/sanity/classes.ts): the title,
+// intro, and one card { name, src, alt } per photo.
 
 import Image from "next/image";
 import { Marquee } from "@/components/ui/Marquee";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
-import type { Dictionary } from "@/lib/i18n";
-
-type ClassItem = {
-  name: string;
-  image: string;
-  imageAlt: string;
-};
+import type { ClassesContent } from "@/lib/sanity/classes";
 
 type ClassesProps = {
-  dict: Dictionary["classes"];
-  items: ClassItem[];
+  content: ClassesContent;
+  // The tiny pause button's labels (dict.motion), passed on to the Marquee.
+  pauseLabels?: { pause: string; play: string };
 };
 
-export function Classes({ dict, items }: ClassesProps) {
+export function Classes({ content, pauseLabels }: ClassesProps) {
   return (
     <Section id="classes">
       {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
@@ -44,19 +37,19 @@ export function Classes({ dict, items }: ClassesProps) {
             (the frame's width) instead of w-full, which collapses in the Marquee. */}
         <div
           data-dark
-          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black"
+          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black text-brand-white"
         >
-          <Marquee ariaLabel={dict.title} speed={115}>
-            {items.map((item) => (
+          <Marquee ariaLabel={content.title} labels={pauseLabels}>
+            {content.cards.map((card) => (
               <div
-                key={item.image}
+                key={card.src}
                 className="relative aspect-square w-[100cqw] shrink-0"
               >
                 <Image
-                  src={item.image}
-                  alt={item.imageAlt}
+                  src={card.src}
+                  alt={card.alt}
                   fill
-                  className="object-cover object-top"
+                  className="object-cover"
                   sizes="(min-width: 1024px) 32rem, (min-width: 768px) 50vw, 100vw"
                 />
                 {/* Subtle dark overlay for text contrast */}
@@ -64,7 +57,7 @@ export function Classes({ dict, items }: ClassesProps) {
                 {/* Class name: centered, bold, uppercase, larger on each square photo */}
                 <div className="absolute inset-0 flex items-center justify-center p-6">
                   <p className="text-center text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wider text-brand-white">
-                    <span translate="no">{item.name}</span>
+                    <span translate="no">{card.name}</span>
                   </p>
                 </div>
               </div>
@@ -74,8 +67,8 @@ export function Classes({ dict, items }: ClassesProps) {
 
         {/* Right: Title and intro, vertically centered */}
         <div className="flex flex-col gap-4 md:gap-6">
-          <Heading>{dict.title}</Heading>
-          <p>{dict.intro}</p>
+          <Heading>{content.title}</Heading>
+          <p>{content.intro}</p>
         </div>
       </div>
     </Section>

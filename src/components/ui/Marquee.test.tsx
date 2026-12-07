@@ -1,9 +1,9 @@
 // Unit tests for Marquee covering screen-reader and focus deduplication
-// (aria-hidden and inert on duplicate copies), scroll speed sizing (default 70px/s,
-// custom speed prop), short-row repetition on wide containers, faded edges, paused
-// state, and prefers-reduced-motion fallback behavior.
+// (aria-hidden and inert on duplicate copies), scroll speed sizing (default 100px/s,
+// custom speed prop), short-row repetition on wide containers, faded edges, the pause
+// button, and prefers-reduced-motion fallback behavior.
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Marquee } from "./Marquee";
 
 type ChangeListener = (event: MediaQueryListEvent) => void;
@@ -111,7 +111,7 @@ describe("Marquee", () => {
     expect(hiddenCopy?.textContent).toContain("Sculpt");
   });
 
-  it("sets --marquee-duration from measured width at 70px/s and fades left/right edges", () => {
+  it("sets --marquee-duration from measured width at 100px/s and fades left/right edges", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 700,
     } as DOMRect);
@@ -125,13 +125,13 @@ describe("Marquee", () => {
 
     const hiddenCopy = container.querySelector('[aria-hidden="true"]');
     const track = hiddenCopy?.parentElement as HTMLElement | null;
-    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("7s");
 
     const wrapper = container.firstElementChild as HTMLElement | null;
     expect(wrapper?.className).toMatch(/mask-/);
   });
 
-  it("calculates duration using custom speed prop (e.g., 115px/s faster than default 70px/s)", () => {
+  it("calculates duration using custom speed prop (e.g., 115px/s faster than default 100px/s)", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 700,
     } as DOMRect);
@@ -152,9 +152,9 @@ describe("Marquee", () => {
   });
 
   // 0 would give "Infinitys", a negative number a negative time, and NaN or
-  // Infinity no time at all: the row would stop. Use the default 70px/s instead.
+  // Infinity no time at all: the row would stop. Use the default 100px/s instead.
   it.each([0, -50, Number.NaN, Number.POSITIVE_INFINITY])(
-    "falls back to 70px/s when speed is %s",
+    "falls back to 100px/s when speed is %s",
     (speed) => {
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
         width: 700,
@@ -169,47 +169,10 @@ describe("Marquee", () => {
 
       const hiddenCopy = container.querySelector('[aria-hidden="true"]');
       const track = hiddenCopy?.parentElement as HTMLElement | null;
-      // 700px / 70px/s = 10s, the same as with no speed at all
-      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10s");
+      // 700px / 100px/s = 7s, the same as with no speed at all
+      expect(track?.style.getPropertyValue("--marquee-duration")).toBe("7s");
     },
   );
-
-  it("pauses the marquee when paused={true} and runs by default", () => {
-    const { container, rerender } = render(
-      <Marquee>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-
-    const getTrack = () =>
-      container.querySelector('[aria-hidden="true"]')
-        ?.parentElement as HTMLElement | null;
-
-    const isTrackPaused = (track: HTMLElement | null) =>
-      Boolean(
-        track?.className.includes("[animation-play-state:paused]") ||
-        track?.style.animationPlayState === "paused",
-      );
-
-    expect(isTrackPaused(getTrack())).toBe(false);
-
-    rerender(
-      <Marquee paused={true}>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-    expect(isTrackPaused(getTrack())).toBe(true);
-
-    rerender(
-      <Marquee paused={false}>
-        <h3>Pilates</h3>
-        <h3>Sculpt</h3>
-      </Marquee>,
-    );
-    expect(isTrackPaused(getTrack())).toBe(false);
-  });
 
   it("toggles between animated loop and accessible scrollable row when prefers-reduced-motion changes", () => {
     const setReducedMotion = stubReducedMotion(false);
@@ -271,7 +234,7 @@ describe("Marquee", () => {
     expect(hasMarqueeAnimation()).toBe(true);
   });
 
-  it("repeats inert aria-hidden copies to cover wide containers while keeping 70px/s speed", () => {
+  it("repeats inert aria-hidden copies to cover wide containers while keeping 100px/s speed", () => {
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -315,8 +278,39 @@ describe("Marquee", () => {
       expect(copy.hasAttribute("inert")).toBe(true);
     });
 
-    // Half-track width is 3 * 350 = 1050px, so at 70px/s duration is 15s.
+    // Half-track width is 3 * 350 = 1050px, so at 100px/s duration is 10.5s.
     const track = hiddenCopies[0]?.parentElement as HTMLElement | null;
-    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("15s");
+    expect(track?.style.getPropertyValue("--marquee-duration")).toBe("10.5s");
+  });
+  // FLU-71: a tiny pause button in the row's top-right corner. Its label always
+  // says what the next tap does (no aria-pressed).
+  const labels = { pause: "Pause slider", play: "Play slider" };
+
+  it("has a small Pause slider button that stops the row, then Play slider starts it again", () => {
+    const { container } = render(
+      <Marquee labels={labels}>
+        <h3>Pilates</h3>
+      </Marquee>,
+    );
+    const track = () =>
+      container.querySelector('[aria-hidden="true"]')
+        ?.parentElement as HTMLElement;
+    expect(track().style.animationPlayState).not.toBe("paused");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause slider" }));
+    expect(track().style.animationPlayState).toBe("paused");
+
+    fireEvent.click(screen.getByRole("button", { name: "Play slider" }));
+    expect(track().style.animationPlayState).not.toBe("paused");
+  });
+
+  it("has no pause button with reduced motion, because the row doesn't move", () => {
+    stubReducedMotion(true);
+    render(
+      <Marquee labels={labels}>
+        <h3>Pilates</h3>
+      </Marquee>,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

@@ -3,10 +3,13 @@
     "title": "Flux Fitness Studio | Clases sueltas en Puerto Escondido",
     "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, clases sueltas bienvenidas. Antes Cleta."
   },
+  "header": {
+    "prices": "Precios"
+  },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
-    "cta": "Reserva",
+    "cta": "Ver clases",
     "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Fitness Studio"
   },
   "about": {
@@ -20,8 +23,8 @@
     "hours": "Horarios",
     "hoursLines": [
       "Lun–Vie · 6:30–11:30",
-      "Sáb · 8:30–11:30",
-      "Dom · 8:30–11:30"
+      "Sáb · 8:30–12:30",
+      "Dom · 8:30–12:30"
     ],
     "whatsapp": "Chatea con nosotros",
     "directions": "Cómo llegar",
@@ -30,39 +33,7 @@
   "classes": {
     "label": "Clases",
     "title": "Nuestras clases",
-    "intro": "Ofrecemos clases en español e inglés.",
-    "items": [
-      {
-        "name": "Bike & Beats",
-        "image": "/images/classes/bike-and-beats-1.jpg",
-        "imageAlt": "Una persona de pie en una bicicleta de ciclismo indoor en un estudio oscuro con luz azul"
-      },
-      {
-        "name": "Strength & Tempo",
-        "image": "/images/classes/strength-and-tempo-1.jpg",
-        "imageAlt": "Dos personas haciendo plancha sobre mancuernas"
-      },
-      {
-        "name": "Sculpt & Pulse",
-        "image": "/images/classes/sculpt-and-pulse-1.jpg",
-        "imageAlt": "Una persona haciendo plancha sobre un tapete en un estudio luminoso"
-      },
-      {
-        "name": "Bike & Beats",
-        "image": "/images/classes/bike-and-beats-2.jpg",
-        "imageAlt": "Una persona sonriendo en una bicicleta de ciclismo indoor, con el cabello en movimiento"
-      },
-      {
-        "name": "Strength & Tempo",
-        "image": "/images/classes/strength-and-tempo-2.jpg",
-        "imageAlt": "Una persona en plancha lateral, levantando una mancuerna"
-      },
-      {
-        "name": "Sculpt & Pulse",
-        "image": "/images/classes/sculpt-and-pulse-2.jpg",
-        "imageAlt": "Una persona en equilibrio sobre un tapete con un aro de pilates"
-      }
-    ]
+    "intro": "Ofrecemos clases en español e inglés."
   },
   "coaches": {
     "label": "Instructores",
@@ -77,13 +48,10 @@
     "cta": "Ver precios"
   },
   "footer": {
-    "contact": "Contacto",
-    "hours": "Horarios",
+    "description": "Un estudio boutique de fitness con aire acondicionado en La Punta, Puerto Escondido. Tres disciplinas principales: indoor cycling, entrenamiento funcional y Pilates.",
     "book": "Reserva",
     "bookClass": "Reserva",
     "packages": "Paquetes",
-    "chat": "Chatea con nosotros",
-    "policies": "Políticas",
     "terms": "Términos y condiciones",
     "privacy": "Políticas de privacidad",
     "follow": "Síguenos en",
@@ -94,5 +62,11 @@
   },
   "privacy": {
     "title": "Políticas de privacidad"
+  },
+  "motion": {
+    "pauseSlider": "Pausar carrusel",
+    "playSlider": "Reanudar carrusel",
+    "pauseVideo": "Pausar video",
+    "playVideo": "Reanudar video"
   }
 }
