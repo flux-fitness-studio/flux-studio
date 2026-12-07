@@ -3,10 +3,18 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
 import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
 import { Footer } from "./Footer";
 
 describe("Footer", () => {
+  it("shows the studio description in the page's language", () => {
+    render(
+      <Footer dict={es.footer} motto={es.hero.motto} locale="es" year={2026} />,
+    );
+    screen.getByText(es.footer.description);
+  });
+
   it("shows the motto in Spanish on both versions (lang and translate)", () => {
     render(
       <Footer dict={en.footer} motto={en.hero.motto} locale="en" year={2026} />,
