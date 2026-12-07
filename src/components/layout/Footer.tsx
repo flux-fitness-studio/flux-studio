@@ -66,7 +66,7 @@ export function Footer({ dict, year }: FooterProps) {
                 href={fitcoScheduleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center hover:underline"
+                className="flex min-h-11 items-center gap-1 hover:underline"
               >
                 {dict.bookClass} <span aria-hidden="true">↗</span>
               </a>
@@ -74,7 +74,7 @@ export function Footer({ dict, year }: FooterProps) {
                 href={fitcoPackagesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center hover:underline"
+                className="flex min-h-11 items-center gap-1 hover:underline"
               >
                 {dict.packages} <span aria-hidden="true">↗</span>
               </a>
