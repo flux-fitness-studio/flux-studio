@@ -15,38 +15,19 @@ export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
 // is connected at launch.
 export const siteUrl = "https://flux-studio-chi-eight.vercel.app";
 
-// The studio's details, from its Google Maps listing (checked 2026-12-03).
-// About, the Footer and the search-engine data (src/lib/seo.ts) all read them
-// from here, so they always match. Google trusts a business more when its name,
-// address and phone are the same everywhere, Maps included.
+// The studio's details that almost never change, from its Google Maps listing
+// (checked 2026-12-03). About, the Footer and the search-engine data
+// (src/lib/seo.ts) all read them from here. The phone, address and opening
+// hours are in Sanity instead (Studio details), so the owner can change them.
 export const studio = {
   name: "Flux Fitness Studio",
   // The studio's name before the rebrand (late 2025). People still search for it.
   formerName: "Cleta",
-  // Phone and WhatsApp, written the international way (+52 is Mexico).
-  phone: "+52 954 127 3792",
-  address: {
-    street: "Justo Salvador Maldonado Salvador 186, La Punta",
-    city: "Puerto Escondido",
-    region: "Oaxaca",
-    postalCode: "70934",
-    country: "MX",
-  },
+  // The country, as search engines write it (the rest of the address is in
+  // Sanity).
+  country: "MX",
   // Where the pin is on the map.
   geo: { latitude: 15.8365225, longitude: -97.0393847 },
   googleMapsUrl: "https://maps.google.com/?cid=17879117108234097595",
   instagramUrl: "https://www.instagram.com/fluxstudio.mx/",
-  // 24-hour times, the format search engines read. From the owner (12-04;
-  // weekends close at 12:30 since 12-07):
-  // Google Maps still shows the old hours until she updates it. Also in the
-  // dictionaries (about.hoursLines); FLU-70 moves both into Sanity.
-  hours: [
-    {
-      days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "06:30",
-      closes: "11:30",
-    },
-    { days: ["Saturday"], opens: "08:30", closes: "12:30" },
-    { days: ["Sunday"], opens: "08:30", closes: "12:30" },
-  ],
 };
