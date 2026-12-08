@@ -5,9 +5,11 @@ import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
+import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import HomePage from "./page";
 
-// Fake getAbout, getClasses, getCoaches and getFaq, so the tests never call the real Sanity database.
+// Fake getAbout, getStudioDetails, getClasses, getCoaches and getFaq, so the
+// tests never call the real Sanity database.
 vi.mock("@/lib/sanity/about", () => ({
   getAbout: vi.fn(async () => ({
     title: "TEST ABOUT TITLE",
@@ -15,6 +17,19 @@ vi.mock("@/lib/sanity/about", () => ({
     photos: [
       { src: "https://cdn.sanity.io/images/p/d/a.jpg", alt: "TEST PHOTO" },
     ],
+  })),
+}));
+vi.mock("@/lib/sanity/studioDetails", () => ({
+  getStudioDetails: vi.fn(async () => ({
+    phone: "+52 111 222 3333",
+    address: {
+      street: "TEST STREET 1",
+      city: "TEST CITY",
+      region: "TEST STATE",
+      postalCode: "12345",
+    },
+    hoursLines: ["TEST HOURS LINE"],
+    hours: [{ days: ["Monday"], opens: "06:30", closes: "11:30" }],
   })),
 }));
 vi.mock("@/lib/sanity/classes", () => ({
@@ -56,7 +71,13 @@ vi.mock("@/components/sections/Video", () => ({ Video: () => null }));
 // The page is an async Server Component: call it like a function with the
 // URL's params, then render what it returns.
 async function renderPage(locale: string) {
-  render(await HomePage({ params: Promise.resolve({ locale }) }));
+  return render(await HomePage({ params: Promise.resolve({ locale }) }));
+}
+
+// The search-engine data (JSON-LD) in the page's hidden script.
+function jsonLdIn(container: HTMLElement) {
+  const script = container.querySelector('script[type="application/ld+json"]');
+  return JSON.parse(script?.textContent ?? "null");
 }
 
 describe("HomePage", () => {
@@ -81,6 +102,27 @@ describe("HomePage", () => {
     await renderPage("es");
     expect(screen.queryByText("TEST ABOUT TITLE")).toBeNull();
     screen.getByText("TEST QUESTION");
+  });
+
+  // Visit us and the search-engine data get the same Studio details, so
+  // they can't disagree.
+  it("gives the Studio details to Visit us and the search-engine data", async () => {
+    const { container } = await renderPage("es");
+    expect(getStudioDetails).toHaveBeenCalledWith("es");
+    screen.getByText("TEST HOURS LINE");
+    expect(jsonLdIn(container)).toMatchObject({
+      telephone: "+52 111 222 3333",
+      address: { streetAddress: "TEST STREET 1" },
+    });
+  });
+
+  // getStudioDetails returns null until the entry is published in the Studio.
+  it("leaves out Visit us, but still shows About, when there are no Studio details", async () => {
+    vi.mocked(getStudioDetails).mockResolvedValueOnce(null);
+    const { container } = await renderPage("es");
+    expect(screen.queryByText(es.about.visitTitle)).toBeNull();
+    screen.getByText("TEST ABOUT TITLE");
+    expect(jsonLdIn(container)).not.toHaveProperty("telephone");
   });
 
   it("shows the Coaches section from Sanity, in the page's language", async () => {
