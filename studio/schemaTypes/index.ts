@@ -5,12 +5,16 @@ import { classesSectionType } from "./classesSection";
 import { coachType } from "./coach";
 import { coachesSectionType } from "./coachesSection";
 import { faqType } from "./faq";
+import { footerType } from "./footer";
+import { studioDetailsType } from "./studioDetails";
 
 export const schemaTypes = [
   aboutSectionType,
+  studioDetailsType,
   classesSectionType,
   classType,
   coachesSectionType,
   coachType,
   faqType,
+  footerType,
 ];

@@ -1,8 +1,9 @@
 // Footer: the bottom of every page, BLOK-style (FLU-40, updated 12-04).
 // Sand background, black text. Sand is kept for the Footer only.
-// - Logo + a short description of the studio (footer.description, FLU-72),
-//   in the page's language, like BLOK's. It replaced the motto, which is
-//   already the Hero's heading.
+// - Logo + a short description of the studio (FLU-72), in the page's
+//   language, like BLOK's. It replaced the motto, which is already the Hero's
+//   heading. The owner edits it in Sanity (Studio → Footer, FLU-79); the
+//   layout gets it with getFooter. None published yet: just the logo.
 // - Book: "Book a class" and "Packages" (links to Fitco, from src/lib/site.ts).
 //   Fitco links (booking and payment) must open in a NEW browser tab, never on
 //   this page, so visitors still have the Flux site open when they're done.
@@ -15,7 +16,7 @@
 //   still empty. They come back with FLU-73, before the AI chat launches.
 // - No address, phone, email or hours: those are in the About section's
 //   "Visit us" part (FLU-68), right above. No newsletter.
-// Props: dict and year. The layout gets the
+// Props: dict, year and description. The layout gets the
 // year from a small cached function (see FLU-40), because new Date() on its
 // own stops Next.js from pre-building the pages.
 // Because of FloatingButton (the "Book a class" button that floats over every section):
@@ -28,12 +29,34 @@ import type { Dictionary } from "@/lib/i18n";
 import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
 import Image from "next/image";
 
+// The ↗ after the Fitco links, drawn as a thin line in the text's color. Not
+// the ↗ character: phones (iPhones especially) show that as a big grey emoji
+// (FLU-79). Decoration only, so screen readers skip it.
+function ArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}
+
 type FooterProps = {
   dict: Dictionary["footer"];
   year: number;
+  // From Sanity, in the page's language. null: not published yet.
+  description: string | null;
 };
 
-export function Footer({ dict, year }: FooterProps) {
+export function Footer({ dict, year, description }: FooterProps) {
   return (
     <footer className="bg-brand-sand text-brand-black px-gutter pt-14 pb-30 md:px-gutter-lg md:pt-24">
       <div className="mx-auto max-w-content">
@@ -51,9 +74,11 @@ export function Footer({ dict, year }: FooterProps) {
               height={28}
               className="h-[30px] w-auto md:h-10"
             />
-            <p className="mt-4 max-w-sm text-lg text-brand-black/70">
-              {dict.description}
-            </p>
+            {description && (
+              <p className="mt-4 max-w-sm text-lg text-brand-black/70">
+                {description}
+              </p>
+            )}
           </div>
 
           {/* Book and Follow, always side by side */}
@@ -69,7 +94,7 @@ export function Footer({ dict, year }: FooterProps) {
                 rel="noopener noreferrer"
                 className="flex min-h-11 items-center gap-1 hover:underline"
               >
-                {dict.bookClass} <span aria-hidden="true">↗</span>
+                {dict.bookClass} <ArrowIcon />
               </a>
               <a
                 href={fitcoPackagesUrl}
@@ -77,7 +102,7 @@ export function Footer({ dict, year }: FooterProps) {
                 rel="noopener noreferrer"
                 className="flex min-h-11 items-center gap-1 hover:underline"
               >
-                {dict.packages} <span aria-hidden="true">↗</span>
+                {dict.packages} <ArrowIcon />
               </a>
             </div>
 
