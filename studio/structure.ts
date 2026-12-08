@@ -4,16 +4,18 @@
 //   Classes → Section heading, Classes
 //   Coaches → Section heading, Coaches
 //   FAQ     → Questions (its heading is fixed, in the dictionaries)
+//   Footer  → Description
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
-// The forms that have only one entry: each section's heading, and the
-// studio details.
+// The forms that have only one entry: each section's heading, the studio
+// details, and the footer.
 export const singleEntries = [
   "aboutSection",
   "studioDetails",
   "classesSection",
   "coachesSection",
+  "footer",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -26,11 +28,16 @@ export const singleEntryActions: DocumentActionsResolver = (
     ? actions.filter((action) => action.action !== "duplicate")
     : actions;
 
-// A "Section heading" item that always opens the same single entry.
-function sectionHeading(S: StructureBuilder, schemaType: string) {
+// An item that always opens the same single entry (its id is its form's name).
+function singleEntry(S: StructureBuilder, title: string, schemaType: string) {
   return S.listItem()
-    .title("Section heading")
+    .title(title)
     .child(S.document().schemaType(schemaType).documentId(schemaType));
+}
+
+// A "Section heading" item.
+function sectionHeading(S: StructureBuilder, schemaType: string) {
+  return singleEntry(S, "Section heading", schemaType);
 }
 
 // One folder in the sidebar.
@@ -48,13 +55,7 @@ export const structure: StructureResolver = (S) =>
     .items([
       folder(S, "About", [
         sectionHeading(S, "aboutSection"),
-        S.listItem()
-          .title("Studio details")
-          .child(
-            S.document()
-              .schemaType("studioDetails")
-              .documentId("studioDetails"),
-          ),
+        singleEntry(S, "Studio details", "studioDetails"),
       ]),
       folder(S, "Classes", [
         sectionHeading(S, "classesSection"),
@@ -65,4 +66,5 @@ export const structure: StructureResolver = (S) =>
         S.documentTypeListItem("coach").title("Coaches"),
       ]),
       folder(S, "FAQ", [S.documentTypeListItem("faq").title("Questions")]),
+      folder(S, "Footer", [singleEntry(S, "Description", "footer")]),
     ]);
