@@ -1,0 +1,85 @@
+# Decisions
+
+What we decided, why, and what's still open. Newest first.
+Ask the team before changing a decision, then add a new entry instead of editing the old one.
+
+## 2026-12-10: AI assistant setup
+
+### pgvector in Supabase, no separate vector database
+
+- **Decision:** one Postgres database in Supabase with the `vector` extension (pgvector) turned on. No separate vector database.
+- **Two tables:**
+  - **`content_embeddings`:** one row per piece of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
+  - **`chat_log`:** question, answer, language and time. No names or emails.
+- **Why:** one place to back up, one set of keys, and the Sanity webhook can update a piece's text and its embedding in one write.
+- **Two projects:** `flux-dev` now, `flux-live` before launch, both in East US (`us-east-1`) and built from the same migrations.
+
+### Table names: `content_embeddings` and `chat_log`
+
+- **`content_embeddings`:** one row per Sanity document per language, with its embedding. This is what the AI searches.
+- **`chat_log`:** one row per visitor question, with the AI's answer.
+- **Why:** the names say what's inside. The working names ("content pieces", "saved questions") didn't show the embeddings, or that answers are saved too.
+- **Language in `chat_log`:** `page_language` stores the page the visitor was on (`en` or `es`).
+- **Full column spec:** FLU-80.
+
+### Database changes go through Supabase CLI migrations
+
+- **Decision:** every table change is a SQL migration file in `supabase/migrations/`, applied with the Supabase CLI (the `supabase` dev dependency, added in FLU-80): `npx supabase migration new <name>`, write the SQL, then `npx supabase db push`.
+- **Rule:** never edit a migration that has already run. Write a new one.
+- **Why:** the repo records every table change, each database is built from the same files, and there's no copying and pasting into the dashboard.
+- **Later:** connect Supabase's GitHub integration, so merging into a branch applies new migrations automatically. Preview branches stay off (they need the Pro plan).
+
+### AI models go through Vercel's AI Gateway
+
+- **Decision:** call both models through Vercel's AI Gateway with the AI SDK (`ai` package), not directly through OpenAI. No OpenAI account or key needed.
+- **Why:** one connection for both models, switching models to test them is a one-word change, prices match OpenAI's (no markup), and prepaid credits work as a spending cap.
+- **Keys:** `AI_GATEWAY_API_KEY` in `.env.local` for local work; on Vercel the site connects automatically.
+
+### Staying on the AI Gateway free tier
+
+- **Decision:** test only with models the free credit covers ($5 a month on the studio's Vercel team). To check a model, use the **Free Credit** filter on Vercel's AI Gateway model list.
+- **Why:** GPT-6 Luna and text-embedding-3-small aren't covered by the free credit, and buying credits needs the Vercel Owner.
+- **Rule: buying credits is one-way.** Once anyone buys credits, the team moves to the paid tier for good and the free $5 a month stops. Don't buy credits until the team decides to.
+- **Free tier limits:** only some models, and lower rate limits. If the $5 runs out, requests fail until next month. Nothing is ever charged.
+
+### Embedding model: Cohere Embed v4.0 (`cohere/embed-v4.0`)
+
+- **Decision:** turns content pieces and visitor questions into embeddings (1536 numbers each, the model's default).
+- **Why:** covered by the free credit; its default size matches our `vector(1536)` column, so the table doesn't change; built for multilingual search, so Spanish and English match each other. At $0.12 per million tokens, embedding all our content still costs under a cent.
+- **New to us:** none of us has used it before, so check the first search results closely.
+- **Rule:** content and questions must use the same embedding model. Changing it means reloading all content (seconds, under a cent).
+
+### Chat model: test a shortlist of three
+
+- **Shortlist** (all covered by the free credit; price per million tokens in / out):
+  - `google/gemini-2.5-flash-lite`: $0.10 / $0.40
+  - `google/gemini-2.5-flash`: $0.30 / $2.50
+  - `deepseek/deepseek-v3.1`: $0.25 / $0.95
+- **Why these:** free to test, priced close to GPT-6 Luna, widely used on the gateway, and from big labs with good Spanish.
+- **How we pick:** run the same EN and ES test questions through each one. Score every answer 0 to 2 on correct facts (only from our content), language (Mexican Spanish with tú, British English), and tone and length. Add speed and cost from the gateway's Logs page. Highest total wins.
+- **Fallback:** `openai/gpt-6-luna`, only if none of the three pass. It needs paid credits.
+
+### Paying for the AI: AI Gateway credits
+
+- **How it works:** the gateway has its own prepaid balance on the studio's Vercel team, separate from the Pro plan (the Pro plan's included usage doesn't cover it).
+- **Plan:** stay on the free tier through testing. Before launch, decide: stay free if the winning model is covered and the rate limits hold up, or the studio owner buys a small amount with auto top-up **off**.
+- **Expected cost:** under a few dollars a month at studio traffic.
+
+### Languages: one prompt for English and Spanish
+
+- **Decision:** one set of AI rules (one prompt) for both languages, not one per language.
+- **Answer language:** reply in the language of the visitor's message. If it's unclear (like "ok" or "Bike & Beats?"), use the page's language (`/en` or `/es`), which the chat window sends with each question.
+- **Search:** search English and Spanish pieces together, with no language filter. The embedding model matches meaning across languages, and the AI answers in the visitor's language.
+- **Why we keep both languages in Supabase:** so the AI can use our own Spanish wording (class names, studio terms) instead of translating the English.
+- **Chat window text** (greeting, buttons, the "AI can be wrong" line) comes from `src/dictionaries/en.json` and `es.json`, not from the AI.
+
+### Language style: Mexican Spanish and British English
+
+- **Spanish answers:** Mexican Spanish, speaking to the visitor as **tú**. "Ustedes", never "vosotros"; Mexican words like "celular", not Spain's "móvil".
+- **English answers:** British English spelling and words ("colour", "centre", "trainers").
+- **Prices:** in Mexican pesos (MXN).
+- **Watch:** the AI copies wording from our Sanity content, so that content should follow the same style.
+
+### Still open
+
+- Who on the Vercel team buys credits (part of FLU-76)

@@ -47,7 +47,8 @@ week, when `dev` is merged into `main`)
 | [docs/SANITY.md](docs/SANITY.md)                               | How content gets from Sanity to components (top box), then how the Studio's forms work |
 | [docs/ROADMAP.md](docs/ROADMAP.md)                             | Phases: learn → MVP landing page → AI layer → full feature set                         |
 | [docs/BRAND.md](docs/BRAND.md)                                 | Colors and fonts                                                                       |
+| [docs/DECISIONS.md](docs/DECISIONS.md)                         | What we decided, why, and what's still open                                            |
 
 ## Stack at a glance
 
-Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · OpenAI · GitHub Actions · Linear
+Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · Vercel AI Gateway · GitHub Actions · Linear
