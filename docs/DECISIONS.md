@@ -5,6 +5,18 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ## 2026-12-10: AI assistant setup
 
+### Build order: a first slice in parallel, then tracks
+
+- **Decision:** before splitting into tracks A, B and C, each of us builds one piece of the same first slice of the pipeline, at the same time, on our own branch. Then we each show our piece to the others and review a piece we didn't write.
+- **Why:** everyone understands the whole pipeline (content in, search, prompt, answer) before owning one part. The slice is real code that becomes the start of tracks A and B, not a throwaway demo.
+- **The pieces (planned):**
+  - **Content in** (Olivia): `embed()` and a loader for the FAQ only, saving to `content_embeddings`.
+  - **Search and prompt** (Tanisha): the `match_content_embeddings` migration, and `buildPrompt` written test-first.
+  - **Answer** (Kanami): the `POST /api/chat` route that joins them, answering with `google/gemini-2.5-flash-lite`.
+- **How the pieces connect** (agreed before we start): `embed(texts)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, pieces, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
+- **Setup first:** one small PR installs `ai` and `@supabase/supabase-js` (needs the team's OK) and adds the Supabase env var names to `.env.example`, so the three branches don't conflict.
+- **Done when:** one real FAQ question gets a correct answer in English and in Spanish (FLU-82).
+
 ### pgvector in Supabase, no separate vector database
 
 - **Decision:** one Postgres database in Supabase with the `vector` extension (pgvector) turned on. No separate vector database.
