@@ -51,4 +51,4 @@ week, when `dev` is merged into `main`)
 
 ## Stack at a glance
 
-Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · OpenAI · GitHub Actions · Linear
+Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · Vercel AI Gateway · GitHub Actions · Linear

@@ -5,24 +5,26 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ## 2026-12-10: AI assistant setup
 
-### One Supabase database, with pgvector
+### pgvector in Supabase, no separate vector database
 
 - **Decision:** one Postgres database in Supabase with the `vector` extension (pgvector) turned on. No separate vector database.
 - **Two tables:**
   - **`content_embeddings`:** one row per piece of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
   - **`chat_log`:** question, answer, language and time. No names or emails.
 - **Why:** one place to back up, one set of keys, and the Sanity webhook can update a piece's text and its embedding in one write.
+- **Two projects:** `flux-dev` now, `flux-live` before launch, both in East US (`us-east-1`) and built from the same migrations.
 
 ### Table names: `content_embeddings` and `chat_log`
 
 - **`content_embeddings`:** one row per Sanity document per language, with its embedding. This is what the AI searches.
 - **`chat_log`:** one row per visitor question, with the AI's answer.
 - **Why:** the names say what's inside. The working names ("content pieces", "saved questions") didn't show the embeddings, or that answers are saved too.
+- **Language in `chat_log`:** `page_language` stores the page the visitor was on (`en` or `es`).
 - **Full column spec:** FLU-80.
 
 ### Database changes go through Supabase CLI migrations
 
-- **Decision:** every table change is a SQL migration file in `supabase/migrations/`, applied with the Supabase CLI (the `supabase` dev dependency): `npx supabase migration new <name>`, write the SQL, then `npx supabase db push`.
+- **Decision:** every table change is a SQL migration file in `supabase/migrations/`, applied with the Supabase CLI (the `supabase` dev dependency, added in FLU-80): `npx supabase migration new <name>`, write the SQL, then `npx supabase db push`.
 - **Rule:** never edit a migration that has already run. Write a new one.
 - **Why:** the repo records every table change, each database is built from the same files, and there's no copying and pasting into the dashboard.
 - **Later:** connect Supabase's GitHub integration, so merging into a branch applies new migrations automatically. Preview branches stay off (they need the Pro plan).
@@ -80,6 +82,4 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ### Still open
 
-- What `saved_questions.language` stores: the page's language (simplest) or the question's own language
 - Who on the Vercel team buys credits (part of FLU-76)
-- One Supabase database for dev and the live site, or two
