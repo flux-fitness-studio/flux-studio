@@ -4,7 +4,7 @@
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
 
@@ -53,6 +53,88 @@ describe("ChatLauncher", () => {
     render(<ChatLauncher text={text} locale="en" />);
     getLauncher();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  // Same color switching as "View schedule" (FloatingButton): white over dark
+  // sections and photos, black over light ones.
+  describe("color", () => {
+    // Adds a fake dark section and says where it is on the screen. jsdom
+    // doesn't do layout, so every real position would be 0.
+    function addDarkSection(
+      top: number,
+      bottom: number,
+      left = 0,
+      right = 1280,
+    ) {
+      const section = document.createElement("div");
+      section.setAttribute("data-dark", "");
+      document.body.append(section);
+      const spy = vi.spyOn(section, "getBoundingClientRect");
+      const place = (t: number, b: number) =>
+        spy.mockReturnValue({ top: t, bottom: b, left, right } as DOMRect);
+      place(top, bottom);
+      return place;
+    }
+
+    beforeEach(() => {
+      // The launcher: 48px tall, 26px above the bottom of an 800px screen,
+      // 24px from the right of a 1280px screen (its middle is x = 1139, y = 750).
+      vi.spyOn(
+        HTMLButtonElement.prototype,
+        "getBoundingClientRect",
+      ).mockReturnValue({
+        top: 726,
+        height: 48,
+        left: 1022,
+        width: 234,
+      } as DOMRect);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      document.querySelectorAll("[data-dark]").forEach((el) => el.remove());
+    });
+
+    it("is a white pill with black text over a dark section", () => {
+      addDarkSection(0, 800);
+      render(<ChatLauncher text={text} locale="en" />);
+      expect(getLauncher().className).toContain("bg-brand-white/90");
+      expect(getLauncher().className).toContain("text-brand-black");
+    });
+
+    it("is a black pill with white text when there's no dark section behind it", () => {
+      addDarkSection(-900, -100);
+      render(<ChatLauncher text={text} locale="en" />);
+      expect(getLauncher().className).toContain("bg-brand-black");
+      expect(getLauncher().className).toContain("text-brand-white");
+    });
+
+    it("is black when the dark section is beside it, not behind it", () => {
+      addDarkSection(0, 800, 0, 600); // ends at x = 600; the launcher's middle is 1139
+      render(<ChatLauncher text={text} locale="en" />);
+      expect(getLauncher().className).toContain("bg-brand-black");
+    });
+
+    it("changes color when the page scrolls", () => {
+      const place = addDarkSection(0, 800);
+      render(<ChatLauncher text={text} locale="en" />);
+      expect(getLauncher().className).toContain("bg-brand-white/90");
+
+      place(-900, -100); // scrolled past the dark section
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+      expect(getLauncher().className).toContain("bg-brand-black");
+    });
+  });
+
+  it("shows a chat bubble icon before the label, hidden from screen readers", () => {
+    render(<ChatLauncher text={text} locale="en" />);
+    const launcher = getLauncher(); // its name is still just the label
+    const icon = launcher.querySelector("svg");
+    expect(icon).not.toBeNull();
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    // The icon comes first: [icon] TEST LAUNCHER
+    expect(launcher.firstElementChild).toBe(icon);
   });
 
   it("doesn't load the chat window's code until the launcher is clicked", async () => {

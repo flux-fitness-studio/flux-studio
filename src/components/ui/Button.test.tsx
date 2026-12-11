@@ -1,7 +1,10 @@
 // Unit tests for the Button component covering label rendering, href forwarding,
-// primary/secondary variants, dark/light tones, and internal vs. external link behavior.
-import { describe, it, expect } from "vitest";
+// primary/secondary variants, dark/light tones, internal vs. external link behavior,
+// and the native <button> version (no href).
+import { createRef } from "react";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Button } from "./Button";
 
 describe("Button", () => {
@@ -94,5 +97,66 @@ describe("Button", () => {
     render(<Button href="/en/policies">Studio policies</Button>);
     const link = screen.getByRole("link", { name: "Studio policies" });
     expect(link.getAttribute("target")).toBeNull();
+  });
+
+  // Without href it's a real <button>, for actions that stay on the page
+  // (like opening the chat window, FLU-84).
+  describe("without href", () => {
+    it("renders a native button, not a link", () => {
+      render(<Button onClick={() => {}}>Open chat</Button>);
+      const button = screen.getByRole("button", { name: "Open chat" });
+      expect(button.tagName).toBe("BUTTON");
+      expect(button.getAttribute("type")).toBe("button");
+      expect(screen.queryByRole("link")).toBeNull();
+    });
+
+    it("calls onClick when clicked", async () => {
+      const onClick = vi.fn();
+      render(<Button onClick={onClick}>Open chat</Button>);
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: "Open chat" }));
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("can submit a form", () => {
+      render(<Button type="submit">Send</Button>);
+      const button = screen.getByRole("button", { name: "Send" });
+      expect(button.getAttribute("type")).toBe("submit");
+    });
+
+    it("uses the same styles as the link version", () => {
+      render(
+        <Button onClick={() => {}} tone="light">
+          Open chat
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Open chat" });
+      expect(button.className).toContain("rounded-full");
+      expect(button.className).toContain("bg-brand-white/90");
+      expect(button.className).toContain("text-brand-black");
+    });
+
+    it("passes aria-label and aria-expanded to the button", () => {
+      render(
+        <Button onClick={() => {}} aria-label="Open chat" aria-expanded>
+          ?
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Open chat" });
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
+    it("forwards a ref to the button, so it can be focused", () => {
+      const ref = createRef<HTMLButtonElement>();
+      render(
+        <Button onClick={() => {}} ref={ref}>
+          Open chat
+        </Button>,
+      );
+      expect(ref.current).toBe(
+        screen.getByRole("button", { name: "Open chat" }),
+      );
+    });
   });
 });

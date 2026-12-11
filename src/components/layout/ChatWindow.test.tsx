@@ -73,6 +73,25 @@ describe("ChatWindow", () => {
       screen.getByRole("heading", { name: "TEST TITLE" });
     });
 
+    // jsdom doesn't apply CSS, so a broken class name (like two stuck together,
+    // "md:bottom-22.5md:h-120") still passes every other test while the real
+    // browser opens the window off screen. classList checks each class on its own.
+    it("is full screen on phones, and 360px wide 16px above the launcher on desktop", async () => {
+      await renderChatWindow();
+      const classes = screen.getByRole("dialog").classList;
+      for (const name of [
+        "fixed",
+        "inset-0",
+        "md:inset-auto",
+        "md:right-6",
+        "md:bottom-22.5",
+        "md:h-120",
+        "md:w-90",
+      ]) {
+        expect(classes.contains(name), `missing class ${name}`).toBe(true);
+      }
+    });
+
     it("doesn't show an 'Online' status", async () => {
       await renderChatWindow();
       expect(screen.queryByText(/online/i)).toBeNull();

@@ -62,5 +62,15 @@
     "playSlider": "Play slider",
     "pauseVideo": "Pause video",
     "playVideo": "Play video"
+  },
+  "chat": {
+    "launcher": "Chat with Flux",
+    "title": "Flux Assistant",
+    "close": "Close chat",
+    "placeholder": "Type your question",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "error": "Sorry, something went wrong. Please try again.",
+    "limit": "You've asked a lot of questions in a short time. Please wait a moment and try again."
   }
 }
