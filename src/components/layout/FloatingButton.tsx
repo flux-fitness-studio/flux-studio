@@ -59,7 +59,7 @@ export function FloatingButton({ href, label }: FloatingButtonProps) {
     // beside the button reach the page. The button turns them back on.
     <div
       ref={wrapperRef}
-      className="pointer-events-none fixed inset-x-0 bottom-[26px] z-10 flex justify-center"
+      className="pointer-events-none fixed inset-x-0 bottom-6.5 z-10 flex justify-center"
     >
       <div className="pointer-events-auto">
         <Button href={href} tone={overDark ? "light" : "dark"} size="large">
