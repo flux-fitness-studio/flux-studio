@@ -5,9 +5,10 @@
 // - the Supabase URL and secret key are set (until launch, only on laptops
 //   and in Vercel's Preview, so the live site keeps the chat hidden)
 // - Supabase answers a tiny query
-// - the AI is reachable: AI_GATEWAY_API_KEY on a laptop, OIDC on Vercel
-// It never calls the AI model (it runs on every page load) and never says why
-// it's down, so nothing leaks.
+// - the AI is set up: AI_GATEWAY_API_KEY on a laptop, OIDC on Vercel
+//   (settings only: it never calls the AI, because this runs on every page
+//   load; POST /api/chat will handle an AI outage with a friendly message)
+// It never says why it's down, so nothing leaks.
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/15-route-handlers.md
 import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
