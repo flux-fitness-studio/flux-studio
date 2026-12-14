@@ -1,7 +1,9 @@
 // Unit tests for ChatLauncher (FLU-84, Track C: C1): the floating "Chat with
 // Flux" button that lazy-loads the chat window, and opening and closing it
 // with the mouse and the keyboard. Plus C2 (FLU-89): it only shows once a
-// health check says the answer engine is up.
+// health check says the answer engine is up. Plus C3 (FLU-90): a pill over the
+// top half of the Hero that shrinks into the circle where the Header turns
+// white, and its placement next to "View schedule".
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -205,20 +207,158 @@ describe("ChatLauncher", () => {
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  // "View schedule" is 64px tall, 26px from the bottom on desktop, so its
-  // middle is 58px up. The 56px launcher's middle lines up at 30px + 28px = 58px.
-  it("lines up with the middle of 'View schedule' on desktop, and sits above it on phones", async () => {
-    await renderLauncher();
-    const classes = getLauncher().parentElement!.classList;
-    for (const name of [
-      "fixed",
-      "right-4",
-      "bottom-20",
-      "md:right-6",
-      "md:bottom-7.5",
-    ]) {
-      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+  // C3 (FLU-90): a pill ("Chat with Flux") over the top half of the Hero, a
+  // 56px circle everywhere else, switching at the exact point where the Header
+  // turns white (the Hero's top > -height / 2, shared with Header.tsx).
+  describe("shape and placement (C3, FLU-90)", () => {
+    // Adds a fake Hero and says where it is on the screen, like
+    // Header.test.tsx. jsdom doesn't do layout, so every real position would
+    // be 0. An 800px Hero: past half means top <= -400.
+    function addHero(top: number) {
+      const hero = document.createElement("section");
+      hero.setAttribute("data-hero", "");
+      document.body.append(hero);
+      const spy = vi.spyOn(hero, "getBoundingClientRect");
+      const place = (t: number) =>
+        spy.mockReturnValue({ top: t, height: 800 } as DOMRect);
+      place(top);
+      return place;
     }
+
+    // Pretends the visitor scrolled, so the launcher checks the Hero again.
+    function scroll() {
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+    }
+
+    function expectPill(launcher: HTMLElement) {
+      // Button size="normal": a 48px-tall pill with 24px side padding.
+      expect(launcher.classList.contains("min-h-12")).toBe(true);
+      expect(launcher.classList.contains("px-6")).toBe(true);
+      expect(launcher.classList.contains("size-14")).toBe(false);
+      expect(launcher.classList.contains("rounded-full")).toBe(true);
+      // The chat bubble icon and the label from the dictionary.
+      expect(launcher.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+      expect(launcher.textContent).toBe("TEST LAUNCHER");
+    }
+
+    function expectCircle(launcher: HTMLElement) {
+      // Button size="icon": the 56px circle, with only the icon showing.
+      expect(launcher.classList.contains("size-14")).toBe(true);
+      expect(launcher.classList.contains("min-h-12")).toBe(false);
+      expect(launcher.classList.contains("rounded-full")).toBe(true);
+      expect(launcher.querySelector("svg")).not.toBeNull();
+      expect(launcher.textContent).toBe(""); // no visible text
+      // Screen readers still read the label.
+      expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      document.querySelectorAll("[data-hero]").forEach((el) => el.remove());
+    });
+
+    it("is a pill with the chat bubble icon and its dictionary label over the top half of the Hero", async () => {
+      addHero(0);
+      await renderLauncher();
+      expectPill(getLauncher());
+    });
+
+    it("shrinks into the 56px circle, still named by its label, once scrolled past half the Hero", async () => {
+      const place = addHero(0);
+      await renderLauncher();
+      expectPill(getLauncher());
+
+      place(-400); // exactly half: where the Header turns white
+      scroll();
+
+      expectCircle(getLauncher());
+    });
+
+    it("turns back into the pill when scrolling back up into the top half of the Hero", async () => {
+      const place = addHero(-600);
+      await renderLauncher();
+      expectCircle(getLauncher());
+
+      place(-399); // just above half: the Header is clear again
+      scroll();
+
+      expectPill(getLauncher());
+    });
+
+    it("stays the circle while the chat is open, even over the top of the Hero", async () => {
+      const place = addHero(0);
+      const user = userEvent.setup();
+      await renderLauncher();
+      expectPill(getLauncher());
+
+      await user.click(getLauncher());
+      await findChatWindow();
+      expectCircle(getLauncher());
+
+      place(-100); // still in the top half of the Hero
+      scroll();
+      expectCircle(getLauncher());
+
+      // Closed again over the top of the Hero: the pill comes back.
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expectPill(getLauncher());
+    });
+
+    it("starts as the circle on a page without a Hero (like Policies or Privacy)", async () => {
+      await renderLauncher();
+      expect(document.querySelector("[data-hero]")).toBeNull();
+      expectCircle(getLauncher());
+    });
+
+    // The shrink is animated (Button's transition classes), and switched off
+    // for visitors who asked their device for less motion.
+    it("animates the shrink, except with reduced motion", async () => {
+      addHero(0);
+      await renderLauncher();
+      const classes = getLauncher().classList;
+      expect(classes.contains("transition-all")).toBe(true);
+      expect(classes.contains("motion-reduce:transition-none")).toBe(true);
+    });
+
+    // Desktop: "View schedule" is 64px tall, 26px from the bottom, so its
+    // middle is 58px up. The launcher sits in a 56px-tall row 30px from the
+    // bottom (md:bottom-7.5 + h-14: middle at 30 + 28 = 58px), and both shapes
+    // are centred in that row (flex items-center). So the 48px pill and the
+    // 56px circle share the same middle, and the shrink never moves it.
+    // Phones: "View schedule" (48px tall, 26px up) ends 74px up. The row starts
+    // 96px up (bottom-24): a 22px gap, at least the 16px the ticket asks for.
+    it.each([
+      ["pill", 0, expectPill],
+      ["circle", -600, expectCircle],
+    ] as const)(
+      "as a %s, lines up with the middle of 'View schedule' on desktop and sits 16px+ above it on phones",
+      async (_, heroTop, expectShape) => {
+        addHero(heroTop);
+        await renderLauncher();
+        expectShape(getLauncher());
+
+        const row = getLauncher().parentElement!.classList;
+        for (const name of [
+          "fixed",
+          "z-20",
+          "flex",
+          "items-center",
+          "h-14", // 56px row: the circle fills it, the pill is centred in it
+          "right-4", // phones: 16px from the right
+          "bottom-24", // phones: 96px up, 22px above "View schedule"
+          "md:right-6", // desktop: 24px from the right
+          "md:bottom-7.5", // desktop: middle 58px up, like "View schedule"
+        ]) {
+          expect(row.contains(name), `missing class ${name}`).toBe(true);
+        }
+        expect(row.contains("bottom-20"), "old phone offset").toBe(false);
+      },
+    );
   });
 
   it("doesn't load the chat window's code until the launcher is clicked", async () => {

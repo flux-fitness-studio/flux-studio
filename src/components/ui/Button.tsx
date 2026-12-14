@@ -13,6 +13,8 @@
 // Size "large" is taller with bigger text on desktop (the Hero uses it).
 // Size "icon" is a 56px circle for a single icon (the chat launcher). Give it
 // an aria-label, since there's no text to read out.
+// Changes of size and color (hover, the chat launcher shrinking) fade over
+// 200ms, like the Header; not for visitors who turned on reduced motion.
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
@@ -46,7 +48,7 @@ type ButtonProps = LinkButtonProps | NativeButtonProps;
 export function Button(props: ButtonProps) {
   const { variant = "primary", tone = "dark", size = "normal" } = props;
   const baseClasses =
-    "inline-flex items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button";
+    "inline-flex items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button transition-all duration-200 motion-reduce:transition-none";
 
   const primaryClasses =
     tone === "light"

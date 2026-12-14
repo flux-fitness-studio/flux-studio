@@ -86,6 +86,21 @@ describe("Button", () => {
     expect(link.className).not.toContain("bg-brand-white");
   });
 
+  // Size and color changes (like the chat launcher shrinking from a pill to a
+  // circle, or a hover) fade over 200ms, like the Header. Not for visitors
+  // who asked their device for less motion.
+  it("animates size and color changes, except with reduced motion", () => {
+    render(<Button href="/en">Book</Button>);
+    const classes = screen.getByRole("link", { name: "Book" }).classList;
+    for (const name of [
+      "transition-all",
+      "duration-200",
+      "motion-reduce:transition-none",
+    ]) {
+      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+    }
+  });
+
   it("opens links to other websites (like Fitco) in a new tab", () => {
     render(<Button href="https://fitco.example.com">Book a class</Button>);
     const link = screen.getByRole("link", { name: "Book a class" });

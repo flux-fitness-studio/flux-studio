@@ -16,29 +16,7 @@ import { fitcoPackagesUrl } from "@/lib/site";
 import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
 import { usePathname } from "next/navigation";
-import { use, useSyncExternalStore } from "react";
-
-// Is the visitor still in the top half of the Hero? No Hero on the page: white
-function isOverHero(): boolean {
-  const hero = document.querySelector("[data-hero]");
-  if (!hero) return false;
-  const { top, height } = hero.getBoundingClientRect();
-  return top > -height / 2;
-}
-
-// Checks again whenever the page scrolls, the window changes size, or the
-// page's content changes (like moving to the home page, where the Hero appears).
-function subscribe(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  window.addEventListener("resize", onChange);
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.body, { childList: true, subtree: true });
-  return () => {
-    window.removeEventListener("scroll", onChange);
-    window.removeEventListener("resize", onChange);
-    observer.disconnect();
-  };
-}
+import { useOverHero } from "./useOverHero";
 
 type HeaderProps = {
   locale: string;
@@ -49,11 +27,8 @@ export function Header({ locale, pricesLabel }: HeaderProps) {
   const pathName = usePathname();
   // The server cant measure the page, so it guesses from the URL:
   // the home page (/en or /es) has the Hero, so it starts clear
-  const clear = useSyncExternalStore(
-    subscribe,
-    isOverHero,
-    () => pathName === `/${locale}`,
-  );
+  // (useOverHero.ts, shared with the chat launcher)
+  const clear = useOverHero(pathName === `/${locale}`);
   const colors = clear
     ? "border-transparent bg-transparent text-brand-white"
     : "border-brand-sand bg-brand-white text-brand-black";
