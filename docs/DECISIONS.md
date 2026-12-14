@@ -14,7 +14,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ### A short privacy line in the chat window, no opt-out toggle
 
-- **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days, asking visitors not to share personal details, and linking to the Privacy page (`/en/privacy`, `/es/privacy`). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
+- **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days and linking to the Privacy page (`/en/privacy`, `/es/privacy`): `Saved for 90 days · Privacy` in English, `Se guarda 90 días · Privacidad` in Spanish (FLU-93). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
 - **Why:** people should learn that questions are saved where they type them, not only on a page they'll rarely open. A "don't save" toggle would promise more than it does (the question still goes to the AI to get an answer), adds work in two tracks, and protects little, since we collect no names or emails and delete the text after 90 days.
 - **Later:** add a toggle only if the owner, a lawyer or visitors ask for one.
 
