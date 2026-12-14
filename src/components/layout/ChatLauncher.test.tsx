@@ -1,6 +1,7 @@
 // Unit tests for ChatLauncher (FLU-84, Track C: C1): the floating "Chat with
 // Flux" button that lazy-loads the chat window, and opening and closing it
-// with the mouse and the keyboard.
+// with the mouse and the keyboard. Plus C2 (FLU-89): it only shows once a
+// health check says the answer engine is up.
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,22 +36,65 @@ function getLauncher() {
   return screen.getByRole("button", { name: "TEST LAUNCHER" });
 }
 
+// The launcher only appears once the health check says the engine is up
+// (C2), so tests wait for it.
+function findLauncher() {
+  return screen.findByRole("button", { name: "TEST LAUNCHER" });
+}
+
+async function renderLauncher() {
+  const view = render(<ChatLauncher text={text} locale="en" />);
+  await findLauncher();
+  return view;
+}
+
+// Fake replies from the health check. Track B hasn't decided the URL or the
+// reply yet (FLU-82, FLU-87). Until then the launcher expects
+// GET /api/health → 200 { ok: true }.
+const healthyResponse = {
+  ok: true,
+  status: 200,
+  json: async () => ({ ok: true }),
+};
+const unhealthyPayload = {
+  ok: true,
+  status: 200,
+  json: async () => ({ ok: false }),
+};
+const serviceUnavailable = {
+  ok: false,
+  status: 503,
+  json: async () => ({ ok: false }),
+};
+const notJson = {
+  ok: true,
+  status: 200,
+  json: async () => {
+    throw new SyntaxError("Unexpected token '<'");
+  },
+};
+
 // The chat window is a dialog named by its header.
 function findChatWindow() {
   return screen.findByRole("dialog", { name: "TEST TITLE" });
 }
 
 describe("ChatLauncher", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
-    // The chat window may ask the server for answers; these tests never send.
-    vi.stubGlobal("fetch", vi.fn());
+    // The only request these tests answer is the health check: healthy unless
+    // a test says otherwise. (The chat window's own requests are tested in
+    // ChatWindow.test.tsx.)
+    fetchMock = vi.fn().mockResolvedValue(healthyResponse);
+    vi.stubGlobal("fetch", fetchMock);
   });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the launcher with its dictionary label, and no chat window yet", () => {
-    render(<ChatLauncher text={text} locale="en" />);
+  it("shows the launcher with its dictionary label, and no chat window yet", async () => {
+    await renderLauncher();
     getLauncher();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -95,29 +139,29 @@ describe("ChatLauncher", () => {
       document.querySelectorAll("[data-dark]").forEach((el) => el.remove());
     });
 
-    it("is a white circle with a black icon over a dark section", () => {
+    it("is a white circle with a black icon over a dark section", async () => {
       addDarkSection(0, 800);
-      render(<ChatLauncher text={text} locale="en" />);
+      await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-white/90");
       expect(getLauncher().className).toContain("text-brand-black");
     });
 
-    it("is a black circle with a white icon when there's no dark section behind it", () => {
+    it("is a black circle with a white icon when there's no dark section behind it", async () => {
       addDarkSection(-900, -100);
-      render(<ChatLauncher text={text} locale="en" />);
+      await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-black");
       expect(getLauncher().className).toContain("text-brand-white");
     });
 
-    it("is black when the dark section is beside it, not behind it", () => {
+    it("is black when the dark section is beside it, not behind it", async () => {
       addDarkSection(0, 800, 0, 600); // ends at x = 600; the launcher's middle is 1228
-      render(<ChatLauncher text={text} locale="en" />);
+      await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-black");
     });
 
-    it("changes color when the page scrolls", () => {
+    it("changes color when the page scrolls", async () => {
       const place = addDarkSection(0, 800);
-      render(<ChatLauncher text={text} locale="en" />);
+      await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-white/90");
 
       place(-900, -100); // scrolled past the dark section
@@ -131,7 +175,7 @@ describe("ChatLauncher", () => {
     // moves to another page (e.g. Policies → home with the logo). The page
     // changes under it without any scroll, so it has to notice that too.
     it("changes color when the page changes under it, without scrolling", async () => {
-      render(<ChatLauncher text={text} locale="en" />);
+      await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-black");
 
       addDarkSection(0, 800); // the new page has a dark Hero behind the launcher
@@ -144,8 +188,8 @@ describe("ChatLauncher", () => {
 
   // Matches the wireframe: a round icon-only button. Screen readers (and these
   // tests) still find it by its dictionary label, through aria-label.
-  it("is a 56px circle with only a chat bubble icon, named by aria-label", () => {
-    render(<ChatLauncher text={text} locale="en" />);
+  it("is a 56px circle with only a chat bubble icon, named by aria-label", async () => {
+    await renderLauncher();
     const launcher = getLauncher();
     expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
     expect(launcher.textContent).toBe(""); // no visible text
@@ -157,8 +201,8 @@ describe("ChatLauncher", () => {
 
   // "View schedule" is 64px tall, 26px from the bottom on desktop, so its
   // middle is 58px up. The 56px launcher's middle lines up at 30px + 28px = 58px.
-  it("lines up with the middle of 'View schedule' on desktop, and sits above it on phones", () => {
-    render(<ChatLauncher text={text} locale="en" />);
+  it("lines up with the middle of 'View schedule' on desktop, and sits above it on phones", async () => {
+    await renderLauncher();
     const classes = getLauncher().parentElement!.classList;
     for (const name of [
       "fixed",
@@ -179,6 +223,7 @@ describe("ChatLauncher", () => {
     const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
 
     render(<FreshLauncher text={text} locale="en" />);
+    await findLauncher();
     expect(chatWindowLoads.count).toBe(0);
 
     await userEvent.setup().click(getLauncher());
@@ -187,14 +232,14 @@ describe("ChatLauncher", () => {
   });
 
   it("opens the chat window when the launcher is clicked", async () => {
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await userEvent.setup().click(getLauncher());
     await findChatWindow();
   });
 
   it("reaches the launcher with Tab and opens the chat window with Enter", async () => {
     const user = userEvent.setup();
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
 
     await user.tab();
     expect(document.activeElement).toBe(getLauncher());
@@ -204,7 +249,7 @@ describe("ChatLauncher", () => {
   });
 
   it("moves focus into the question input when it opens", async () => {
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await userEvent.setup().click(getLauncher());
 
     const input = await screen.findByRole("textbox");
@@ -213,7 +258,7 @@ describe("ChatLauncher", () => {
 
   it("reaches every control in the chat window with Tab", async () => {
     const user = userEvent.setup();
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await user.click(getLauncher());
     const input = await screen.findByRole("textbox");
 
@@ -238,7 +283,7 @@ describe("ChatLauncher", () => {
 
   it("closes with Escape and returns focus to the launcher", async () => {
     const user = userEvent.setup();
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await user.click(getLauncher());
     await findChatWindow();
 
@@ -250,7 +295,7 @@ describe("ChatLauncher", () => {
 
   it("closes with the close (×) button and returns focus to the launcher", async () => {
     const user = userEvent.setup();
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await user.click(getLauncher());
     await findChatWindow();
 
@@ -272,7 +317,7 @@ describe("ChatLauncher", () => {
       removeEventListener: () => {},
     }));
     const user = userEvent.setup();
-    render(<ChatLauncher text={text} locale="en" />);
+    await renderLauncher();
     await user.click(getLauncher());
     await findChatWindow();
     expect(getLauncher().closest("[inert]")).not.toBeNull();
@@ -287,5 +332,152 @@ describe("ChatLauncher", () => {
 
     await waitFor(() => expect(document.activeElement).toBe(getLauncher()));
     expect(inertWhenFocused).toEqual([false]);
+  });
+
+  // C2 (FLU-89): no chat button that doesn't work. The launcher asks the
+  // answer engine if it's up, and only shows when it is. Down, slow or broken:
+  // nothing at all (no error, no empty button).
+  describe("health check (C2, FLU-89)", () => {
+    // Waits until the health check has been asked and its answer has reached
+    // React, so "nothing shows" means the check said no, not "not yet".
+    async function waitForTheCheck() {
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it("asks GET /api/health once, with a signal so it can be timed out", async () => {
+      await renderLauncher();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toBe("/api/health");
+      expect(options.signal).toBeInstanceOf(AbortSignal);
+    });
+
+    it("shows nothing until the health check answers, then the launcher", async () => {
+      let answer!: (response: unknown) => void;
+      fetchMock.mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      );
+      const { container } = render(<ChatLauncher text={text} locale="en" />);
+      expect(container.innerHTML).toBe("");
+
+      answer(healthyResponse);
+
+      await findLauncher();
+    });
+
+    it.each([
+      ["answers 503", () => fetchMock.mockResolvedValue(serviceUnavailable)],
+      [
+        "says the engine isn't ok",
+        () => fetchMock.mockResolvedValue(unhealthyPayload),
+      ],
+      [
+        "sends something that isn't JSON",
+        () => fetchMock.mockResolvedValue(notJson),
+      ],
+      [
+        "fails with a network error",
+        () => fetchMock.mockRejectedValue(new TypeError("Failed to fetch")),
+      ],
+    ])(
+      "shows nothing, and no error, when the health check %s",
+      async (_, setUp) => {
+        setUp();
+        const consoleError = vi.spyOn(console, "error");
+        const { container } = render(<ChatLauncher text={text} locale="en" />);
+
+        await waitForTheCheck();
+
+        expect(container.innerHTML).toBe(""); // no launcher, no empty wrapper
+        expect(screen.queryByRole("button")).toBeNull();
+        expect(consoleError).not.toHaveBeenCalled();
+      },
+    );
+
+    it("gives up and shows nothing when the health check takes too long", async () => {
+      vi.useFakeTimers();
+      // Like a real fetch that never answers: it only stops when its signal
+      // is aborted.
+      fetchMock.mockImplementation(
+        (_url: string, options: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            options.signal?.addEventListener("abort", () =>
+              reject(
+                new DOMException("The operation was aborted.", "AbortError"),
+              ),
+            );
+          }),
+      );
+      const { container } = render(<ChatLauncher text={text} locale="en" />);
+
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+      expect(container.innerHTML).toBe("");
+    });
+
+    it("stops the health check if the launcher goes away before it answers", async () => {
+      fetchMock.mockReturnValue(new Promise(() => {})); // never answers
+      const { unmount } = render(<ChatLauncher text={text} locale="en" />);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+      unmount();
+
+      expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+    });
+
+    it("checks only once, not again when the page re-renders it", async () => {
+      const { rerender } = await renderLauncher();
+      rerender(<ChatLauncher text={text} locale="es" />);
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    // The check can be swapped (e.g. for Track B's final one) without
+    // touching the launcher.
+    it("uses the check it's given instead of /api/health: says up → shows", async () => {
+      const checkHealth = vi.fn(async () => true);
+      render(
+        <ChatLauncher text={text} locale="en" checkHealth={checkHealth} />,
+      );
+      await findLauncher();
+      expect(checkHealth).toHaveBeenCalledTimes(1);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("uses the check it's given instead of /api/health: says down → nothing", async () => {
+      const checkHealth = vi.fn(async () => false);
+      const { container } = render(
+        <ChatLauncher text={text} locale="en" checkHealth={checkHealth} />,
+      );
+      await waitFor(() => expect(checkHealth).toHaveBeenCalledTimes(1));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(container.innerHTML).toBe("");
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("checks health without loading the chat window's code; it still loads only on click", async () => {
+      vi.resetModules();
+      chatWindowLoads.count = 0;
+      const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
+
+      render(<FreshLauncher text={text} locale="en" />);
+      await findLauncher();
+      expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.anything());
+      expect(chatWindowLoads.count).toBe(0);
+
+      await userEvent.setup().click(getLauncher());
+      await findChatWindow();
+      expect(chatWindowLoads.count).toBe(1);
+    });
   });
 });
