@@ -39,7 +39,7 @@ request (GitHub blocks direct pushes).
    [Preview links](#preview-links-vercel) below.
 6. Get **1 approving review**, then merge.
 7. Once a week, Kanami merges `dev` into `main`. That's when your work
-   goes live at https://flux-studio-chi-eight.vercel.app.
+   goes live at https://www.fluxstudio.fit.
 
 ### Preview links (Vercel)
 
