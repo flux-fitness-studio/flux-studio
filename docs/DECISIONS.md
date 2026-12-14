@@ -3,6 +3,21 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-14: Chat privacy
+
+### Chat questions are kept for 90 days
+
+- **Decision:** rows in `chat_log` (question, answer, language, time) are deleted automatically after **90 days**. A **monthly trend report** saves only counts (topics, languages, common questions), and those counts are kept long-term.
+- **Why:** 90 days is long enough to fix wrong answers after launch and to compare months and seasons. Questions are free text, so visitors may type personal details (an injury, a phone number) even though we never ask for names or emails; keeping the raw text longer than we need it is harder to justify. The counts give us long-term trends without the text.
+- **Replaces:** the earlier idea of a weekly report email to the owner.
+- **Needs:** an automatic cleanup job that deletes rows older than 90 days. It must work before the Privacy page (FLU-73) promises 90 days.
+
+### A short privacy line in the chat window, no opt-out toggle
+
+- **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days, asking visitors not to share personal details, and linking to the Privacy page (`/en/privacy`, `/es/privacy`). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
+- **Why:** people should learn that questions are saved where they type them, not only on a page they'll rarely open. A "don't save" toggle would promise more than it does (the question still goes to the AI to get an answer), adds work in two tracks, and protects little, since we collect no names or emails and delete the text after 90 days.
+- **Later:** add a toggle only if the owner, a lawyer or visitors ask for one.
+
 ## 2026-12-10: AI assistant setup
 
 ### Build order: a first slice in parallel, then tracks
