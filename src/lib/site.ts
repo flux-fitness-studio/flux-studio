@@ -11,9 +11,10 @@ export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
 
 // The website's own address, with no slash at the end. Search engines need full
-// links (https://...), not just /en. Change this one line when the real domain
-// is connected at launch.
-export const siteUrl = "https://flux-studio-chi-eight.vercel.app";
+// links (https://...), not just /en. The sitemap, robots.txt, canonical links
+// and Open Graph all read it, so it must be the real domain: fluxstudio.fit
+// without www redirects here.
+export const siteUrl = "https://www.fluxstudio.fit";
 
 // The studio's details that almost never change, from its Google Maps listing
 // (checked 2026-12-03). About, the Footer and the search-engine data

@@ -1,5 +1,9 @@
-// Button: every button on the site. It's a link styled as a button, since every
-// button so far goes somewhere (e.g. the Fitco schedule).
+// Button: every button on the site.
+// - With href: a link styled as a button, for buttons that go somewhere (e.g.
+//   the Fitco schedule)
+// - Without href: a real <button>, for actions that stay on the page (e.g.
+//   opening the chat window). It takes onClick, type ("button" by default, or
+//   "submit" in a form), a ref (to move focus to it) and aria-* attributes.
 // Two variants:
 // - primary: filled (the main action)
 // - secondary: outlined
@@ -7,29 +11,42 @@
 // - dark (default): black fill with white text, for light/sand backgrounds
 // - light: white fill with black text, for dark backgrounds and photos
 // Size "large" is taller with bigger text on desktop (the Hero uses it).
+// Size "icon" is a 56px circle for a single icon (the chat launcher). Give it
+// an aria-label, since there's no text to read out.
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ComponentPropsWithRef, ReactNode } from "react";
 
-interface ButtonProps {
-  href: string;
+// What every button takes, link or not.
+interface SharedProps {
   children: ReactNode;
   variant?: "primary" | "secondary";
   tone?: "dark" | "light";
-  size?: "normal" | "large";
+  size?: "normal" | "large" | "icon";
 }
 
-export function Button({
-  href,
-  children,
-  variant = "primary",
-  tone = "dark",
-  size = "normal",
-}: ButtonProps) {
+// With href: a link.
+interface LinkButtonProps extends SharedProps {
+  href: string;
+}
+
+// Without href: a native <button>, with everything a <button> accepts
+// (onClick, type, ref, aria-label, aria-expanded…) except its own styling.
+interface NativeButtonProps
+  extends
+    SharedProps,
+    Omit<ComponentPropsWithRef<"button">, keyof SharedProps | "className"> {
+  href?: undefined;
+}
+
+type ButtonProps = LinkButtonProps | NativeButtonProps;
+
+export function Button(props: ButtonProps) {
+  const { variant = "primary", tone = "dark", size = "normal" } = props;
   const baseClasses =
-    "inline-flex items-center justify-center rounded-full min-h-12 px-6 font-body font-bold text-[15px] uppercase tracking-button";
+    "inline-flex items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button";
 
   const primaryClasses =
     tone === "light"
@@ -41,8 +58,29 @@ export function Button({
       ? primaryClasses
       : "border-2 border-brand-black text-brand-black hover:bg-brand-sand";
 
-  const sizeClasses =
-    size === "large" ? "md:min-h-16 md:px-7 md:text-[19px]" : "";
+  // Full class names on purpose: Tailwind only finds classes written out in full.
+  const sizes = {
+    normal: "min-h-12 px-6",
+    large: "min-h-12 px-6 md:min-h-16 md:px-7 md:text-[19px]",
+    icon: "size-14 shrink-0", // a 56px circle: no padding, the icon sits in the middle
+  };
+  const sizeClasses = sizes[size];
+
+  const className = `${baseClasses} ${variantClasses} ${sizeClasses}`;
+
+  // No href: a real <button>. The rest of the props (onClick, ref, aria-*)
+  // go straight onto it.
+  if (props.href === undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- taken out so they don't end up on the <button>
+    const { children, variant, tone, size, href, type, ...buttonProps } = props;
+    return (
+      <button type={type ?? "button"} className={className} {...buttonProps}>
+        {children}
+      </button>
+    );
+  }
+
+  const { href, children } = props;
 
   // Links to other websites (like Fitco) open in a new tab, so visitors keep
   // the Flux site open. rel stops the new tab from controlling this one.
@@ -51,7 +89,7 @@ export function Button({
   return (
     <Link
       href={href}
-      className={`${baseClasses} ${variantClasses} ${sizeClasses}`}
+      className={className}
       target={isOutsideLink ? "_blank" : undefined}
       rel={isOutsideLink ? "noopener noreferrer" : undefined}
     >

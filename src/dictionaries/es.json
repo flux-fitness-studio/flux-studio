@@ -62,5 +62,15 @@
     "playSlider": "Reanudar carrusel",
     "pauseVideo": "Pausar video",
     "playVideo": "Reanudar video"
+  },
+  "chat": {
+    "launcher": "Chatea con Flux",
+    "title": "Chatea con Flux",
+    "close": "Cerrar chat",
+    "placeholder": "Pregunta sobre clases, precios, horarios…",
+    "send": "Enviar",
+    "thinking": "Pensando…",
+    "error": "Lo siento, algo salió mal. Inténtalo de nuevo.",
+    "limit": "Has hecho muchas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo."
   }
 }
