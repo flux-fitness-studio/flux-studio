@@ -1,8 +1,14 @@
 "use client";
 // ChatLauncher: the floating "Chat with Flux" button, on every page (FLU-84,
 // Track C: C1). Clicking it opens the chat window (ChatWindow).
-// - A round 56px button with just a chat bubble icon (the wireframe). The
-//   dictionary label ("Chat with Flux") is its aria-label, for screen readers.
+// - Two shapes (C3, FLU-90), switching where the Header turns white
+//   (useOverHero.ts, shared with Header.tsx):
+//   - Over the top half of the Hero, with the chat closed: a pill with the
+//     chat bubble icon and the dictionary label ("Chat with Flux").
+//   - Everywhere else (past half the Hero, while the chat is open, or on pages
+//     without a Hero): a round 56px button with just the icon. The label is
+//     its aria-label, for screen readers.
+//   The change is animated by Button, except with reduced motion.
 // - White over dark sections and photos, black over light ones, like "View
 //   schedule" (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
@@ -10,10 +16,13 @@
 //   import ChatWindow statically, here or anywhere else.
 // - Closing (× or Escape) puts focus back on this button, so keyboard users
 //   don't lose their place.
-// - Placement: bottom right, above "View schedule" on phones (16px right, 80px
-//   bottom). On desktop, 24px from the right and 30px from the bottom, so its
-//   middle lines up with the middle of "View schedule" (64px tall, 26px from
-//   the bottom: both middles are 58px up).
+// - Placement: bottom right, in a 56px-tall row that centres both shapes on
+//   the same line, so the shrink never moves the launcher's middle.
+//   - Phones: 16px from the right, 96px from the bottom: 22px above "View
+//     schedule" (which ends 74px up).
+//   - Desktop: 24px from the right and 30px from the bottom, so the row's
+//     middle lines up with the middle of "View schedule" (64px tall, 26px from
+//     the bottom: both middles are 58px up).
 // - Only shows once the answer engine says it's up (C2, FLU-89): a health
 //   check runs once when the page loads (src/lib/chatHealth.ts). Until it
 //   answers, and if the engine is down, slow or broken, nothing renders: no
@@ -29,6 +38,7 @@ import { Button } from "@/components/ui/Button";
 import { checkChatHealth } from "@/lib/chatHealth";
 import type { Dictionary } from "@/lib/i18n";
 import { useOverDark } from "./useOverDark";
+import { useOverHero } from "./useOverHero";
 
 // dynamic(): loads ChatWindow's code only when it's first shown.
 // ssr: false: it never shows on the server (the chat starts closed).
@@ -59,6 +69,12 @@ export function ChatLauncher({
   // Same color switching as "View schedule": white over dark sections, black
   // over light ones (useOverDark.ts).
   const overDark = useOverDark(wrapperRef);
+  // In the top half of the Hero? (useOverHero.ts, same point as the Header.)
+  // On the server it doesn't matter: the launcher only shows once the health
+  // check has answered, in the browser.
+  const overHero = useOverHero(false);
+  // The pill only over the top of the Hero, and never while the chat is open.
+  const pill = overHero && !open;
 
   // useCallback: keeps the same function between renders, so ChatWindow's
   // Escape listener isn't removed and added again every time.
@@ -101,13 +117,14 @@ export function ChatLauncher({
     <>
       <div
         ref={wrapperRef}
-        className="fixed right-4 bottom-20 z-20 md:right-6 md:bottom-7.5"
+        className="fixed right-4 bottom-24 z-20 flex h-14 items-center md:right-6 md:bottom-7.5"
       >
         <Button
           ref={launcherRef}
           tone={overDark ? "light" : "dark"}
-          size="icon"
-          aria-label={text.launcher}
+          size={pill ? "normal" : "icon"}
+          // The pill shows the label, so it's already its name.
+          aria-label={pill ? undefined : text.launcher}
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
           aria-haspopup="dialog"
@@ -115,7 +132,7 @@ export function ChatLauncher({
           {/* Chat bubble, in the same outline style as the site's other icons.
               currentColor: the button's text color, so it switches with the
               button (white on black, black on white). aria-hidden: the
-              aria-label already says what the button does. */}
+              label (shown, or the aria-label) already says what it does. */}
           <svg
             viewBox="0 0 24 24"
             width="24"
@@ -130,6 +147,7 @@ export function ChatLauncher({
           >
             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
           </svg>
+          {pill && <span className="ml-2">{text.launcher}</span>}
         </Button>
       </div>
       {open && <ChatWindow text={text} locale={locale} onClose={close} />}

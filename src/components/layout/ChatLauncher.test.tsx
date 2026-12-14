@@ -315,6 +315,16 @@ describe("ChatLauncher", () => {
       expectCircle(getLauncher());
     });
 
+    // The shrink is animated (Button's transition classes), and switched off
+    // for visitors who asked their device for less motion.
+    it("animates the shrink, except with reduced motion", async () => {
+      addHero(0);
+      await renderLauncher();
+      const classes = getLauncher().classList;
+      expect(classes.contains("transition-all")).toBe(true);
+      expect(classes.contains("motion-reduce:transition-none")).toBe(true);
+    });
+
     // Desktop: "View schedule" is 64px tall, 26px from the bottom, so its
     // middle is 58px up. The launcher sits in a 56px-tall row 30px from the
     // bottom (md:bottom-7.5 + h-14: middle at 30 + 28 = 58px), and both shapes

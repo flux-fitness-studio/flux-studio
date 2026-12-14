@@ -105,6 +105,12 @@ rules added 2026-11-28):
 - Keyboard focus: handled site-wide (see below), with primary buttons
   overriding the outline color so the ring matches the background rather than
   the button's text color
+- **Motion** (added 2026-12-14, FLU-90): changes of size and color (hover, the
+  chat launcher shrinking from a pill to a circle) fade over 200ms
+  (`transition-all duration-200`), like the Header's color change. Turned off
+  for visitors who ask their device for reduced motion
+  (`motion-reduce:transition-none`). Built into `Button`, so every button
+  follows it.
 
 ## Keyboard focus
 
