@@ -3,7 +3,7 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
-## 2026-12-14: Chat privacy
+## 2026-12-14: Chat privacy and the health check
 
 ### Chat questions are kept for 90 days
 
@@ -17,6 +17,13 @@ Ask the team before changing a decision, then add a new entry instead of editing
 - **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days and linking to the Privacy page (`/en/privacy`, `/es/privacy`): `Saved for 90 days · Privacy` in English, `Se guarda 90 días · Privacidad` in Spanish (FLU-93). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
 - **Why:** people should learn that questions are saved where they type them, not only on a page they'll rarely open. A "don't save" toggle would promise more than it does (the question still goes to the AI to get an answer), adds work in two tracks, and protects little, since we collect no names or emails and delete the text after 90 days.
 - **Later:** add a toggle only if the owner, a lawyer or visitors ask for one.
+
+### The health check, and what happens when the AI is down
+
+- **Decision:** `GET /api/health` says the chat is up only when the Supabase URL and secret key are set, Supabase answers a one-row query, and the AI is set up (an API key on a laptop, OIDC on Vercel). It checks the AI's settings only and never calls the AI.
+- **Why:** the check runs on every page load for every visitor. Calling the AI each time would slow every page and add AI traffic for people who never open the chat. Supabase gets a real query because it's cheap.
+- **If the AI fails anyway** (a revoked key, an outage): `POST /api/chat` answers with a friendly message instead of an error: "The assistant isn't available right now. Please try again later." / "El asistente no está disponible en este momento. Inténtalo más tarde." The text comes from the dictionaries.
+- **Hiding the chat until launch:** no on/off switch. The Supabase variables are set only in Vercel's Preview environment and on our laptops, so the live site's health check stays down and the chat button stays hidden. At launch, add them to Production.
 
 ## 2026-12-10: AI assistant setup
 
