@@ -3,7 +3,41 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-14: Chat privacy and the health check
+
+### Chat questions are kept for 90 days
+
+- **Decision:** rows in `chat_log` (question, answer, language, time) are deleted automatically after **90 days**. A **monthly trend report** saves only counts (topics, languages, common questions), and those counts are kept long-term.
+- **Why:** 90 days is long enough to fix wrong answers after launch and to compare months and seasons. Questions are free text, so visitors may type personal details (an injury, a phone number) even though we never ask for names or emails; keeping the raw text longer than we need it is harder to justify. The counts give us long-term trends without the text.
+- **Replaces:** the earlier idea of a weekly report email to the owner.
+- **Needs:** an automatic cleanup job that deletes rows older than 90 days. It must work before the Privacy page (FLU-73) promises 90 days.
+
+### A short privacy line in the chat window, no opt-out toggle
+
+- **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days and linking to the Privacy page (`/en/privacy`, `/es/privacy`): `Saved for 90 days · Privacy` in English, `Se guarda 90 días · Privacidad` in Spanish (FLU-93). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
+- **Why:** people should learn that questions are saved where they type them, not only on a page they'll rarely open. A "don't save" toggle would promise more than it does (the question still goes to the AI to get an answer), adds work in two tracks, and protects little, since we collect no names or emails and delete the text after 90 days.
+- **Later:** add a toggle only if the owner, a lawyer or visitors ask for one.
+
+### The health check, and what happens when the AI is down
+
+- **Decision:** `GET /api/health` says the chat is up only when the Supabase URL and secret key are set, Supabase answers a one-row query, and the AI is set up (an API key on a laptop, OIDC on Vercel). It checks the AI's settings only and never calls the AI.
+- **Why:** the check runs on every page load for every visitor. Calling the AI each time would slow every page and add AI traffic for people who never open the chat. Supabase gets a real query because it's cheap.
+- **If the AI fails anyway** (a revoked key, an outage): `POST /api/chat` answers with a friendly message instead of an error: "The assistant isn't available right now. Please try again later." / "El asistente no está disponible en este momento. Inténtalo más tarde." The text comes from the dictionaries.
+- **Hiding the chat until launch:** no on/off switch. The Supabase variables are set only in Vercel's Preview environment and on our laptops, so the live site's health check stays down and the chat button stays hidden. At launch, add them to Production.
+
 ## 2026-12-10: AI assistant setup
+
+### Build order: a first slice in parallel, then tracks
+
+- **Decision:** before splitting into tracks A, B and C, each of us builds one piece of the same first slice of the pipeline, at the same time, on our own branch. Then we each show our piece to the others and review a piece we didn't write.
+- **Why:** everyone understands the whole pipeline (content in, search, prompt, answer) before owning one part. The slice is real code that becomes the start of tracks A and B, not a throwaway demo.
+- **The pieces (planned):**
+  - **Content in** (Olivia): `embed()` and a loader for the FAQ only, saving to `content_embeddings`.
+  - **Search and prompt** (Tanisha): the `match_content_embeddings` migration, and `buildPrompt` written test-first.
+  - **Answer** (Kanami): the `POST /api/chat` route that joins them, answering with `google/gemini-2.5-flash-lite`.
+- **How the pieces connect** (agreed before we start): `embed(texts)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, pieces, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
+- **Setup first:** one small PR installs `ai` and `@supabase/supabase-js` (needs the team's OK) and adds the Supabase env var names to `.env.example`, so the three branches don't conflict.
+- **Done when:** one real FAQ question gets a correct answer in English and in Spanish (FLU-82).
 
 ### pgvector in Supabase, no separate vector database
 
