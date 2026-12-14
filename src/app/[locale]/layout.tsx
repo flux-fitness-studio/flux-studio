@@ -13,6 +13,7 @@
 
 import { Cormorant_Garamond, DM_Serif_Display } from "next/font/google";
 import "../globals.css";
+import { ChatLauncher } from "@/components/layout/ChatLauncher";
 import { Header } from "@/components/layout/Header";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
@@ -76,6 +77,9 @@ export default async function LocaleLayout({
           year={year}
           description={footer?.description ?? null}
         />
+        {/* The chat button, on every page. The chat window itself loads only
+            when a visitor opens it (FLU-84). */}
+        <ChatLauncher text={dict.chat} locale={locale} />
       </body>
     </html>
   );

@@ -60,7 +60,7 @@ describe("FloatingButton", () => {
     );
     const wrapper = container.firstElementChild;
     expect(wrapper?.className).toContain("fixed");
-    expect(wrapper?.className).toContain("bottom-[26px]");
+    expect(wrapper?.className).toContain("bottom-6.5");
   });
 
   it("is white over a dark section", () => {
