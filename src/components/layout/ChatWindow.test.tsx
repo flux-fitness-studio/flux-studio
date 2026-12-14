@@ -48,6 +48,41 @@ function sentBody(fetchMock: ReturnType<typeof vi.fn>, call = 0) {
   return JSON.parse(options.body);
 }
 
+// Pretends the screen is phone-sized or desktop-sized. jsdom has no
+// matchMedia, so the chat window asks this fake instead. Phones are narrower
+// than Tailwind's md breakpoint (48rem = 768px).
+function stubScreen(size: "phone" | "desktop") {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(min-width: 48rem)" && size === "desktop",
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+// The chat window with a bit of page behind it (a link and a button), like the
+// real site, so tests can check that focus and screen readers stay out of it.
+async function renderChatWindowOverPage() {
+  const { ChatWindow } = await import("./ChatWindow");
+  const view = render(
+    <>
+      <main>
+        <a href="#schedule">PAGE LINK</a>
+        <button type="button">PAGE BUTTON</button>
+      </main>
+      <ChatWindow text={text} locale="en" onClose={vi.fn()} />
+    </>,
+  );
+  return {
+    ...view,
+    page: screen.getByRole("main", { hidden: true }),
+    pageControls: [
+      screen.getByText("PAGE LINK"),
+      screen.getByText("PAGE BUTTON"),
+    ],
+  };
+}
+
 async function ask(question: string) {
   const user = userEvent.setup();
   await user.type(screen.getByRole("textbox"), question);
@@ -84,7 +119,8 @@ describe("ChatWindow", () => {
         "inset-0",
         "md:inset-auto",
         "md:right-6",
-        "md:bottom-22.5",
+        // 16px above the launcher: 30px from the bottom + 56px tall + 16px = 102px
+        "md:bottom-25.5",
         "md:h-120",
         "md:w-90",
       ]) {
@@ -222,6 +258,47 @@ describe("ChatWindow", () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
+    // Track B's reply format isn't final. Anything but a string answer would
+    // otherwise go straight into the page and could crash it.
+    it("shows the error message when a 200 reply has no answer", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({}),
+      });
+      await renderChatWindow();
+
+      await ask("When is spin?");
+
+      await screen.findByText("TEST ERROR");
+    });
+
+    it("shows the error message when the answer isn't text", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ answer: { text: "Spin is at 7am." } }),
+      });
+      await renderChatWindow();
+
+      await ask("When is spin?");
+
+      await screen.findByText("TEST ERROR");
+    });
+
+    it("shows the error message when the reply is null", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => null,
+      });
+      await renderChatWindow();
+
+      await ask("When is spin?");
+
+      await screen.findByText("TEST ERROR");
+    });
+
     it("shows the limit message when the per-visitor limit refuses (FLU-87)", async () => {
       fetchMock.mockResolvedValue(limitResponse);
       await renderChatWindow();
@@ -230,6 +307,70 @@ describe("ChatWindow", () => {
 
       await screen.findByText("TEST LIMIT");
       expect(screen.queryByText("TEST ERROR")).toBeNull();
+    });
+  });
+
+  // On phones the window covers the whole screen, so the page behind it must
+  // be out of reach: no Tab, no screen reader, no scrolling.
+  describe("on phones (full screen)", () => {
+    beforeEach(() => stubScreen("phone"));
+
+    it("is a modal dialog", async () => {
+      await renderChatWindowOverPage();
+      expect(screen.getByRole("dialog").getAttribute("aria-modal")).toBe(
+        "true",
+      );
+    });
+
+    it("keeps Tab and Shift+Tab inside the window", async () => {
+      const { pageControls } = await renderChatWindowOverPage();
+      const user = userEvent.setup();
+      const dialog = screen.getByRole("dialog");
+      await user.type(screen.getByRole("textbox"), "When is spin?");
+
+      for (const keys of ["{Tab}", "{Shift>}{Tab}{/Shift}"]) {
+        for (let i = 0; i < 8; i++) {
+          await user.keyboard(keys);
+          expect(dialog.contains(document.activeElement)).toBe(true);
+          expect(pageControls).not.toContain(document.activeElement);
+        }
+      }
+    });
+
+    it("hides the page behind it from screen readers and the keyboard (inert)", async () => {
+      const { page } = await renderChatWindowOverPage();
+      expect(page.closest("[inert]")).not.toBeNull();
+      expect(screen.getByRole("dialog").closest("[inert]")).toBeNull();
+    });
+
+    it("stops the page behind it from scrolling", async () => {
+      await renderChatWindowOverPage();
+      expect(
+        document.documentElement.classList.contains("overflow-hidden"),
+      ).toBe(true);
+    });
+
+    it("gives the page back when it closes", async () => {
+      const { page, unmount } = await renderChatWindowOverPage();
+      unmount();
+      expect(page.closest("[inert]")).toBeNull();
+      expect(
+        document.documentElement.classList.contains("overflow-hidden"),
+      ).toBe(false);
+    });
+  });
+
+  // On desktop it's a small window beside the page: the page stays usable.
+  describe("on desktop", () => {
+    beforeEach(() => stubScreen("desktop"));
+
+    it("isn't modal, and leaves the page behind it usable", async () => {
+      const { page } = await renderChatWindowOverPage();
+      expect(screen.getByRole("dialog").hasAttribute("aria-modal")).toBe(false);
+      expect(page.closest("[inert]")).toBeNull();
+      expect(
+        document.documentElement.classList.contains("overflow-hidden"),
+      ).toBe(false);
     });
   });
 

@@ -65,9 +65,9 @@
   },
   "chat": {
     "launcher": "Chat with Flux",
-    "title": "Flux Assistant",
+    "title": "Chat with Flux",
     "close": "Close chat",
-    "placeholder": "Type your question",
+    "placeholder": "Ask about classes, prices, times…",
     "send": "Send",
     "thinking": "Thinking…",
     "error": "Sorry, something went wrong. Please try again.",

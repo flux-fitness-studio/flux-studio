@@ -65,9 +65,9 @@
   },
   "chat": {
     "launcher": "Chatea con Flux",
-    "title": "Asistente de Flux",
+    "title": "Chatea con Flux",
     "close": "Cerrar chat",
-    "placeholder": "Escribe tu pregunta",
+    "placeholder": "Pregunta sobre clases, precios, horarios…",
     "send": "Enviar",
     "thinking": "Pensando…",
     "error": "Lo siento, algo salió mal. Inténtalo de nuevo.",

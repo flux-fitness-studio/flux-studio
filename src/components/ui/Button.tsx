@@ -11,6 +11,8 @@
 // - dark (default): black fill with white text, for light/sand backgrounds
 // - light: white fill with black text, for dark backgrounds and photos
 // Size "large" is taller with bigger text on desktop (the Hero uses it).
+// Size "icon" is a 56px circle for a single icon (the chat launcher). Give it
+// an aria-label, since there's no text to read out.
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
@@ -22,7 +24,7 @@ interface SharedProps {
   children: ReactNode;
   variant?: "primary" | "secondary";
   tone?: "dark" | "light";
-  size?: "normal" | "large";
+  size?: "normal" | "large" | "icon";
 }
 
 // With href: a link.
@@ -44,7 +46,7 @@ type ButtonProps = LinkButtonProps | NativeButtonProps;
 export function Button(props: ButtonProps) {
   const { variant = "primary", tone = "dark", size = "normal" } = props;
   const baseClasses =
-    "inline-flex items-center justify-center rounded-full min-h-12 px-6 font-body font-bold text-[15px] uppercase tracking-button";
+    "inline-flex items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button";
 
   const primaryClasses =
     tone === "light"
@@ -56,8 +58,13 @@ export function Button(props: ButtonProps) {
       ? primaryClasses
       : "border-2 border-brand-black text-brand-black hover:bg-brand-sand";
 
-  const sizeClasses =
-    size === "large" ? "md:min-h-16 md:px-7 md:text-[19px]" : "";
+  // Full class names on purpose: Tailwind only finds classes written out in full.
+  const sizes = {
+    normal: "min-h-12 px-6",
+    large: "min-h-12 px-6 md:min-h-16 md:px-7 md:text-[19px]",
+    icon: "size-14 shrink-0", // a 56px circle: no padding, the icon sits in the middle
+  };
+  const sizeClasses = sizes[size];
 
   const className = `${baseClasses} ${variantClasses} ${sizeClasses}`;
 

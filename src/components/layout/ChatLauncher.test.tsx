@@ -77,16 +77,17 @@ describe("ChatLauncher", () => {
     }
 
     beforeEach(() => {
-      // The launcher: 48px tall, 26px above the bottom of an 800px screen,
-      // 24px from the right of a 1280px screen (its middle is x = 1139, y = 750).
+      // The launcher: a 56px circle, 30px above the bottom of an 800px screen
+      // and 24px from the right of a 1280px screen (its middle is x = 1228,
+      // y = 742).
       vi.spyOn(
         HTMLButtonElement.prototype,
         "getBoundingClientRect",
       ).mockReturnValue({
-        top: 726,
-        height: 48,
-        left: 1022,
-        width: 234,
+        top: 714,
+        height: 56,
+        left: 1200,
+        width: 56,
       } as DOMRect);
     });
     afterEach(() => {
@@ -94,14 +95,14 @@ describe("ChatLauncher", () => {
       document.querySelectorAll("[data-dark]").forEach((el) => el.remove());
     });
 
-    it("is a white pill with black text over a dark section", () => {
+    it("is a white circle with a black icon over a dark section", () => {
       addDarkSection(0, 800);
       render(<ChatLauncher text={text} locale="en" />);
       expect(getLauncher().className).toContain("bg-brand-white/90");
       expect(getLauncher().className).toContain("text-brand-black");
     });
 
-    it("is a black pill with white text when there's no dark section behind it", () => {
+    it("is a black circle with a white icon when there's no dark section behind it", () => {
       addDarkSection(-900, -100);
       render(<ChatLauncher text={text} locale="en" />);
       expect(getLauncher().className).toContain("bg-brand-black");
@@ -109,7 +110,7 @@ describe("ChatLauncher", () => {
     });
 
     it("is black when the dark section is beside it, not behind it", () => {
-      addDarkSection(0, 800, 0, 600); // ends at x = 600; the launcher's middle is 1139
+      addDarkSection(0, 800, 0, 600); // ends at x = 600; the launcher's middle is 1228
       render(<ChatLauncher text={text} locale="en" />);
       expect(getLauncher().className).toContain("bg-brand-black");
     });
@@ -125,16 +126,49 @@ describe("ChatLauncher", () => {
       });
       expect(getLauncher().className).toContain("bg-brand-black");
     });
+
+    // The launcher is in the layout, so it stays on screen when the visitor
+    // moves to another page (e.g. Policies → home with the logo). The page
+    // changes under it without any scroll, so it has to notice that too.
+    it("changes color when the page changes under it, without scrolling", async () => {
+      render(<ChatLauncher text={text} locale="en" />);
+      expect(getLauncher().className).toContain("bg-brand-black");
+
+      addDarkSection(0, 800); // the new page has a dark Hero behind the launcher
+
+      await waitFor(() =>
+        expect(getLauncher().className).toContain("bg-brand-white/90"),
+      );
+    });
   });
 
-  it("shows a chat bubble icon before the label, hidden from screen readers", () => {
+  // Matches the wireframe: a round icon-only button. Screen readers (and these
+  // tests) still find it by its dictionary label, through aria-label.
+  it("is a 56px circle with only a chat bubble icon, named by aria-label", () => {
     render(<ChatLauncher text={text} locale="en" />);
-    const launcher = getLauncher(); // its name is still just the label
+    const launcher = getLauncher();
+    expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
+    expect(launcher.textContent).toBe(""); // no visible text
+    expect(launcher.classList.contains("size-14")).toBe(true);
+    expect(launcher.classList.contains("rounded-full")).toBe(true);
     const icon = launcher.querySelector("svg");
-    expect(icon).not.toBeNull();
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
-    // The icon comes first: [icon] TEST LAUNCHER
-    expect(launcher.firstElementChild).toBe(icon);
+  });
+
+  // "View schedule" is 64px tall, 26px from the bottom on desktop, so its
+  // middle is 58px up. The 56px launcher's middle lines up at 30px + 28px = 58px.
+  it("lines up with the middle of 'View schedule' on desktop, and sits above it on phones", () => {
+    render(<ChatLauncher text={text} locale="en" />);
+    const classes = getLauncher().parentElement!.classList;
+    for (const name of [
+      "fixed",
+      "right-4",
+      "bottom-20",
+      "md:right-6",
+      "md:bottom-7.5",
+    ]) {
+      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+    }
   });
 
   it("doesn't load the chat window's code until the launcher is clicked", async () => {
@@ -224,5 +258,34 @@ describe("ChatLauncher", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(getLauncher());
+  });
+
+  // On phones the open chat makes the page behind it inert, launcher included.
+  // Browsers can't focus an inert element, so focus must only go back to the
+  // launcher once the page is usable again. (jsdom focuses it anyway, so this
+  // test checks the launcher isn't inert at the moment it gets focus.)
+  it("on phones, gives focus back only once the launcher is usable again", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false, // narrower than 48rem: a phone
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const user = userEvent.setup();
+    render(<ChatLauncher text={text} locale="en" />);
+    await user.click(getLauncher());
+    await findChatWindow();
+    expect(getLauncher().closest("[inert]")).not.toBeNull();
+
+    const inertWhenFocused: boolean[] = [];
+    getLauncher().addEventListener("focus", (event) => {
+      inertWhenFocused.push(
+        (event.target as HTMLElement).closest("[inert]") !== null,
+      );
+    });
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(document.activeElement).toBe(getLauncher()));
+    expect(inertWhenFocused).toEqual([false]);
   });
 });

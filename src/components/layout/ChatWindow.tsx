@@ -10,11 +10,23 @@
 //   while it waits
 // - Errors: a friendly message, and the visitor can just send again. A 429
 //   means the per-visitor limit refused (FLU-87): show the limit message.
+// - Only a text answer is shown. Any other reply (Track B's format isn't
+//   final) shows the error message instead of breaking the page.
 // - Escape closes it from anywhere on the page; opening moves focus to the input
+// - On phones it covers the screen, so it acts as a modal: the page behind is
+//   inert (out of reach for Tab and screen readers), Tab wraps inside the
+//   window, and the page behind can't scroll. On desktop the page stays usable.
 // "use client" because it keeps the conversation and listens for keys.
 // Tests: ChatWindow.test.tsx
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
 import type { Dictionary } from "@/lib/i18n";
@@ -36,6 +48,52 @@ interface Message {
 // error / limit: the last question didn't get an answer.
 type Status = "idle" | "thinking" | "error" | "limit";
 
+// Desktop starts at Tailwind's md breakpoint (48rem = 768px). Below it, the
+// window is full screen.
+const DESKTOP = "(min-width: 48rem)";
+
+// Is the window full screen right now? Follows the screen size, so turning a
+// tablet sideways switches between the two. No matchMedia (very old browsers):
+// treated as desktop, where nothing is locked.
+function isFullScreen(): boolean {
+  if (typeof window.matchMedia !== "function") return false;
+  return !window.matchMedia(DESKTOP).matches;
+}
+function subscribeToScreen(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(DESKTOP);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+// Makes everything on the page except the chat window inert: no focus, no
+// clicks, and hidden from screen readers. Walks up from the window to <body>,
+// marking the elements beside it at each level. Returns a function that undoes
+// it (only for the elements it marked).
+function makeRestOfPageInert(dialog: HTMLElement): () => void {
+  const marked: Element[] = [];
+  let element: HTMLElement = dialog;
+  while (element.parentElement && element !== document.body) {
+    for (const sibling of Array.from(element.parentElement.children)) {
+      if (sibling !== element && !sibling.hasAttribute("inert")) {
+        sibling.setAttribute("inert", "");
+        marked.push(sibling);
+      }
+    }
+    element = element.parentElement;
+  }
+  return () => marked.forEach((sibling) => sibling.removeAttribute("inert"));
+}
+
+// The answer from POST /api/chat, if the reply is { answer: "some text" }.
+// Anything else (no answer, not text, not an object) gives undefined.
+function readAnswer(reply: unknown): string | undefined {
+  if (typeof reply !== "object" || reply === null || !("answer" in reply)) {
+    return undefined;
+  }
+  return typeof reply.answer === "string" ? reply.answer : undefined;
+}
+
 export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
@@ -43,6 +101,14 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
   // One random ID for this chat, made once when the window opens.
   const [conversationId] = useState(() => crypto.randomUUID());
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // The chat only shows in the browser (ChatLauncher loads it with ssr: false),
+  // so the server answer (false) is never used.
+  const fullScreen = useSyncExternalStore(
+    subscribeToScreen,
+    isFullScreen,
+    () => false,
+  );
 
   // Opening the chat puts the cursor in the input, ready to type.
   useEffect(() => {
@@ -57,6 +123,41 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
+
+  // Full screen (phones): the page behind is out of reach and can't scroll,
+  // until the window closes or the screen gets wide enough for desktop.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!fullScreen || !dialog) return;
+    const giveBackPage = makeRestOfPageInert(dialog);
+    const html = document.documentElement;
+    html.classList.add("overflow-hidden");
+    return () => {
+      giveBackPage();
+      html.classList.remove("overflow-hidden");
+    };
+  }, [fullScreen]);
+
+  // Full screen (phones): Tab from the last control goes back to the first,
+  // and Shift+Tab from the first goes to the last, so focus stays inside.
+  function keepTabInside(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!fullScreen || event.key !== "Tab") return;
+    const controls = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), input:not([disabled]), a[href]",
+      ),
+    );
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   async function send(event: FormEvent) {
     event.preventDefault(); // stay on the page instead of submitting the form
@@ -85,7 +186,11 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         setStatus("error");
         return;
       }
-      const { answer } = await response.json();
+      const answer = readAnswer((await response.json()) as unknown);
+      if (answer === undefined) {
+        setStatus("error");
+        return;
+      }
       setMessages((current) => [
         ...current,
         { from: "assistant", text: answer },
@@ -99,11 +204,14 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
 
   return (
     // Phones: the whole screen. Desktop: 360px wide (w-90), 16px above the
-    // launcher (26px from the bottom + its 48px height + 16px = 90px).
+    // launcher (30px from the bottom + its 56px height + 16px = 102px).
     <div
+      ref={dialogRef}
       role="dialog"
       aria-label={text.title}
-      className="fixed inset-0 z-30 flex flex-col bg-brand-white text-brand-black md:inset-auto md:right-6 md:bottom-22.5 md:h-120 md:max-h-[calc(100vh-8rem)] md:w-90 md:overflow-hidden md:rounded-2xl md:border md:border-brand-sand md:shadow-xl"
+      aria-modal={fullScreen || undefined}
+      onKeyDown={keepTabInside}
+      className="fixed inset-0 z-30 flex flex-col bg-brand-white text-brand-black md:inset-auto md:right-6 md:bottom-25.5 md:h-120 md:max-h-[calc(100vh-8rem)] md:w-90 md:overflow-hidden md:rounded-2xl md:border md:border-brand-sand md:shadow-xl"
     >
       <div className="flex items-center justify-between gap-4 bg-brand-black px-5 py-3 text-brand-white">
         <Heading level={3}>{text.title}</Heading>

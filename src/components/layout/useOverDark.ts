@@ -3,7 +3,8 @@
 // FloatingButton, "Chat with Flux" in ChatLauncher), so they can be white over
 // dark sections and photos and black over light ones.
 // - Mark anything dark with data-dark (e.g. the Hero)
-// - Checks again whenever the page scrolls or the window changes size
+// - Checks again whenever the page scrolls, the window changes size, or the
+//   page changes under it (moving to another page)
 // Tests: FloatingButton.test.tsx and ChatLauncher.test.tsx
 
 import { RefObject, useCallback, useSyncExternalStore } from "react";
@@ -29,13 +30,19 @@ function isOverDark(wrapper: HTMLElement | null): boolean {
   });
 }
 
-// Checks again whenever the page scrolls or the window changes size.
+// Checks again whenever the page scrolls, the window changes size, or the
+// page's content changes. The last one matters for buttons in the layout (like
+// the chat launcher): they stay on screen when the visitor moves to another
+// page, so the page can change under them without any scroll (same as Header).
 function subscribe(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
   window.addEventListener("resize", onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.body, { childList: true, subtree: true });
   return () => {
     window.removeEventListener("scroll", onChange);
     window.removeEventListener("resize", onChange);
+    observer.disconnect();
   };
 }
 

@@ -147,6 +147,21 @@ describe("Button", () => {
       expect(button.getAttribute("aria-expanded")).toBe("true");
     });
 
+    // size "icon": a 56px circle with just an icon (like the chat launcher).
+    // No side padding, so the icon sits in the middle; the same tones still work.
+    it("is a 56px circle with no side padding when size is icon", () => {
+      render(
+        <Button onClick={() => {}} size="icon" tone="light" aria-label="Chat">
+          <svg aria-hidden="true" />
+        </Button>,
+      );
+      const classes = screen.getByRole("button", { name: "Chat" }).classList;
+      expect(classes.contains("size-14")).toBe(true);
+      expect(classes.contains("rounded-full")).toBe(true);
+      expect(classes.contains("px-6")).toBe(false);
+      expect(classes.contains("bg-brand-white/90")).toBe(true);
+    });
+
     it("forwards a ref to the button, so it can be focused", () => {
       const ref = createRef<HTMLButtonElement>();
       render(
