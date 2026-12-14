@@ -20,6 +20,7 @@ import { Footer } from "@/components/layout/Footer";
 import { getDictionary } from "@/lib/i18n";
 import { getCurrentYear } from "@/lib/year";
 import { getFooter } from "@/lib/sanity/footer";
+import { Analytics } from "@vercel/analytics/next";
 
 // Heading font. DM Serif Display only comes in one weight (400).
 const headingFont = DM_Serif_Display({
@@ -80,6 +81,9 @@ export default async function LocaleLayout({
         {/* The chat button, on every page. The chat window itself loads only
             when a visitor opens it (FLU-84). */}
         <ChatLauncher text={dict.chat} locale={locale} />
+        {/* Vercel Web Analytics (FLU-92): counts page views on every page.
+            Cookie-free. Only sends data on the deployed site, not on localhost. */}
+        <Analytics />
       </body>
     </html>
   );
