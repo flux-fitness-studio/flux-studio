@@ -468,6 +468,59 @@ describe("ChatLauncher", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    // A given check might throw straight away instead of returning a Promise
+    // that rejects. That must count as "down" too, not crash the page.
+    it.each([
+      [
+        "throws before returning a Promise",
+        () => {
+          throw new Error("boom");
+        },
+      ],
+      [
+        "returns a Promise that rejects",
+        async () => Promise.reject(new Error("boom")),
+      ],
+    ])(
+      "stays hidden, with no error escaping, when the check it's given %s",
+      async (_, throwingCheck) => {
+        const checkHealth = vi.fn(throwingCheck);
+        // Errors React can't handle end up on the window (reportError) or in
+        // console.error; record both.
+        const escaped: unknown[] = [];
+        const onError = (event: ErrorEvent) => {
+          escaped.push(event.error);
+          event.preventDefault(); // keep jsdom from printing it as well
+        };
+        window.addEventListener("error", onError);
+        const consoleError = vi
+          .spyOn(console, "error")
+          .mockImplementation(() => {});
+
+        try {
+          let view: ReturnType<typeof render> | undefined;
+          expect(() => {
+            view = render(
+              <ChatLauncher
+                text={text}
+                locale="en"
+                checkHealth={checkHealth}
+              />,
+            );
+          }).not.toThrow();
+          await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+          expect(checkHealth).toHaveBeenCalledTimes(1);
+          expect(escaped).toEqual([]);
+          expect(consoleError).not.toHaveBeenCalled();
+          expect(view?.container.innerHTML).toBe("");
+          expect(fetchMock).not.toHaveBeenCalled();
+        } finally {
+          window.removeEventListener("error", onError);
+        }
+      },
+    );
+
     it("checks health without loading the chat window's code; it still loads only on click", async () => {
       const { FreshLauncher, chatWindow } =
         await freshLauncherCountingChatWindowLoads();

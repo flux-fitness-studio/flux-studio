@@ -75,10 +75,17 @@ export function ChatLauncher({
 
   // Ask once, when the launcher first shows up on the page. If the launcher
   // goes away first, stop the check and ignore its answer. A check that
-  // throws counts as "down", without an error on the page.
+  // fails counts as "down", without an error on the page: whether its Promise
+  // rejects or it throws before returning one (try/catch below).
   useEffect(() => {
     const controller = new AbortController();
-    checkHealth(controller.signal).then(
+    let check: Promise<boolean>;
+    try {
+      check = checkHealth(controller.signal);
+    } catch {
+      return () => controller.abort(); // stays hidden
+    }
+    check.then(
       (up) => {
         if (!controller.signal.aborted) setHealthy(up);
       },
