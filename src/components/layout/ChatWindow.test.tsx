@@ -108,6 +108,28 @@ describe("ChatWindow", () => {
       screen.getByRole("heading", { name: "TEST TITLE" });
     });
 
+    // The title sits in a small black bar, like the Footer's column titles, so
+    // it uses the brand "Labels" style (docs/BRAND.md): Cormorant bold, all
+    // caps, 14px / 15px, 0.2em spacing. Not the big serif heading font, which
+    // is for page sections and cards.
+    it("shows the title in the brand label style, not the serif heading font", async () => {
+      await renderChatWindow();
+      const title = screen.getByRole("heading", { name: "TEST TITLE" });
+      for (const name of [
+        "text-label",
+        "md:text-label-lg",
+        "tracking-label",
+        "font-bold",
+        "uppercase",
+      ]) {
+        expect(title.classList.contains(name), `missing class ${name}`).toBe(
+          true,
+        );
+      }
+      expect(title.className).not.toContain("font-heading");
+      expect(title.className).not.toContain("text-heading");
+    });
+
     // jsdom doesn't apply CSS, so a broken class name (like two stuck together,
     // "md:bottom-22.5md:h-120") still passes every other test while the real
     // browser opens the window off screen. classList checks each class on its own.

@@ -14,13 +14,19 @@
 //   bottom). On desktop, 24px from the right and 30px from the bottom, so its
 //   middle lines up with the middle of "View schedule" (64px tall, 26px from
 //   the bottom: both middles are 58px up).
-// "use client" because it remembers whether the chat is open.
+// - Only shows once the answer engine says it's up (C2, FLU-89): a health
+//   check runs once when the page loads (src/lib/chatHealth.ts). Until it
+//   answers, and if the engine is down, slow or broken, nothing renders: no
+//   error and no empty button. Pass checkHealth to use a different check.
+// "use client" because it remembers whether the chat is open and asks the
+// health check from the visitor's browser.
 // Tests: ChatLauncher.test.tsx
 // Docs: node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/Button";
+import { checkChatHealth } from "@/lib/chatHealth";
 import type { Dictionary } from "@/lib/i18n";
 import { useOverDark } from "./useOverDark";
 
@@ -34,10 +40,20 @@ const ChatWindow = dynamic(
 interface ChatLauncherProps {
   text: Dictionary["chat"];
   locale: string; // "en" or "es"
+  // Says if the answer engine is up. Defaults to GET /api/health
+  // (src/lib/chatHealth.ts). The signal stops it if the launcher goes away.
+  // Pass a function that stays the same between renders, or it runs again.
+  checkHealth?: (signal: AbortSignal) => Promise<boolean>;
 }
 
-export function ChatLauncher({ text, locale }: ChatLauncherProps) {
+export function ChatLauncher({
+  text,
+  locale,
+  checkHealth = checkChatHealth,
+}: ChatLauncherProps) {
   const [open, setOpen] = useState(false);
+  // false until the health check says the engine is up.
+  const [healthy, setHealthy] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   // Same color switching as "View schedule": white over dark sections, black
@@ -56,6 +72,30 @@ export function ChatLauncher({ text, locale }: ChatLauncherProps) {
     if (wasOpen.current && !open) launcherRef.current?.focus();
     wasOpen.current = open;
   }, [open]);
+
+  // Ask once, when the launcher first shows up on the page. If the launcher
+  // goes away first, stop the check and ignore its answer. A check that
+  // fails counts as "down", without an error on the page: whether its Promise
+  // rejects or it throws before returning one (try/catch below).
+  useEffect(() => {
+    const controller = new AbortController();
+    let check: Promise<boolean>;
+    try {
+      check = checkHealth(controller.signal);
+    } catch {
+      return () => controller.abort(); // stays hidden
+    }
+    check.then(
+      (up) => {
+        if (!controller.signal.aborted) setHealthy(up);
+      },
+      () => {},
+    );
+    return () => controller.abort();
+  }, [checkHealth]);
+
+  // Not up (yet): render nothing at all, so there's no button that doesn't work.
+  if (!healthy) return null;
 
   return (
     <>
