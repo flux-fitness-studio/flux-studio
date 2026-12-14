@@ -18,6 +18,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { getDictionary } from "@/lib/i18n";
 import { getCurrentYear } from "@/lib/year";
+import { getFooter } from "@/lib/sanity/footer";
 
 // Heading font. DM Serif Display only comes in one weight (400).
 const headingFont = DM_Serif_Display({
@@ -55,7 +56,11 @@ export default async function LocaleLayout({
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
-  const year = await getCurrentYear();
+  // The year and the footer's description (Sanity) at the same time.
+  const [year, footer] = await Promise.all([
+    getCurrentYear(),
+    getFooter(locale),
+  ]);
 
   return (
     // lang: tells browsers, screen readers and Google which language the page is in.
@@ -66,7 +71,11 @@ export default async function LocaleLayout({
       <body>
         <Header locale={locale} pricesLabel={dict.header.prices} />
         {children}
-        <Footer dict={dict.footer} year={year} />
+        <Footer
+          dict={dict.footer}
+          year={year}
+          description={footer?.description ?? null}
+        />
       </body>
     </html>
   );

@@ -3,11 +3,14 @@
 // - pageMetadata: title, description, links between /en and /es (hreflang),
 //   and the preview shown when someone shares the link (Open Graph)
 // - studioJsonLd: facts about the studio (address, phone, hours) in the
-//   schema.org format (JSON-LD), so Google and AI answers can quote them
+//   schema.org format (JSON-LD), so Google and AI answers can quote them. The
+//   phone, address and hours come from Sanity (getStudioDetails), the same
+//   ones Visit us shows; the rest from src/lib/site.ts
 // Docs: node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md
 //       node_modules/next/dist/docs/01-app/02-guides/json-ld.md
 import type { Metadata } from "next";
 import type { Dictionary } from "./i18n";
+import type { StudioDetails } from "./sanity/studioDetails";
 import { siteUrl, studio } from "./site";
 
 // The same page in each language. x-default is the one to show people whose
@@ -49,8 +52,35 @@ export function pageMetadata(locale: string, dict: Dictionary): Metadata {
   };
 }
 
+// The facts that come from the Studio details entry in Sanity.
+function detailsJsonLd(details: StudioDetails) {
+  return {
+    telephone: details.phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: details.address.street,
+      addressLocality: details.address.city,
+      addressRegion: details.address.region,
+      postalCode: details.address.postalCode,
+      addressCountry: studio.country,
+    },
+    openingHoursSpecification: details.hours.map((hours) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: hours.days,
+      opens: hours.opens,
+      closes: hours.closes,
+    })),
+  };
+}
+
 // ExerciseGym: schema.org's type for a fitness studio.
-export function studioJsonLd(locale: string, dict: Dictionary) {
+// details null: the Studio details entry isn't published yet, so the phone,
+// address and hours are left out rather than guessed.
+export function studioJsonLd(
+  locale: string,
+  dict: Dictionary,
+  details: StudioDetails | null,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "ExerciseGym",
@@ -60,15 +90,6 @@ export function studioJsonLd(locale: string, dict: Dictionary) {
     url: `${siteUrl}/${locale}`,
     description: dict.meta.description,
     image: `${siteUrl}/images/og-image.jpg`,
-    telephone: studio.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: studio.address.street,
-      addressLocality: studio.address.city,
-      addressRegion: studio.address.region,
-      postalCode: studio.address.postalCode,
-      addressCountry: studio.address.country,
-    },
     geo: {
       "@type": "GeoCoordinates",
       latitude: studio.geo.latitude,
@@ -78,12 +99,7 @@ export function studioJsonLd(locale: string, dict: Dictionary) {
     // The studio's profiles on other sites. Add more here (TripAdvisor, Wellhub)
     // once they exist.
     sameAs: [studio.instagramUrl],
-    openingHoursSpecification: studio.hours.map((hours) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: hours.days,
-      opens: hours.opens,
-      closes: hours.closes,
-    })),
+    ...(details && detailsJsonLd(details)),
   };
 }
 

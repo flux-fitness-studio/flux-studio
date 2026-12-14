@@ -18,13 +18,17 @@ function actionsFor(schemaType: string) {
 }
 
 describe("document menu actions", () => {
-  // A section heading has only one entry, so it can't be copied.
-  it.each(["aboutSection", "classesSection", "coachesSection"])(
-    "%s has no Duplicate but keeps the others",
-    (schemaType) => {
-      expect(actionsFor(schemaType)).toEqual(["publish", "delete"]);
-    },
-  );
+  // A section heading (and the studio details and footer) has only one entry,
+  // so it can't be copied.
+  it.each([
+    "aboutSection",
+    "studioDetails",
+    "classesSection",
+    "coachesSection",
+    "footer",
+  ])("%s has no Duplicate but keeps the others", (schemaType) => {
+    expect(actionsFor(schemaType)).toEqual(["publish", "delete"]);
+  });
 
   it.each(["class", "coach", "faq"])("%s keeps Duplicate", (schemaType) => {
     expect(actionsFor(schemaType)).toEqual(["publish", "duplicate", "delete"]);

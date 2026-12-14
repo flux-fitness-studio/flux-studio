@@ -1,5 +1,5 @@
-// TDD to-do list for Footer (FLU-40). Turn each it.todo into a real test,
-// watch it fail, then write the code (see CONTRIBUTING → TDD).
+// Footer (FLU-40, FLU-72, FLU-79): fixed text from the dictionary, the
+// description from Sanity (getFooter).
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
@@ -8,13 +8,23 @@ import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
 import { Footer } from "./Footer";
 
 describe("Footer", () => {
-  it("shows the studio description in the page's language", () => {
-    render(<Footer dict={es.footer} year={2026} />);
-    screen.getByText(es.footer.description);
+  // The description comes from Sanity (getFooter), already in the page's
+  // language.
+  it("shows the description it's given", () => {
+    render(<Footer dict={es.footer} year={2026} description="TEST BLURB" />);
+    screen.getByText("TEST BLURB");
+  });
+
+  // No Footer entry published yet (null): the logo, with no empty paragraph.
+  it("shows the logo but no description when there isn't one", () => {
+    render(<Footer dict={es.footer} year={2026} description={null} />);
+    const logo = screen.getByAltText("Flux Fitness Studio");
+    // The description sits right under the logo, in the same block.
+    expect(logo.parentElement?.querySelector("p")).toBeNull();
   });
 
   it("links to the Fitco schedule and packages, in a new tab", () => {
-    render(<Footer dict={en.footer} year={2026} />);
+    render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
 
     const bookLink = screen.getByRole("link", { name: en.footer.bookClass });
     expect(bookLink.getAttribute("href")).toBe(fitcoScheduleUrl);
@@ -27,8 +37,23 @@ describe("Footer", () => {
     expect(packagesLink.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
+  // The ↗ character shows as a thin arrow on desktop but as a big grey emoji
+  // on phones (FLU-79). A drawn icon looks the same everywhere.
+  it.each(["bookClass", "packages"] as const)(
+    "gives the %s link a drawn arrow icon, not the ↗ character",
+    (key) => {
+      render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
+      const link = screen.getByRole("link", { name: en.footer[key] });
+      expect(link.textContent).not.toContain("↗");
+      const icon = link.querySelector("svg");
+      expect(icon).not.toBeNull();
+      // Decoration only: screen readers read just the link's words.
+      expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    },
+  );
+
   it("links to Instagram, with a label for screen readers", () => {
-    render(<Footer dict={en.footer} year={2026} />);
+    render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
     const instagram = screen.getByRole("link", { name: en.footer.instagram });
     expect(instagram.getAttribute("href")).toBe(studio.instagramUrl);
     expect(instagram.getAttribute("target")).toBe("_blank");
@@ -36,7 +61,7 @@ describe("Footer", () => {
   });
 
   it("shows the copyright line with the year it's given", () => {
-    render(<Footer dict={en.footer} year={2030} />);
+    render(<Footer dict={en.footer} year={2030} description="TEST BLURB" />);
     screen.getByText(`© 2030 ${studio.name}`);
   });
 });

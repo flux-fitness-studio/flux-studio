@@ -34,12 +34,12 @@ Summary of the team kickoff deck (`Flux Studio Tech Kickoff.pdf`).
 | Strapi     | Us or paid cloud | A separate server to keep running                   |
 | Contentful | Contentful       | Paid platform, less hands-on to learn               |
 
-## Supabase + OpenAI: the AI layer (after the MVP)
+## Supabase + Vercel AI Gateway: the AI layer (after the MVP)
 
 - **Postgres:** saves every visitor question and answer.
 - **pgvector:** finds Flux Studio info by meaning (RAG), so answers stay accurate.
 - **pg_cron:** runs a weekly job that starts the summary.
-- **OpenAI:** writes the answers and the weekly summary.
+- **Vercel AI Gateway:** one connection to the models that write the answers and the weekly summary (see `docs/DECISIONS.md`).
 - Why it matters: the owner sees what people really ask and can turn those questions into content that gets found.
 
 ## Tooling (not in the deck)

@@ -4,6 +4,26 @@ import es from "@/dictionaries/es.json";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "./seo";
 import { siteUrl } from "./site";
 
+// The Studio details from Sanity (getStudioDetails).
+const details = {
+  phone: "+52 954 127 3792",
+  address: {
+    street: "Justo Salvador Maldonado Salvador 186, La Punta",
+    city: "Puerto Escondido",
+    region: "Oaxaca",
+    postalCode: "70934",
+  },
+  hoursLines: ["Lun–Vie · 6:30–11:30", "Sáb, Dom · 8:30–12:30"],
+  hours: [
+    {
+      days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "06:30",
+      closes: "11:30",
+    },
+    { days: ["Saturday", "Sunday"], opens: "08:30", closes: "12:30" },
+  ],
+};
+
 describe("pageMetadata", () => {
   it("uses the title and description for the page's language", () => {
     const metadata = pageMetadata("es", es);
@@ -42,7 +62,7 @@ describe("pageMetadata", () => {
 
 describe("studioJsonLd", () => {
   it("describes the studio as an ExerciseGym with its address, phone and hours", () => {
-    const data = studioJsonLd("es", es);
+    const data = studioJsonLd("es", es, details);
     expect(data).toMatchObject({
       "@context": "https://schema.org",
       "@type": "ExerciseGym",
@@ -53,17 +73,50 @@ describe("studioJsonLd", () => {
       telephone: "+52 954 127 3792",
       address: {
         "@type": "PostalAddress",
+        streetAddress: "Justo Salvador Maldonado Salvador 186, La Punta",
         addressLocality: "Puerto Escondido",
+        addressRegion: "Oaxaca",
         postalCode: "70934",
         addressCountry: "MX",
       },
       geo: { "@type": "GeoCoordinates" },
     });
-    expect(data.openingHoursSpecification).toHaveLength(3);
+  });
+
+  // One entry per row the owner typed in Sanity, 24-hour times untouched.
+  it("gives the opening hours from the Studio details", () => {
+    const data = studioJsonLd("en", en, details);
+    expect(data.openingHoursSpecification).toEqual([
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "06:30",
+        closes: "11:30",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Saturday", "Sunday"],
+        opens: "08:30",
+        closes: "12:30",
+      },
+    ]);
+  });
+
+  // No Studio details entry published yet (null): still describe the
+  // studio, just without the facts that come from Sanity.
+  it("leaves out the phone, address and hours when the details aren't published", () => {
+    const data = studioJsonLd("en", en, null);
+    expect(data).toMatchObject({
+      "@type": "ExerciseGym",
+      name: "Flux Fitness Studio",
+    });
+    expect(data).not.toHaveProperty("telephone");
+    expect(data).not.toHaveProperty("address");
+    expect(data).not.toHaveProperty("openingHoursSpecification");
   });
 
   it("links the studio's other profiles, so search engines know they're the same business", () => {
-    const data = studioJsonLd("en", en);
+    const data = studioJsonLd("en", en, details);
     expect(data.sameAs).toEqual(["https://www.instagram.com/fluxstudio.mx/"]);
   });
 });

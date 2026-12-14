@@ -5,7 +5,11 @@
 // - 1 to 2 photos; each photo is its own card in the slideshow. The photos
 //   show square on the website, so each one has a hotspot
 // - Each photo's description (alt text) is in English and Spanish
-// - No description or button on the cards (decided 12-02)
+// - A description in English and Spanish, side by side like the alt text (no
+//   tabs). The AI assistant answers class questions from it; the website
+//   doesn't show it yet, so the cards still have no description or button
+//   (decided 12-02). The classes query (src/lib/sanity/classes.ts) asks for
+//   its own fields only, so it ignores these.
 // Tests to write first: class.test.ts
 // The variable is classType, not class, because `class` is a reserved word in
 // JavaScript.
@@ -61,6 +65,24 @@ export const classType = defineType({
         }),
       ],
       validation: (rule) => rule.required().min(1).max(2),
+    }),
+    defineField({
+      name: "descriptionEn",
+      title: "Description (English)",
+      description:
+        "What the class is like, in a few sentences. Used by the AI assistant to answer questions; not shown on the website yet.",
+      type: "text",
+      rows: 5,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "descriptionEs",
+      title: "Description (Spanish)",
+      description:
+        "Cómo es la clase, en unas frases. The AI assistant uses it for questions in Spanish; not shown on the website yet.",
+      type: "text",
+      rows: 5,
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "order",

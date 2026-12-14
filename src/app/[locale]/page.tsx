@@ -21,6 +21,7 @@ import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
+import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
 import { fitcoScheduleUrl } from "@/lib/site";
 
@@ -48,8 +49,9 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!dict) notFound(); // /fr → "page not found"
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, classes, coaches, faq] = await Promise.all([
+  const [about, details, classes, coaches, faq] = await Promise.all([
     getAbout(locale),
+    getStudioDetails(locale),
     getClasses(locale),
     getCoaches(locale),
     getFaq(locale),
@@ -68,7 +70,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: toJsonLdHtml(studioJsonLd(locale, dict)),
+          __html: toJsonLdHtml(studioJsonLd(locale, dict, details)),
         }}
       />
       <Hero
@@ -84,8 +86,9 @@ export default async function HomePage({ params }: HomePageProps) {
         poster="/images/landing-class-poster.webp"
         labels={{ pause: dict.motion.pauseVideo, play: dict.motion.playVideo }}
       />
-      {/* No About entry published yet (null): leave the section out. */}
-      {about && <About dict={dict.about} content={about} />}
+      {/* No About entry published yet (null): leave the section out. No
+          Studio details yet: About leaves out Visit us. */}
+      {about && <About dict={dict.about} content={about} details={details} />}
       {/* No Classes heading published yet (null): leave the section out. */}
       {classes && <Classes content={classes} pauseLabels={sliderLabels} />}
       {/* No Coaches heading published yet (null): leave the section out. */}

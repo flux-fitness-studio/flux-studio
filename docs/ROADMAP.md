@@ -16,7 +16,7 @@ Before picking up a first ticket, each teammate should:
 
 ## Phase 2: AI layer
 
-- Chat companion that answers visitor questions using RAG over the studio's own content (Supabase pgvector + OpenAI)
+- Chat companion that answers visitor questions using RAG over the studio's own content (Supabase pgvector + Vercel AI Gateway)
 - Every question and answer saved in Postgres (visitors stay anonymous)
 - Weekly scheduled job (pg_cron) that summarizes the top questions for the owner
 

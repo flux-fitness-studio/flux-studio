@@ -11,7 +11,7 @@ in Spanish and English.
 
 Every tool in the stack was picked to serve that goal.
 
-**Live site:** https://flux-studio-chi-eight.vercel.app (updates once a
+**Live site:** https://www.fluxstudio.fit (updates once a
 week, when `dev` is merged into `main`)
 
 ## Getting started (first day)
@@ -47,7 +47,8 @@ week, when `dev` is merged into `main`)
 | [docs/SANITY.md](docs/SANITY.md)                               | How content gets from Sanity to components (top box), then how the Studio's forms work |
 | [docs/ROADMAP.md](docs/ROADMAP.md)                             | Phases: learn → MVP landing page → AI layer → full feature set                         |
 | [docs/BRAND.md](docs/BRAND.md)                                 | Colors and fonts                                                                       |
+| [docs/DECISIONS.md](docs/DECISIONS.md)                         | What we decided, why, and what's still open                                            |
 
 ## Stack at a glance
 
-Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · OpenAI · GitHub Actions · Linear
+Next.js (TypeScript) · Vercel · Sanity (headless CMS) · Supabase (Postgres, pgvector, scheduled jobs) · Vercel AI Gateway · GitHub Actions · Linear

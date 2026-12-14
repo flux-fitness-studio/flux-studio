@@ -41,19 +41,45 @@ const photoOf = () => (getField("photos") as PhotosField | undefined)?.of?.[0];
 
 describe("Class form", () => {
   // Class names stay in English on both languages (and are never translated),
-  // so one name and no tabs, like the coach form.
-  it("has a name, photos, and an order, with no language tabs", () => {
+  // so one name and no tabs, like the coach form. The descriptions are two
+  // fields side by side, like the photo alt text.
+  it("has a name, photos, descriptions, and an order, with no language tabs", () => {
     expect(classType.fields.map((field) => field.name)).toEqual([
       "name",
       "photos",
+      "descriptionEn",
+      "descriptionEs",
       "order",
     ]);
     expect("groups" in classType).toBe(false);
   });
 
-  it.each(["name", "photos", "order"])("has a required %s field", (name) => {
-    expect(asksToBeRequired(getField(name))).toBe(true);
-  });
+  it.each(["name", "photos", "descriptionEn", "descriptionEs", "order"])(
+    "has a required %s field",
+    (name) => {
+      expect(asksToBeRequired(getField(name))).toBe(true);
+    },
+  );
+
+  // The AI assistant answers class questions from these (they aren't on the
+  // website yet). A few sentences, so a text box, not a one-line string.
+  it.each(["descriptionEn", "descriptionEs"])(
+    "has %s as a plain text box",
+    (name) => {
+      expect(getField(name)?.type).toBe("text");
+    },
+  );
+
+  // So the owner knows why she's filling them in when nothing changes on the
+  // website.
+  it.each(["descriptionEn", "descriptionEs"])(
+    "tells the owner %s is for the AI assistant, not shown on the website yet",
+    (name) => {
+      const description = getField(name)?.description;
+      expect(description).toMatch(/AI assistant/);
+      expect(description).toMatch(/not shown on the website yet/);
+    },
+  );
 
   it("has a name as plain text", () => {
     expect(getField("name")?.type).toBe("string");
