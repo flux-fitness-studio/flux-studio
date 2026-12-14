@@ -7,7 +7,8 @@
 // - Supabase answers a tiny query
 // - the AI is set up: AI_GATEWAY_API_KEY on a laptop, OIDC on Vercel
 //   (settings only: it never calls the AI, because this runs on every page
-//   load; POST /api/chat will handle an AI outage with a friendly message)
+//   load. If the AI fails, POST /api/chat returns an error and the chat
+//   window shows its usual error message)
 // It never says why it's down, so nothing leaks.
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/15-route-handlers.md
 import { createClient } from "@supabase/supabase-js";
