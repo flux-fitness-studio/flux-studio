@@ -4,7 +4,8 @@
 // - Loaded only when the launcher opens it (ChatLauncher). Never import it
 //   statically anywhere, or its code ships with every page (docs/ROADMAP.md).
 // - 360px wide floating above the launcher on desktop, full screen on phones
-// - Black header with the title and a close (×) button; no "Online" status
+// - Black header with the title (brand label style, like the Footer's column
+//   titles) and a close (×) button; no "Online" status
 // - Sends each question to POST /api/chat with the page's language and a
 //   random ID for this chat (not linked to a person), and shows "thinking…"
 //   while it waits
@@ -28,7 +29,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { Heading } from "@/components/ui/Heading";
 import type { Dictionary } from "@/lib/i18n";
 
 interface ChatWindowProps {
@@ -214,7 +214,11 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
       className="fixed inset-0 z-30 flex flex-col bg-brand-white text-brand-black md:inset-auto md:right-6 md:bottom-25.5 md:h-120 md:max-h-[calc(100vh-8rem)] md:w-90 md:overflow-hidden md:rounded-2xl md:border md:border-brand-sand md:shadow-xl"
     >
       <div className="flex items-center justify-between gap-4 bg-brand-black px-5 py-3 text-brand-white">
-        <Heading level={3}>{text.title}</Heading>
+        {/* Brand "Labels" style (docs/BRAND.md), like the Footer's column
+            titles on black: the serif heading font is for page sections. */}
+        <h2 className="text-label md:text-label-lg tracking-label font-bold uppercase">
+          {text.title}
+        </h2>
         <button
           type="button"
           onClick={onClose}

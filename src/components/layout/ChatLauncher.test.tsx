@@ -466,18 +466,26 @@ describe("ChatLauncher", () => {
     });
 
     it("checks health without loading the chat window's code; it still loads only on click", async () => {
+      // A fresh set of modules with its own load counter. vi.resetModules
+      // doesn't re-run the vi.mock at the top of the file, so after another
+      // test has opened the chat, that counter would never move again.
+      // vi.doMock registers a new one for the imports below.
       vi.resetModules();
-      chatWindowLoads.count = 0;
+      let loads = 0;
+      vi.doMock("./ChatWindow", async (importOriginal) => {
+        loads += 1;
+        return importOriginal();
+      });
       const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
 
       render(<FreshLauncher text={text} locale="en" />);
       await findLauncher();
       expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.anything());
-      expect(chatWindowLoads.count).toBe(0);
+      expect(loads).toBe(0);
 
       await userEvent.setup().click(getLauncher());
       await findChatWindow();
-      expect(chatWindowLoads.count).toBe(1);
+      expect(loads).toBe(1);
     });
   });
 });
