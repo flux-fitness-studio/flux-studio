@@ -9,15 +9,21 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
 
-// Counts how many times the chat window's code is loaded. vi.mock runs this
-// the first time anything imports ./ChatWindow, so a static import in
-// ChatLauncher would load it before anyone clicks.
-// vi.hoisted: vi.mock is moved to the top of the file, so the counter has to be too.
-const chatWindowLoads = vi.hoisted(() => ({ count: 0 }));
-vi.mock("./ChatWindow", async (importOriginal) => {
-  chatWindowLoads.count += 1;
-  return importOriginal();
-});
+// A fresh copy of ChatLauncher that counts how many times the chat window's
+// code is loaded. vi.resetModules gives it new copies of its imports, and
+// vi.doMock counts the first time anything imports ./ChatWindow from then on.
+// So a static import in ChatLauncher would count as loaded before any click,
+// whatever the other tests have opened before (they run in any order).
+async function freshLauncherCountingChatWindowLoads() {
+  vi.resetModules();
+  const chatWindow = { loads: 0 };
+  vi.doMock("./ChatWindow", async (importOriginal) => {
+    chatWindow.loads += 1;
+    return importOriginal();
+  });
+  const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
+  return { FreshLauncher, chatWindow };
+}
 
 // Fake text, so a label typed straight into the component can't pass the tests
 // (CONTRIBUTING.md, "Text").
@@ -216,19 +222,16 @@ describe("ChatLauncher", () => {
   });
 
   it("doesn't load the chat window's code until the launcher is clicked", async () => {
-    // Start from a fresh set of modules, so this test sees ChatLauncher's own
-    // imports even if another test already loaded the chat window.
-    vi.resetModules();
-    chatWindowLoads.count = 0;
-    const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
+    const { FreshLauncher, chatWindow } =
+      await freshLauncherCountingChatWindowLoads();
 
     render(<FreshLauncher text={text} locale="en" />);
     await findLauncher();
-    expect(chatWindowLoads.count).toBe(0);
+    expect(chatWindow.loads).toBe(0);
 
     await userEvent.setup().click(getLauncher());
     await findChatWindow();
-    expect(chatWindowLoads.count).toBe(1);
+    expect(chatWindow.loads).toBe(1);
   });
 
   it("opens the chat window when the launcher is clicked", async () => {
@@ -466,26 +469,17 @@ describe("ChatLauncher", () => {
     });
 
     it("checks health without loading the chat window's code; it still loads only on click", async () => {
-      // A fresh set of modules with its own load counter. vi.resetModules
-      // doesn't re-run the vi.mock at the top of the file, so after another
-      // test has opened the chat, that counter would never move again.
-      // vi.doMock registers a new one for the imports below.
-      vi.resetModules();
-      let loads = 0;
-      vi.doMock("./ChatWindow", async (importOriginal) => {
-        loads += 1;
-        return importOriginal();
-      });
-      const { ChatLauncher: FreshLauncher } = await import("./ChatLauncher");
+      const { FreshLauncher, chatWindow } =
+        await freshLauncherCountingChatWindowLoads();
 
       render(<FreshLauncher text={text} locale="en" />);
       await findLauncher();
       expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.anything());
-      expect(loads).toBe(0);
+      expect(chatWindow.loads).toBe(0);
 
       await userEvent.setup().click(getLauncher());
       await findChatWindow();
-      expect(loads).toBe(1);
+      expect(chatWindow.loads).toBe(1);
     });
   });
 });
