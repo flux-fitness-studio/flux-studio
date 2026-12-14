@@ -11,7 +11,7 @@ in Spanish and English.
 
 Every tool in the stack was picked to serve that goal.
 
-**Live site:** https://flux-studio-chi-eight.vercel.app (updates once a
+**Live site:** https://www.fluxstudio.fit (updates once a
 week, when `dev` is merged into `main`)
 
 ## Getting started (first day)
