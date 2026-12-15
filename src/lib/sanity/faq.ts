@@ -26,6 +26,20 @@ type FaqEntry = {
   answerEs: string;
 };
 
+// For the chat's search (loadFaq.ts): every FAQ in both languages, with its
+// Sanity ID so each one can be updated in Supabase instead of duplicated.
+// Not cached: the loader runs outside the website and always wants the
+// latest published FAQs.
+const faqForSearchQuery = `*[_type == "faq"] | order(order asc) {
+  _id, questionEn, answerEn, questionEs, answerEs
+}`;
+
+export type FaqForSearch = FaqEntry & { _id: string };
+
+export async function getFaqForSearch(): Promise<FaqForSearch[]> {
+  return sanityClient.fetch<FaqForSearch[]>(faqForSearchQuery);
+}
+
 // "es" gives Spanish; anything else gives English.
 export async function getFaq(locale: string): Promise<FaqItem[]> {
   // 'use cache': Next.js saves this function's answer and reuses it, so the
