@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
-import { getFaq } from "./faq";
+import { getFaq, getFaqForSearch } from "./faq";
 
 // Fake the connection, so the tests never call the real Sanity database.
 vi.mock("./client", () => ({ sanityClient: { fetch: vi.fn() } }));
@@ -70,5 +70,40 @@ describe("getFaq", () => {
   it("uses Next.js's 'minutes' cache (reused for about 1 minute)", async () => {
     await getFaq("en");
     expect(cacheLife).toHaveBeenCalledWith("minutes");
+  });
+});
+
+// For the chat's search (loadFaq.ts): both languages, with each FAQ's ID.
+describe("getFaqForSearch", () => {
+  const withIds = entries.map((entry, i) => ({
+    _id: `faq-${i + 1}`,
+    ...entry,
+  }));
+
+  it("returns every FAQ in both languages, with its Sanity ID", async () => {
+    fetchFromSanity.mockResolvedValue(withIds as never);
+    expect(await getFaqForSearch()).toEqual(withIds);
+  });
+
+  it("asks Sanity for the ID and both languages, sorted by Order", async () => {
+    await getFaqForSearch();
+    const query = fetchFromSanity.mock.calls[0][0];
+    expect(query).toContain('_type == "faq"');
+    expect(query).toContain("order(order asc)");
+    for (const field of [
+      "_id",
+      "questionEn",
+      "answerEn",
+      "questionEs",
+      "answerEs",
+    ]) {
+      expect(query).toContain(field);
+    }
+  });
+
+  // The loader runs outside the website and always wants the latest FAQs.
+  it("isn't cached", async () => {
+    await getFaqForSearch();
+    expect(cacheLife).not.toHaveBeenCalled();
   });
 });

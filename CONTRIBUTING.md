@@ -27,7 +27,8 @@ request (GitHub blocks direct pushes).
    Types: `feat` (new feature), `fix` (bug fix), `docs` (docs only),
    `test` (tests only), `refactor` (cleanup, same behavior), `chore`
    (setup, tools, dependencies).
-3. Commit as you go (failing test first, see TDD below), then push:
+3. Commit as you go (in Sprint 1, failing test first; see Testing below),
+   then push:
    ```bash
    git push -u origin your-branch-name
    ```
@@ -73,12 +74,20 @@ branch. You don't need to run anything locally to share it.
 - A check still failed? Run `npm run format`, commit, and push. (Skipping
   the hook with `git commit --no-verify` also skips formatting.)
 
-## TDD (required)
+## Testing
 
-We write the test **before** the code. The test describes what the code
-should do, so you always know when you're done.
+Every PR has tests. **When** you write them depends on the sprint (the
+ticket's Linear project):
 
-### The loop
+- **Sprint 1 (MVP Landing Page): TDD.** We write the test **before** the
+  code. The test describes what the code should do, so you always know
+  when you're done. Follow the loop below.
+- **Sprint 2 (AI Fitness Assistant): build first, then test.** Build the
+  piece and try it for real (for example, embed real content or run a
+  real search). Then, before you open the PR, add tests for the core
+  logic: bad input, what can fail, and the shape of the results.
+
+### The TDD loop (Sprint 1)
 
 1. 🔴 **Red:** Write one small test for the next thing your code should do.
    Run the tests. It should **fail**. That proves the test works.
@@ -167,8 +176,10 @@ describe("Heading", () => {
 
 ### In your PR
 
-Commit the failing test first, then the code. Reviewers will check
-the order in the commit list.
+- **Sprint 1:** commit the failing test first, then the code. Reviewers
+  will check the order in the commit list.
+- **Sprint 2:** the tests can come after the code, but they must be in
+  the PR.
 
 ## Styling & components
 
