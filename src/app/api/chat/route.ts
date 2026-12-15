@@ -48,7 +48,10 @@ export async function POST(request: Request) {
 async function logChat(chat: Chat & { answer: string }) {
   const url = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !secretKey) return;
+  if (!url || !secretKey) {
+    console.error("POST /api/chat: SUPABASE_URL and SUPABASE_SECRET_KEY are required to save chat_log");
+    return;
+  }
 
   try {
     const supabase = createClient(url, secretKey, {
