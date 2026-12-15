@@ -4,7 +4,11 @@ import { saveChatLog, type ChatLogEntry } from "./chatLog";
 
 // A pretend Supabase that records what was inserted, and can fail on demand.
 function fakeSupabase({ fail = false } = {}) {
-  const insert = vi.fn(async () => ({
+  const insert = vi.fn<
+    (
+      row: Record<string, unknown>,
+    ) => Promise<{ error: { message: string } | null }>
+  >(async () => ({
     error: fail ? { message: "database is down" } : null,
   }));
   const from = vi.fn(() => ({ insert }));
@@ -42,7 +46,7 @@ describe("saveChatLog", () => {
     const withExtras = { ...entry, ip: "203.0.113.7", email: "a@b.com" };
     await saveChatLog(supabase, withExtras as ChatLogEntry);
 
-    const saved = insert.mock.calls[0][0] as Record<string, unknown>;
+    const saved = insert.mock.calls[0][0];
     expect(Object.keys(saved).sort()).toEqual([
       "answer",
       "conversation_id",
