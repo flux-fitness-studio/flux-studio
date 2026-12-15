@@ -21,7 +21,7 @@ When someone says "go ahead and build X":
 
 1. First state **which files** will change, **what** will change, and whether it affects architecture, dependencies, Sanity schemas, environment variables, or CI.
 2. Build **only** the approved section. If you find related work, describe it and ask; don't do it.
-3. Follow the TDD workflow below.
+3. Follow the testing approach for the ticket's sprint (see Testing below).
 4. Summarize what you changed and how to verify it.
 
 An approval can be as small as one line or as large as a whole section of the repo, but it covers **only what was approved**. Anything outside that scope, however small, needs its own approval first.
@@ -33,7 +33,11 @@ An approval can be as small as one line or as large as a whole section of the re
 - **Releases:** Kanami merges `dev` into `main` once a week. `main` is what the live site deploys.
 - Agents never push, merge, or rebase, and never rewrite git history, unless a human explicitly asks.
 
-## Test-Driven Development (TDD)
+## Testing
+
+The approach depends on the sprint (the ticket's Linear project).
+
+### Sprint 1 (MVP Landing Page): Test-Driven Development (TDD)
 
 Red → green → refactor:
 
@@ -42,6 +46,12 @@ Red → green → refactor:
 3. **Refactor:** clean up while keeping the tests green.
 
 When helping with a task, propose the test first, before any implementation.
+
+### Sprint 2 (AI Fitness Assistant): build first, then test
+
+1. **Build:** write the piece and try it for real (for example, embed real content or run a real search).
+2. **Test:** before opening the PR, add tests for the core logic: bad input, what can fail, and the shape of the results.
+3. Every PR still has tests; they come after the code instead of before.
 
 ## Project Facts
 
