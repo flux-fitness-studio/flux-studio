@@ -19,17 +19,62 @@ function ask(body: unknown) {
   });
 }
 
+// A body that isn't valid JSON at all.
+function askRaw(body: string) {
+  return new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+}
+
 // Every test starts with the AI answering.
 beforeEach(() => {
   generateText.mockReset();
   generateText.mockResolvedValue({ text: "We open at 6am." });
 });
 
+// A bad request is the sender's mistake: 400, and the AI is never called
+// (so it costs nothing).
+async function expectRejected(request: Request) {
+  const res = await POST(request);
+  expect(res.status).toBe(400);
+  expect(generateText).not.toHaveBeenCalled();
+}
+
 describe("POST /api/chat", () => {
   it("rejects an empty question", async () => {
-    const res = await POST(ask({ question: "", pageLanguage: "en" }));
-    expect(res.status).toBe(400);
-    expect(generateText).not.toHaveBeenCalled();
+    await expectRejected(ask({ question: "", pageLanguage: "en" }));
+  });
+
+  it("rejects a question of only spaces", async () => {
+    await expectRejected(ask({ question: "   ", pageLanguage: "en" }));
+  });
+
+  it("rejects a question that isn't text", async () => {
+    await expectRejected(ask({ question: 42, pageLanguage: "en" }));
+  });
+
+  it("rejects a body that isn't valid JSON", async () => {
+    await expectRejected(askRaw("{not json"));
+  });
+
+  it("rejects a body that isn't an object", async () => {
+    await expectRejected(askRaw("null"));
+  });
+
+  // Stops pasted essays from costing AI credit.
+  it("rejects a question over 500 characters", async () => {
+    await expectRejected(
+      ask({ question: "a".repeat(501), pageLanguage: "en" }),
+    );
+  });
+
+  it("accepts a question of exactly 500 characters", async () => {
+    const res = await POST(
+      ask({ question: "a".repeat(500), pageLanguage: "en" }),
+    );
+    expect(res.status).toBe(200);
   });
 
   it("answers a real question", async () => {
