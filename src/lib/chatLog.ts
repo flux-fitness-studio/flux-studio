@@ -1,6 +1,6 @@
 // chatLog: saves one question and answer to chat_log (FLU-86).
 // POST /api/chat calls saveChatLog() after the AI answers.
-// Only these six fields are ever saved: never names, emails, phone numbers or IPs.
+// Only these six fields are ever written; no separate names, emails, phone numbers or IP metadata is collected.
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type ChatLogEntry = {
