@@ -6,13 +6,36 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Fakes for Sanity, the AI and Supabase, so the tests never touch the real
 // services and run the same on every laptop and in CI.
-const { getFaqForSearch, embed, upsert, from } = vi.hoisted(() => {
+// Removing is a chain (delete → eq → not), then awaited, so the fake
+// returns itself from each step and answers with deleteResult when awaited.
+const {
+  getFaqForSearch,
+  embed,
+  upsert,
+  remove,
+  deleteQuery,
+  deleteResult,
+  from,
+} = vi.hoisted(() => {
   const upsert = vi.fn();
+  const deleteResult: { error: { message: string } | null } = {
+    error: null,
+  };
+  const deleteQuery = {
+    eq: vi.fn(),
+    not: vi.fn(),
+    then: (resolve: (value: typeof deleteResult) => unknown) =>
+      Promise.resolve(deleteResult).then(resolve),
+  };
+  const remove = vi.fn(() => deleteQuery);
   return {
     getFaqForSearch: vi.fn(),
     embed: vi.fn(),
     upsert,
-    from: vi.fn(() => ({ upsert })),
+    remove,
+    deleteQuery,
+    deleteResult,
+    from: vi.fn(() => ({ upsert, delete: remove })),
   };
 });
 vi.mock("./sanity/faq", () => ({ getFaqForSearch }));
@@ -47,6 +70,9 @@ beforeEach(() => {
     texts.map((_, i) => [i, i]),
   );
   upsert.mockResolvedValue({ error: null });
+  deleteQuery.eq.mockReturnValue(deleteQuery);
+  deleteQuery.not.mockReturnValue(deleteQuery);
+  deleteResult.error = null;
 });
 
 afterEach(() => {
@@ -116,24 +142,56 @@ describe("loadFaq", () => {
     expect(await loadFaq(supabase)).toBe(4);
   });
 
-  it("does nothing when there are no FAQs", async () => {
+  // A FAQ deleted in Sanity must not stay searchable (the chat could quote
+  // an old answer).
+  it("removes the rows of FAQs that are no longer in Sanity", async () => {
+    await loadFaq(supabase);
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(deleteQuery.eq).toHaveBeenCalledWith("source_type", "faq");
+    expect(deleteQuery.not).toHaveBeenCalledWith(
+      "source_id",
+      "in",
+      '("faq-1","faq-2")',
+    );
+  });
+
+  it("removes every FAQ row when Sanity has no FAQs", async () => {
     getFaqForSearch.mockResolvedValue([]);
     expect(await loadFaq(supabase)).toBe(0);
     expect(embed).not.toHaveBeenCalled();
     expect(upsert).not.toHaveBeenCalled();
+    expect(deleteQuery.eq).toHaveBeenCalledWith("source_type", "faq");
+    expect(deleteQuery.not).not.toHaveBeenCalled();
+  });
+
+  // Save first, so a failure never leaves the table without FAQs.
+  it("saves before it removes", async () => {
+    await loadFaq(supabase);
+    expect(upsert.mock.invocationCallOrder[0]).toBeLessThan(
+      remove.mock.invocationCallOrder[0],
+    );
   });
 
   // Supabase usually returns problems (like a wrong key) instead of throwing.
-  it("fails loudly when Supabase can't save", async () => {
+  it("fails loudly when Supabase can't save, and removes nothing", async () => {
     upsert.mockResolvedValue({ error: { message: "Invalid API key" } });
     await expect(loadFaq(supabase)).rejects.toThrow(
       "Saving the FAQ failed: Invalid API key",
     );
+    expect(remove).not.toHaveBeenCalled();
   });
 
-  it("saves nothing when the AI fails", async () => {
+  it("fails loudly when Supabase can't remove", async () => {
+    deleteResult.error = { message: "Invalid API key" };
+    await expect(loadFaq(supabase)).rejects.toThrow(
+      "Removing deleted FAQs failed: Invalid API key",
+    );
+  });
+
+  it("saves and removes nothing when the AI fails", async () => {
     embed.mockRejectedValue(new Error("gateway down"));
     await expect(loadFaq(supabase)).rejects.toThrow("gateway down");
     expect(upsert).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 });
