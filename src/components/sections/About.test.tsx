@@ -132,6 +132,10 @@ describe("About", () => {
           pricing: "TEST CHIP PRICING",
           classes: "TEST CHIP CLASSES",
         },
+        privacy: {
+          saved: "TEST SAVED",
+          link: "TEST PRIVACY LINK",
+        },
       };
 
       // Records, for each click, whether the browser would still follow the
