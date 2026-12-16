@@ -415,9 +415,11 @@ describe("ChatLauncher", () => {
     // Type a question first, in case Send is only enabled when there's one.
     await user.type(input, "When is spin?");
 
-    // Press Tab a few times and remember everything that got focus.
+    // Press Tab enough times to go round the whole window (close, the three
+    // quick replies (C4), input, Send, and back round through the page) and
+    // remember everything that got focus.
     const reached = new Set<Element | null>();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       await user.tab();
       reached.add(document.activeElement);
     }
@@ -429,6 +431,13 @@ describe("ChatLauncher", () => {
     expect(reached).toContain(
       screen.getByRole("button", { name: "TEST SEND" }),
     );
+    for (const chip of [
+      "TEST CHIP SCHEDULE",
+      "TEST CHIP PRICING",
+      "TEST CHIP CLASSES",
+    ]) {
+      expect(reached).toContain(screen.getByRole("button", { name: chip }));
+    }
   });
 
   it("closes with Escape and returns focus to the launcher", async () => {

@@ -274,6 +274,22 @@ describe("ChatWindow", () => {
       ).toBe(true);
     });
 
+    // Focus goes straight to the input when the chat opens, so a screen
+    // reader would skip the line. As the dialog's description, it's read out
+    // with the dialog's name when the chat opens.
+    it("makes the AI notice the dialog's description, so screen readers read it on opening", async () => {
+      await renderChatWindow();
+      const dialog = screen.getByRole("dialog", {
+        name: "TEST TITLE",
+        description: "TEST AI NOTICE",
+      });
+      const noticeId = dialog.getAttribute("aria-describedby");
+      expect(noticeId).toBeTruthy();
+      expect(document.getElementById(noticeId!)?.textContent).toBe(
+        "TEST AI NOTICE",
+      );
+    });
+
     it("shows three quick replies under the greeting, as outlined Buttons with their dictionary labels", async () => {
       await renderChatWindow();
       const greeting = screen.getByText("TEST GREETING");

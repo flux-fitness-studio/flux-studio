@@ -195,6 +195,26 @@ describe("About", () => {
         },
       );
 
+      // Cmd/Ctrl/Shift/Alt-click means "open this link my way" (a new tab or
+      // window, a download): let the browser open WhatsApp, even with the
+      // chat up.
+      it.each(["Meta", "Control", "Shift", "Alt"])(
+        "lets a click with %s held open WhatsApp, even when the chat is up",
+        async (key) => {
+          renderWithLauncher(async () => true);
+          await screen.findByRole("button", { name: "TEST LAUNCHER" });
+          const user = userEvent.setup();
+
+          await user.keyboard(`{${key}>}`); // hold the key down
+          await user.click(chatWithUs());
+          await user.keyboard(`{/${key}}`);
+          await settle();
+
+          expect(followedLink).toEqual([true]);
+          expect(screen.queryByRole("dialog")).toBeNull();
+        },
+      );
+
       it("is still the WhatsApp link in the page's HTML, for the fallback", () => {
         renderWithLauncher(async () => true);
         expect(chatWithUs().getAttribute("href")).toBe(
