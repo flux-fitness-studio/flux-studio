@@ -48,6 +48,7 @@ week, when `dev` is merged into `main`)
 | [docs/ROADMAP.md](docs/ROADMAP.md)                             | Phases: learn → MVP landing page → AI layer → full feature set                         |
 | [docs/BRAND.md](docs/BRAND.md)                                 | Colors and fonts                                                                       |
 | [docs/DECISIONS.md](docs/DECISIONS.md)                         | What we decided, why, and what's still open                                            |
+| [docs/CHAT_PERSONA.md](docs/CHAT_PERSONA.md)                   | Fluxbot's persona: how the chat talks, and the safety questions it must pass           |
 
 ## Stack at a glance
 

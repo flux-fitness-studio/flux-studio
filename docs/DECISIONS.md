@@ -3,6 +3,11 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-16: Chat assistant persona
+
+- **Decision:** the chat assistant is **Fluxbot**, an upbeat coach. The team decided its voice, swearing, emoji, reply length, price answers and 24 safety questions in the persona session (FLU-97).
+- **Where:** all the rules and the safety questions are in [`docs/CHAT_PERSONA.md`](CHAT_PERSONA.md), so `buildPrompt` (FLU-98) has one place to read.
+
 ## 2026-12-14: Chat privacy and the health check
 
 ### Chat questions are kept for 90 days
