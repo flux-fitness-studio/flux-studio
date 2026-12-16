@@ -38,6 +38,13 @@ const text = {
   thinking: "TEST THINKING",
   error: "TEST ERROR",
   limit: "TEST LIMIT",
+  greeting: "TEST GREETING",
+  aiNotice: "TEST AI NOTICE",
+  chips: {
+    schedule: "TEST CHIP SCHEDULE",
+    pricing: "TEST CHIP PRICING",
+    classes: "TEST CHIP CLASSES",
+  },
 };
 
 function getLauncher() {
