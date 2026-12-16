@@ -67,10 +67,17 @@
     "launcher": "Chat with Flux",
     "title": "Chat with Flux",
     "close": "Close chat",
-    "placeholder": "Ask about classes, prices, times…",
+    "placeholder": "Ask a question…",
     "send": "Send",
     "thinking": "Thinking…",
     "error": "Sorry, something went wrong. Please try again.",
-    "limit": "You've asked a lot of questions in a short time. Please wait a moment and try again."
+    "limit": "You've asked a lot of questions in a short time. Please wait a moment and try again.",
+    "greeting": "Hi! 👋 Ask me anything about Flux",
+    "aiNotice": "AI can make mistakes. Check important info.",
+    "chips": {
+      "schedule": "Schedule",
+      "pricing": "Pricing",
+      "classes": "Classes"
+    }
   }
 }
