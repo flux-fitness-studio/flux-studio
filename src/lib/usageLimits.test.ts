@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   checkLimits,
+  estimateCostUsd,
   recordSpend,
   MONTHLY_CAP_USD,
   QUESTIONS_PER_HOUR,
@@ -75,5 +76,30 @@ describe("recordSpend", () => {
     const { supabase, rpc } = fakeSupabase();
     await recordSpend(supabase, 0.0004);
     expect(rpc).toHaveBeenCalledWith("add_ai_spend", { p_cost_usd: 0.0004 });
+  });
+});
+
+describe("estimateCostUsd", () => {
+  it("prices tokens with the model's per-million rates", () => {
+    // gemini-2.5-flash-lite: $0.10 in, $0.40 out per million tokens
+    expect(
+      estimateCostUsd("google/gemini-2.5-flash-lite", {
+        inputTokens: 1_000_000,
+        outputTokens: 1_000_000,
+      }),
+    ).toBeCloseTo(0.5);
+  });
+
+  it("uses the most expensive price for an unknown model", () => {
+    expect(
+      estimateCostUsd("some/new-model", {
+        inputTokens: 1_000_000,
+        outputTokens: 0,
+      }),
+    ).toBeCloseTo(0.3);
+  });
+
+  it("treats missing token counts as zero", () => {
+    expect(estimateCostUsd("google/gemini-2.5-flash-lite", {})).toBe(0);
   });
 });

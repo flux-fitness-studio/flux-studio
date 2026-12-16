@@ -66,3 +66,29 @@ export async function recordSpend(
   const { error } = await supabase.rpc("add_ai_spend", { p_cost_usd: costUsd });
   if (error) throw error;
 }
+
+// Price per million tokens in USD (input / output), from docs/DECISIONS.md
+// ("Chat model: test a shortlist of three").
+const PRICES_PER_MILLION_USD: Record<
+  string,
+  { input: number; output: number }
+> = {
+  "google/gemini-2.5-flash-lite": { input: 0.1, output: 0.4 },
+  "google/gemini-2.5-flash": { input: 0.3, output: 2.5 },
+  "deepseek/deepseek-v3.1": { input: 0.25, output: 0.95 },
+};
+
+// The most expensive price above, for a model missing from the list, so the
+// monthly cap errs on the safe side.
+const FALLBACK_PRICE = { input: 0.3, output: 2.5 };
+
+// What one answer cost, from the token counts the AI SDK returns.
+export function estimateCostUsd(
+  model: string,
+  usage: { inputTokens?: number; outputTokens?: number },
+): number {
+  const price = PRICES_PER_MILLION_USD[model] ?? FALLBACK_PRICE;
+  const input = usage.inputTokens ?? 0;
+  const output = usage.outputTokens ?? 0;
+  return (input * price.input + output * price.output) / 1_000_000;
+}
