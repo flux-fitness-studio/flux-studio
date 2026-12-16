@@ -1,5 +1,6 @@
 // Unit tests for ChatWindow (FLU-84, Track C: C1): the header, asking a
-// question through POST /api/chat, the "thinking…" state, and errors.
+// question through POST /api/chat, the "thinking…" state, and errors. Plus C4
+// (FLU-91): the greeting, the line saying it's an AI, and the quick replies.
 // Opening it from the launcher, lazy loading and focus are tested in
 // ChatLauncher.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,13 @@ const text = {
   thinking: "TEST THINKING",
   error: "TEST ERROR",
   limit: "TEST LIMIT",
+  greeting: "TEST GREETING",
+  aiNotice: "TEST AI NOTICE",
+  chips: {
+    schedule: "TEST CHIP SCHEDULE",
+    pricing: "TEST CHIP PRICING",
+    classes: "TEST CHIP CLASSES",
+  },
 };
 
 // A random ID per chat, like crypto.randomUUID() makes.
@@ -222,6 +230,117 @@ describe("ChatWindow", () => {
       await screen.findByText("Spin is at 7am.");
       expect(sentBody(fetchMock).question).toBe("When is spin?");
     });
+  });
+
+  // C4 (FLU-91): a warm greeting, quick replies under it, and a line saying
+  // it's an AI (the greeting no longer does). All text from the dictionary
+  // (docs/DECISIONS.md, Languages), never from the AI.
+  describe("greeting, AI notice and quick replies (C4, FLU-91)", () => {
+    const chipLabels = [
+      "TEST CHIP SCHEDULE",
+      "TEST CHIP PRICING",
+      "TEST CHIP CLASSES",
+    ];
+
+    // Is b after a in the page?
+    function comesAfter(a: Node, b: Node) {
+      return Boolean(
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }
+
+    it("opens with the greeting from the dictionary as the first message", async () => {
+      await renderChatWindow();
+      const greeting = screen.getByText("TEST GREETING");
+      // In the message list, styled like the assistant's answers.
+      expect(greeting.closest("[aria-live]")).not.toBeNull();
+      expect(greeting.classList.contains("bg-brand-sand")).toBe(true);
+      expect(greeting.classList.contains("self-start")).toBe(true);
+      // Fixed text: nothing was asked to say it.
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    // The greeting no longer says it's an AI, so this line does. It sits
+    // under the text box, where the privacy line will go too (FLU-93,
+    // docs/DECISIONS.md: "It can share the line with the 'AI can be wrong'
+    // note").
+    it("says it's an AI, in a line under the text box", async () => {
+      await renderChatWindow();
+      const notice = screen.getByText("TEST AI NOTICE");
+      expect(screen.getByRole("dialog").contains(notice)).toBe(true);
+      expect(comesAfter(screen.getByRole("textbox"), notice)).toBe(true);
+      expect(
+        comesAfter(screen.getByRole("button", { name: "TEST SEND" }), notice),
+      ).toBe(true);
+    });
+
+    // Focus goes straight to the input when the chat opens, so a screen
+    // reader would skip the line. As the dialog's description, it's read out
+    // with the dialog's name when the chat opens.
+    it("makes the AI notice the dialog's description, so screen readers read it on opening", async () => {
+      await renderChatWindow();
+      const dialog = screen.getByRole("dialog", {
+        name: "TEST TITLE",
+        description: "TEST AI NOTICE",
+      });
+      const noticeId = dialog.getAttribute("aria-describedby");
+      expect(noticeId).toBeTruthy();
+      expect(document.getElementById(noticeId!)?.textContent).toBe(
+        "TEST AI NOTICE",
+      );
+    });
+
+    it("shows three quick replies under the greeting, as outlined Buttons with their dictionary labels", async () => {
+      await renderChatWindow();
+      const greeting = screen.getByText("TEST GREETING");
+      for (const label of chipLabels) {
+        const chip = screen.getByRole("button", { name: label });
+        expect(chip.getAttribute("type")).toBe("button"); // not a form submit
+        // Button's secondary variant: the pill with a black outline, so they
+        // read as suggestions next to the filled Send button.
+        for (const name of ["rounded-full", "border-2", "tracking-button"]) {
+          expect(chip.classList.contains(name), `${label}: ${name}`).toBe(true);
+        }
+        expect(comesAfter(greeting, chip), `${label} under greeting`).toBe(
+          true,
+        );
+      }
+    });
+
+    // The answer comes from the answer engine, like a typed question, so it
+    // stays up to date with Sanity (not a fixed answer in the dictionary).
+    it.each(["a click", "Enter from the keyboard"])(
+      "sends a quick reply's label to POST /api/chat with %s, then shows the answer",
+      async (how) => {
+        fetchMock.mockResolvedValue(answerResponse("TEST ANSWER"));
+        await renderChatWindow("es");
+        const user = userEvent.setup();
+        const chip = screen.getByRole("button", { name: "TEST CHIP PRICING" });
+
+        if (how === "a click") {
+          await user.click(chip);
+        } else {
+          chip.focus();
+          await user.keyboard("{Enter}");
+        }
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        const [url, options] = fetchMock.mock.calls[0];
+        expect(url).toBe("/api/chat");
+        expect(options.method).toBe("POST");
+        expect(sentBody(fetchMock)).toEqual({
+          question: "TEST CHIP PRICING",
+          pageLanguage: "es",
+          conversationId: expect.stringMatching(UUID),
+        });
+        // Shown as the visitor's question, then the answer.
+        const asked = screen
+          .getAllByText("TEST CHIP PRICING")
+          .find((element) => element.tagName === "P");
+        expect(asked?.classList.contains("bg-brand-black")).toBe(true);
+        await screen.findByText("TEST ANSWER");
+      },
+    );
   });
 
   describe("while waiting for the answer", () => {

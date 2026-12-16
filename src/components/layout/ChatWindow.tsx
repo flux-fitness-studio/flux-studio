@@ -13,6 +13,13 @@
 //   means the per-visitor limit refused (FLU-87): show the limit message.
 // - Only a text answer is shown. Any other reply (Track B's format isn't
 //   final) shows the error message instead of breaking the page.
+// - Opens with a greeting and three quick replies (Schedule, Pricing,
+//   Classes) under it (C4, FLU-91). A quick reply sends its label as a
+//   question, like typing it, so the answer comes from the answer engine.
+// - A quiet line under the text box says it's an AI that can make mistakes
+//   (the greeting doesn't say so). It's also the dialog's description, so
+//   screen readers read it when the chat opens. All this text comes from the dictionaries,
+//   never from the AI (docs/DECISIONS.md, Languages).
 // - Escape closes it from anywhere on the page; opening moves focus to the input
 // - On phones it covers the screen, so it acts as a modal: the page behind is
 //   inert (out of reach for Tab and screen readers), Tab wraps inside the
@@ -24,6 +31,7 @@ import {
   FormEvent,
   KeyboardEvent as ReactKeyboardEvent,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -102,6 +110,8 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
   const [conversationId] = useState(() => crypto.randomUUID());
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Links the AI notice to the dialog (aria-describedby below).
+  const noticeId = useId();
   // The chat only shows in the browser (ChatLauncher loads it with ssr: false),
   // so the server answer (false) is never used.
   const fullScreen = useSyncExternalStore(
@@ -159,13 +169,20 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
     }
   }
 
-  async function send(event: FormEvent) {
+  // The typed question, sent with Send or Enter.
+  function send(event: FormEvent) {
     event.preventDefault(); // stay on the page instead of submitting the form
     const asked = question.trim();
     if (!asked || status === "thinking") return;
-
-    setMessages((current) => [...current, { from: "visitor", text: asked }]);
     setQuestion("");
+    void ask(asked);
+  }
+
+  // Sends a question (typed, or a quick reply's label) to POST /api/chat and
+  // shows it, then the answer.
+  async function ask(asked: string) {
+    if (status === "thinking") return; // one question at a time
+    setMessages((current) => [...current, { from: "visitor", text: asked }]);
     setStatus("thinking");
 
     try {
@@ -209,6 +226,10 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
       ref={dialogRef}
       role="dialog"
       aria-label={text.title}
+      // The AI notice is the dialog's description: screen readers read it
+      // with the title when the chat opens, even though focus goes straight
+      // to the input.
+      aria-describedby={noticeId}
       aria-modal={fullScreen || undefined}
       onKeyDown={keepTabInside}
       className="fixed inset-0 z-30 flex flex-col bg-brand-white text-brand-black md:inset-auto md:right-6 md:bottom-25.5 md:h-120 md:max-h-[calc(100vh-8rem)] md:w-90 md:overflow-hidden md:rounded-2xl md:border md:border-brand-sand md:shadow-xl"
@@ -244,6 +265,27 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         aria-live="polite"
         className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-4"
       >
+        {/* The greeting: fixed text from the dictionary, styled like an
+            answer. */}
+        <p className="max-w-4/5 self-start rounded-2xl bg-brand-sand px-4 py-2">
+          {text.greeting}
+        </p>
+        {/* Quick replies: outlined, so they read as suggestions next to the
+            filled Send button. They wrap onto two lines in the narrow window. */}
+        <div className="flex flex-wrap gap-2">
+          {[text.chips.schedule, text.chips.pricing, text.chips.classes].map(
+            (label) => (
+              <Button
+                key={label}
+                variant="secondary"
+                type="button"
+                onClick={() => void ask(label)}
+              >
+                {label}
+              </Button>
+            ),
+          )}
+        </div>
         {messages.map((message, index) => (
           <p
             key={index}
@@ -278,6 +320,14 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         />
         <Button type="submit">{text.send}</Button>
       </form>
+      {/* It's an AI: the greeting doesn't say so. The privacy line (FLU-93)
+          can share this line later (docs/DECISIONS.md). */}
+      <p
+        id={noticeId}
+        className="px-4 pb-3 text-center text-label text-brand-black/70"
+      >
+        {text.aiNotice}
+      </p>
     </div>
   );
 }

@@ -67,10 +67,17 @@
     "launcher": "Chatea con Flux",
     "title": "Chatea con Flux",
     "close": "Cerrar chat",
-    "placeholder": "Pregunta sobre clases, precios, horarios…",
+    "placeholder": "Pregúntame…",
     "send": "Enviar",
     "thinking": "Pensando…",
     "error": "Lo siento, algo salió mal. Inténtalo de nuevo.",
-    "limit": "Has hecho muchas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo."
+    "limit": "Has hecho muchas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo.",
+    "greeting": "¡Hola! 👋 Pregúntame lo que quieras sobre Flux",
+    "aiNotice": "La IA puede cometer errores. Verifica la información importante.",
+    "chips": {
+      "schedule": "Horarios",
+      "pricing": "Precios",
+      "classes": "Clases"
+    }
   }
 }

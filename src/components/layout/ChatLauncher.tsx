@@ -27,6 +27,9 @@
 //   check runs once when the page loads (src/lib/chatHealth.ts). Until it
 //   answers, and if the engine is down, slow or broken, nothing renders: no
 //   error and no empty button. Pass checkHealth to use a different check.
+// - Other buttons can open the chat (like "Chat with us" in About, C4,
+//   FLU-91): they send OPEN_CHAT_EVENT (src/lib/openChat.ts). The launcher
+//   only answers while it's up, so otherwise they fall back (WhatsApp).
 // "use client" because it remembers whether the chat is open and asks the
 // health check from the visitor's browser.
 // Tests: ChatLauncher.test.tsx
@@ -36,6 +39,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/Button";
 import { checkChatHealth } from "@/lib/chatHealth";
+import { OPEN_CHAT_EVENT } from "@/lib/openChat";
 import type { Dictionary } from "@/lib/i18n";
 import { useOverDark } from "./useOverDark";
 import { useOverHero } from "./useOverHero";
@@ -109,6 +113,18 @@ export function ChatLauncher({
     );
     return () => controller.abort();
   }, [checkHealth]);
+
+  // While the chat is up, other buttons can open it (src/lib/openChat.ts).
+  // Cancelling the event tells them it opened, so they don't fall back.
+  useEffect(() => {
+    if (!healthy) return;
+    function openFromElsewhere(event: Event) {
+      event.preventDefault();
+      setOpen(true);
+    }
+    window.addEventListener(OPEN_CHAT_EVENT, openFromElsewhere);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, openFromElsewhere);
+  }, [healthy]);
 
   // Not up (yet): render nothing at all, so there's no button that doesn't work.
   if (!healthy) return null;
