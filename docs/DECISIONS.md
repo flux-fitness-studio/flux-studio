@@ -22,7 +22,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 - **Decision:** `GET /api/health` says the chat is up only when the Supabase URL and secret key are set, Supabase answers a one-row query, and the AI is set up (an API key on a laptop, OIDC on Vercel). It checks the AI's settings only and never calls the AI.
 - **Why:** the check runs on every page load for every visitor. Calling the AI each time would slow every page and add AI traffic for people who never open the chat. Supabase gets a real query because it's cheap.
-- **If the AI fails anyway** (a revoked key, an outage): `POST /api/chat` answers with a friendly message instead of an error: "The assistant isn't available right now. Please try again later." / "El asistente no está disponible en este momento. Inténtalo más tarde." The text comes from the dictionaries.
+- **If the AI fails anyway** (a revoked key, an outage): `POST /api/chat` returns an error status, and the chat window (`ChatWindow.tsx`) shows its existing error message from the dictionaries (`chat.error`): "Sorry, something went wrong. Please try again." / "Lo siento, algo salió mal. Inténtalo de nuevo." No separate outage message.
 - **Hiding the chat until launch:** no on/off switch. The Supabase variables are set only in Vercel's Preview environment and on our laptops, so the live site's health check stays down and the chat button stays hidden. At launch, add them to Production.
 
 ## 2026-12-10: AI assistant setup
