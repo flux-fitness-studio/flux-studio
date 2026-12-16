@@ -1,14 +1,18 @@
 // Classes: 2-column BLOK London-inspired layout with square class cards sliding
 // in a marquee carousel at the Marquee's default pace (same as Coaches).
 //
-// Left column (or stacked first on mobile): Full-frame square marquee carousel with
+// Phones: title and intro first, then the carousel (like the rest of the site).
+// The text comes first in the code too, so screen readers and Tab follow the
+// same order; md:order-first moves the carousel back to the left on desktop.
+//
+// Left column (stacked second on mobile): Full-frame square marquee carousel with
 // each class card filling the frame. The frame fits its grid column (up to 448px,
 // 512px on large screens) and is a container, so each card is 100cqw: the frame's
 // width. Plain w-full on a card would collapse inside Marquee's flex strip, whose
 // width comes from the cards themselves. Sharp square corners (no rounded),
 // class names centered and bold uppercase on top of photos (text-2xl sm:text-3xl lg:text-4xl).
 // The photos come from Sanity already square, cut around the hotspot Charlotte
-// sets in the Studio. Right column (or stacked second on mobile): Title and intro text,
+// sets in the Studio. Right column (stacked first on mobile): Title and intro text,
 // vertically centered next to the carousel. No label, no description, no button per FLU-46.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
@@ -30,14 +34,23 @@ type ClassesProps = {
 export function Classes({ content, pauseLabels }: ClassesProps) {
   return (
     <Section id="classes">
-      {/* 2-column layout: marquee on left, title+intro on right (stacked on mobile) */}
+      {/* 2-column layout: marquee on left, title+intro on right. Phones: one
+          column, title+intro on top. */}
       <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12 lg:gap-16">
-        {/* Left: Square marquee carousel. Fills its column, up to 28rem (448px),
+        {/* Right on desktop, first on phones: title and intro, vertically
+            centered */}
+        <div className="flex flex-col gap-4 md:gap-6">
+          <Heading>{content.title}</Heading>
+          <p>{content.intro}</p>
+        </div>
+
+        {/* Left on desktop (md:order-first), under the text on phones: square
+            marquee carousel. Fills its column, up to 28rem (448px),
             32rem (512px) on large screens. @container lets each card use 100cqw
             (the frame's width) instead of w-full, which collapses in the Marquee. */}
         <div
           data-dark
-          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black text-brand-white"
+          className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black text-brand-white md:order-first"
         >
           <Marquee ariaLabel={content.title} labels={pauseLabels}>
             {content.cards.map((card) => (
@@ -63,12 +76,6 @@ export function Classes({ content, pauseLabels }: ClassesProps) {
               </div>
             ))}
           </Marquee>
-        </div>
-
-        {/* Right: Title and intro, vertically centered */}
-        <div className="flex flex-col gap-4 md:gap-6">
-          <Heading>{content.title}</Heading>
-          <p>{content.intro}</p>
         </div>
       </div>
     </Section>
