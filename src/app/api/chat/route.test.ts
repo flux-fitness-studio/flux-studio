@@ -13,6 +13,18 @@ const { saveChatLog } = vi.hoisted(() => ({ saveChatLog: vi.fn() }));
 vi.mock("@/lib/chatLog", () => ({ saveChatLog }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => ({})) }));
 
+// Fake limit checks and spend tracking, so tests never touch the database
+// (FLU-87). The real messages and cost estimate are kept.
+const { checkLimits, recordSpend } = vi.hoisted(() => ({
+  checkLimits: vi.fn(),
+  recordSpend: vi.fn(),
+}));
+vi.mock("@/lib/usageLimits", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/usageLimits")>()),
+  checkLimits,
+  recordSpend,
+}));
+
 import { POST } from "./route";
 
 // Builds the request the chat window sends.
@@ -36,9 +48,16 @@ function askRaw(body: string) {
 // Every test starts with the AI answering and saving working.
 beforeEach(() => {
   generateText.mockReset();
-  generateText.mockResolvedValue({ text: "We open at 6am." });
+  generateText.mockResolvedValue({
+    text: "We open at 6am.",
+    usage: { inputTokens: 1000, outputTokens: 500 },
+  });
   saveChatLog.mockReset();
   saveChatLog.mockResolvedValue(undefined);
+  checkLimits.mockReset();
+  checkLimits.mockResolvedValue({ allowed: true });
+  recordSpend.mockReset();
+  recordSpend.mockResolvedValue(undefined);
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("SUPABASE_SECRET_KEY", "test-key");
 });
@@ -170,5 +189,84 @@ describe("POST /api/chat saving to chat_log", () => {
     expect(saved.conversationId).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
     );
+  });
+});
+
+// FLU-87: the per-visitor limit and the monthly spending cap.
+describe("POST /api/chat usage limits", () => {
+  const conversationId = "3f1c2a9e-1b2c-4d5e-8f90-123456789abc";
+  const visitorId = "9b2d7e10-4c3a-4f1e-9a87-abcdef012345";
+
+  it("refuses a visitor over the hourly limit without calling the AI", async () => {
+    checkLimits.mockResolvedValue({ allowed: false, reason: "visitor_limit" });
+    const res = await POST(
+      ask({ question: "Hola", pageLanguage: "es", conversationId }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      answer:
+        "Has hecho muchas preguntas en poco tiempo. Intenta de nuevo en un rato.",
+      limited: "visitor_limit",
+    });
+    expect(generateText).not.toHaveBeenCalled();
+    expect(saveChatLog).not.toHaveBeenCalled();
+    expect(recordSpend).not.toHaveBeenCalled();
+  });
+
+  it("refuses at the monthly cap without calling the AI", async () => {
+    checkLimits.mockResolvedValue({ allowed: false, reason: "monthly_cap" });
+    const res = await POST(
+      ask({ question: "Hello", pageLanguage: "en", conversationId }),
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).limited).toBe("monthly_cap");
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it("returns an error without calling the AI if the limits can't be checked", async () => {
+    checkLimits.mockRejectedValue(new Error("database is down"));
+    const res = await POST(
+      ask({ question: "Hello", pageLanguage: "en", conversationId }),
+    );
+    expect(res.status).toBe(500);
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it("returns an error without calling the AI if Supabase isn't set up", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+    const res = await POST(
+      ask({ question: "Hello", pageLanguage: "en", conversationId }),
+    );
+    expect(res.status).toBe(500);
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it("counts the visitor ID when the chat window sends one", async () => {
+    await POST(
+      ask({ question: "Hello", pageLanguage: "en", conversationId, visitorId }),
+    );
+    expect(checkLimits).toHaveBeenCalledWith(expect.anything(), visitorId);
+  });
+
+  it("counts the chat's own ID until the window sends a visitor ID", async () => {
+    await POST(ask({ question: "Hello", pageLanguage: "en", conversationId }));
+    expect(checkLimits).toHaveBeenCalledWith(expect.anything(), conversationId);
+  });
+
+  it("adds the answer's cost to the month's total", async () => {
+    await POST(ask({ question: "Hello", pageLanguage: "en", conversationId }));
+    // 1,000 tokens in at $0.10/M + 500 out at $0.40/M
+    expect(recordSpend).toHaveBeenCalledWith(expect.anything(), 0.0003);
+  });
+
+  it("still answers if adding the cost fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    recordSpend.mockRejectedValue(new Error("database is down"));
+    const res = await POST(
+      ask({ question: "Hello", pageLanguage: "en", conversationId }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ answer: "We open at 6am." });
   });
 });
