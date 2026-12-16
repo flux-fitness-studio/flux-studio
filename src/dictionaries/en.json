@@ -78,6 +78,10 @@
       "schedule": "Schedule",
       "pricing": "Pricing",
       "classes": "Classes"
+    },
+    "privacy": {
+      "saved": "Saved for 90 days",
+      "link": "Privacy"
     }
   }
 }

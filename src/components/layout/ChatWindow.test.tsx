@@ -407,6 +407,25 @@ describe("ChatWindow", () => {
       );
     });
 
+    // The launcher stays on screen between pages, so an open chat would
+    // stay open over the Privacy page (and cover it on phones). Following the
+    // link closes the chat, in the same tab.
+    it("closes the chat when the Privacy link is followed, in the same tab", async () => {
+      // jsdom can't change pages: stop the link once the chat has had its turn.
+      const stopNavigation = (event: MouseEvent) => event.preventDefault();
+      window.addEventListener("click", stopNavigation);
+      try {
+        const { onClose } = await renderChatWindow();
+        expect(privacyLink().getAttribute("target")).toBeNull();
+
+        await userEvent.setup().click(privacyLink());
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      } finally {
+        window.removeEventListener("click", stopNavigation);
+      }
+    });
+
     // Small and quiet, with brand classes only.
     it("is small, centred and quiet: text-xs, text-center, text-brand-black/60", async () => {
       await renderChatWindow();

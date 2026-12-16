@@ -78,6 +78,10 @@
       "schedule": "Horarios",
       "pricing": "Precios",
       "classes": "Clases"
+    },
+    "privacy": {
+      "saved": "Se guarda 90 días",
+      "link": "Privacidad"
     }
   }
 }
