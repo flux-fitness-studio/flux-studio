@@ -164,6 +164,9 @@ describe("Button", () => {
 
     // size "icon": a 56px circle with just an icon (like the chat launcher).
     // No side padding, so the icon sits in the middle; the same tones still work.
+    // At least 56 × 56 rather than exactly: around one icon that's the 56px
+    // circle, and the width can follow its content, so the chat launcher can
+    // shrink into it smoothly instead of jumping.
     it("is a 56px circle with no side padding when size is icon", () => {
       render(
         <Button onClick={() => {}} size="icon" tone="light" aria-label="Chat">
@@ -171,7 +174,9 @@ describe("Button", () => {
         </Button>,
       );
       const classes = screen.getByRole("button", { name: "Chat" }).classList;
-      expect(classes.contains("size-14")).toBe(true);
+      expect(classes.contains("min-w-14")).toBe(true);
+      expect(classes.contains("min-h-14")).toBe(true);
+      expect(classes.contains("size-14")).toBe(false); // a fixed width can't animate
       expect(classes.contains("rounded-full")).toBe(true);
       expect(classes.contains("px-6")).toBe(false);
       expect(classes.contains("bg-brand-white/90")).toBe(true);

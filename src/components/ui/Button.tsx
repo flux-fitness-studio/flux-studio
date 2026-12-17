@@ -64,7 +64,10 @@ export function Button(props: ButtonProps) {
   const sizes = {
     normal: "min-h-12 px-6",
     large: "min-h-12 px-6 md:min-h-16 md:px-7 md:text-[19px]",
-    icon: "size-14 shrink-0", // a 56px circle: no padding, the icon sits in the middle
+    // A 56px circle: no padding, the icon sits in the middle. At least 56 × 56
+    // rather than a fixed size, so the width follows the content and the chat
+    // launcher can shrink into the circle smoothly (a fixed width jumps).
+    icon: "min-h-14 min-w-14 shrink-0",
   };
   const sizeClasses = sizes[size];
 
