@@ -5,17 +5,21 @@
 //   Coaches → Section heading, Coaches
 //   FAQ     → Questions (its heading is fixed, in the dictionaries)
 //   Footer  → Description
+//   Privacy → Privacy notice (its own page, /en/privacy)
+//   Policies → Studio policies (its own page, /en/policies)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 // The forms that have only one entry: each section's heading, the studio
-// details, and the footer.
+// details, the footer, and the Privacy and Policies pages.
 export const singleEntries = [
   "aboutSection",
   "studioDetails",
   "classesSection",
   "coachesSection",
   "footer",
+  "privacyPage",
+  "policiesPage",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -67,4 +71,8 @@ export const structure: StructureResolver = (S) =>
       ]),
       folder(S, "FAQ", [S.documentTypeListItem("faq").title("Questions")]),
       folder(S, "Footer", [singleEntry(S, "Description", "footer")]),
+      folder(S, "Privacy", [singleEntry(S, "Privacy notice", "privacyPage")]),
+      folder(S, "Policies", [
+        singleEntry(S, "Studio policies", "policiesPage"),
+      ]),
     ]);
