@@ -5,13 +5,14 @@
 // uppercase class name centered on top of the photo. When prefers-reduced-motion is
 // enabled, the Marquee becomes a keyboard-scrollable region.
 //
-// Unit tests (all 6 passing):
+// Unit tests:
 // - Title and intro text render, with label omitted
 // - One card per photo from Sanity
 // - Class names display with translate="no" (not translated on /es)
 // - Photos have correct alt text
 // - Photos are in square frames with proper styling
 // - Cards are inside the Marquee with correct accessibility
+// - Phones: title and intro before the slideshow; desktop: slideshow on the left
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -83,6 +84,32 @@ describe("Classes", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  // Like the rest of the site, phones show the text first, then the photos.
+  // jsdom doesn't do layout, so this checks what decides it: the order in the
+  // code (phones, screen readers and Tab follow it) and the desktop classes.
+  it("puts the title and intro before the slideshow on phones, and keeps the slideshow on the left on desktop", () => {
+    render(<Classes content={content} />);
+    const heading = screen.getByRole("heading", { name: content.title });
+    const intro = screen.getByText(content.intro);
+    // The slideshow's square frame (dark, behind the white class names).
+    const frame = document.querySelector("#classes [data-dark]")!;
+
+    // Phones (one column): the text comes first in the code, so it's on top.
+    for (const text of [heading, intro]) {
+      expect(
+        text.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING,
+        `${text.textContent} before the slideshow`,
+      ).toBeTruthy();
+    }
+
+    // Desktop (two columns, unchanged): the slideshow moves to the first
+    // column, on the left, with the text on the right.
+    expect(frame.classList.contains("md:order-first")).toBe(true);
+    const grid = frame.parentElement!.classList;
+    expect(grid.contains("grid-cols-1")).toBe(true);
+    expect(grid.contains("md:grid-cols-2")).toBe(true);
   });
 
   it("puts the cards inside the Marquee", () => {
