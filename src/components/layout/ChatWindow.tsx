@@ -18,7 +18,11 @@
 //   question, like typing it, so the answer comes from the answer engine.
 // - A quiet line under the text box says it's an AI that can make mistakes
 //   (the greeting doesn't say so). It's also the dialog's description, so
-//   screen readers read it when the chat opens. All this text comes from the dictionaries,
+//   screen readers read it when the chat opens.
+// - Under it, the privacy line (FLU-93, docs/DECISIONS.md 2026-12-14):
+//   questions are saved for 90 days, with a link to the Privacy page.
+//   Following the link closes the chat, so it doesn't stay open over the
+//   Privacy page (the launcher stays on screen between pages). All this text comes from the dictionaries,
 //   never from the AI (docs/DECISIONS.md, Languages).
 // - Escape closes it from anywhere on the page; opening moves focus to the input
 // - On phones it covers the screen, so it acts as a modal: the page behind is
@@ -36,6 +40,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -320,14 +325,26 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         />
         <Button type="submit">{text.send}</Button>
       </form>
-      {/* It's an AI: the greeting doesn't say so. The privacy line (FLU-93)
-          can share this line later (docs/DECISIONS.md). */}
-      <p
-        id={noticeId}
-        className="px-4 pb-3 text-center text-label text-brand-black/70"
-      >
-        {text.aiNotice}
-      </p>
+      {/* Two small lines under the text box. They don't fit on one line in
+          the 360px window, so they stack. */}
+      <div className="flex flex-col gap-1 px-4 pb-3">
+        {/* It's an AI: the greeting doesn't say so. */}
+        <p id={noticeId} className="text-center text-label text-brand-black/70">
+          {text.aiNotice}
+        </p>
+        {/* Privacy (FLU-93): saved for 90 days, and where to read more. Same
+            tab, like every link inside the site; closes the chat on the way. */}
+        <p className="text-center text-xs text-brand-black/60">
+          {text.privacy.saved} ·{" "}
+          <Link
+            href={`/${locale}/privacy`}
+            onClick={onClose}
+            className="underline"
+          >
+            {text.privacy.link}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

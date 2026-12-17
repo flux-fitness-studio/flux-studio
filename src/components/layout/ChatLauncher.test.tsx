@@ -45,6 +45,10 @@ const text = {
     pricing: "TEST CHIP PRICING",
     classes: "TEST CHIP CLASSES",
   },
+  privacy: {
+    saved: "TEST SAVED",
+    link: "TEST PRIVACY LINK",
+  },
 };
 
 function getLauncher() {
