@@ -8,7 +8,10 @@
 //   - Everywhere else (past half the Hero, while the chat is open, or on pages
 //     without a Hero): a round 56px button with just the icon. The label is
 //     its aria-label, for screen readers.
-//   The change is animated by Button, except with reduced motion.
+//   The change takes 500ms (ease-in-out), except with reduced motion: the
+//   label stays on the page and folds away (width, fade, gap) instead of
+//   vanishing, and the button's width follows it. Its own padding, height and
+//   colour take 500ms too (*:duration-500 on the row, over Button's 200ms).
 // - White over dark sections and photos, black over light ones, like "View
 //   schedule" (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
@@ -133,7 +136,7 @@ export function ChatLauncher({
     <>
       <div
         ref={wrapperRef}
-        className="fixed right-4 bottom-24 z-20 flex h-14 items-center md:right-6 md:bottom-7.5"
+        className="fixed right-4 bottom-24 z-20 flex h-14 items-center *:duration-500 *:ease-in-out md:right-6 md:bottom-7.5"
       >
         <Button
           ref={launcherRef}
@@ -163,7 +166,19 @@ export function ChatLauncher({
           >
             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
           </svg>
-          {pill && <span className="ml-2">{text.launcher}</span>}
+          {/* The label: always here, folded away in the circle. max-w: a real
+              width to shrink from (width: auto can't be animated); it fits the
+              longest label (ES, 172px at 15px; 176px here). Folded, it's
+              hidden from screen readers too: the aria-label names the button
+              then. */}
+          <span
+            aria-hidden={pill ? undefined : true}
+            className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-in-out motion-reduce:transition-none ${
+              pill ? "ml-2 max-w-44 opacity-100" : "ml-0 max-w-0 opacity-0"
+            }`}
+          >
+            {text.launcher}
+          </span>
         </Button>
       </div>
       {open && <ChatWindow text={text} locale={locale} onClose={close} />}
