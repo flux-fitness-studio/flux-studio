@@ -360,9 +360,11 @@ describe("ChatLauncher", () => {
     });
 
     // A teammate's screen recording: 200ms with the width jumping in one frame
-    // was too abrupt. The label folds away (width, fade, gap) over 500ms, and
+    // was too abrupt. The label folds away (width, fade, gap) over 700ms, and
     // the button follows it at the same pace. Reduced motion: no animation.
-    it("shrinks smoothly over 500ms: the label folds away instead of disappearing", async () => {
+    // ease-out: it starts moving as soon as the scroll point is crossed, then
+    // slows down as it settles into the circle.
+    it("shrinks smoothly over 700ms, easing out: the label folds away instead of disappearing", async () => {
       const place = addHero(0);
       await renderLauncher();
       const span = label(getLauncher());
@@ -370,8 +372,8 @@ describe("ChatLauncher", () => {
         "overflow-hidden",
         "whitespace-nowrap",
         "transition-all",
-        "duration-500",
-        "ease-in-out",
+        "duration-700",
+        "ease-out",
         "motion-reduce:transition-none",
       ];
       for (const name of smooth) {
@@ -390,11 +392,11 @@ describe("ChatLauncher", () => {
       }
       expectLabelFolded(getLauncher());
 
-      // The button's own changes (padding, height, colour) take 500ms too:
+      // The button's own changes (padding, height, colour) take 700ms too:
       // the launcher's row sets it on the button (Button's own is 200ms).
       const row = getLauncher().parentElement!.classList;
-      expect(row.contains("*:duration-500")).toBe(true);
-      expect(row.contains("*:ease-in-out")).toBe(true);
+      expect(row.contains("*:duration-700")).toBe(true);
+      expect(row.contains("*:ease-out")).toBe(true);
     });
 
     // Desktop: "View schedule" is 64px tall, 26px from the bottom, so its

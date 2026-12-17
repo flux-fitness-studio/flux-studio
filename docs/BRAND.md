@@ -111,9 +111,10 @@ rules added 2026-11-28):
   for visitors who ask their device for reduced motion
   (`motion-reduce:transition-none`). Built into `Button`, so every button
   follows it.
-  **Exception: the chat launcher's shrink** (pill → circle) takes 500ms
-  (`duration-500 ease-in-out`): 200ms with the width jumping looked abrupt in a
-  screen recording. Its label folds away (width, fade, gap) instead of
+  **Exception: the chat launcher's shrink** (pill → circle) takes 700ms
+  (`duration-700 ease-out`, so it starts moving straight away and slows into
+  the circle): 200ms with the width jumping looked abrupt in a screen
+  recording, and 500ms ease-in-out still felt quick. Its label folds away (width, fade, gap) instead of
   vanishing, and the button's width follows it.
 
 ## Keyboard focus
