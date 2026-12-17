@@ -1,7 +1,9 @@
 // SEO: the information search engines and AI tools read about each page.
 // Visitors never see it; it goes in the page's <head> or in a hidden script.
 // - pageMetadata: title, description, links between /en and /es (hreflang),
-//   and the preview shown when someone shares the link (Open Graph)
+//   and the preview shown when someone shares the link (Open Graph). For the
+//   home page by default; other pages (like /privacy, FLU-73) pass their own
+//   path, title and description.
 // - studioJsonLd: facts about the studio (address, phone, hours) in the
 //   schema.org format (JSON-LD), so Google and AI answers can quote them. The
 //   phone, address and hours come from Sanity (getStudioDetails), the same
@@ -15,24 +17,40 @@ import { siteUrl, studio } from "./site";
 
 // The same page in each language. x-default is the one to show people whose
 // language is neither (English, like the "/" redirect in src/proxy.ts).
-const languages = {
-  en: `${siteUrl}/en`,
-  es: `${siteUrl}/es`,
-  "x-default": `${siteUrl}/en`,
-};
+// path: "" for the home page, "/privacy" for the Privacy page.
+function languagesFor(path: string) {
+  return {
+    en: `${siteUrl}/en${path}`,
+    es: `${siteUrl}/es${path}`,
+    "x-default": `${siteUrl}/en${path}`,
+  };
+}
 
 // Open Graph writes languages with a region: English (US), Spanish (Mexico).
 const ogLocales: Record<string, string> = { en: "en_US", es: "es_MX" };
 
-export function pageMetadata(locale: string, dict: Dictionary): Metadata {
-  const url = `${siteUrl}/${locale}`;
+// A page other than the home page: where it is, and its own text.
+type OtherPage = {
+  path: string; // after the language, e.g. "/privacy"
+  title: string;
+  description: string;
+};
+
+// page: leave it out for the home page (dict.meta's title and description).
+export function pageMetadata(
+  locale: string,
+  dict: Dictionary,
+  page: OtherPage = { path: "", ...dict.meta },
+): Metadata {
+  const { path, title, description } = page;
+  const url = `${siteUrl}/${locale}${path}`;
   return {
-    title: dict.meta.title,
-    description: dict.meta.description,
-    alternates: { canonical: url, languages },
+    title,
+    description,
+    alternates: { canonical: url, languages: languagesFor(path) },
     openGraph: {
-      title: dict.meta.title,
-      description: dict.meta.description,
+      title,
+      description,
       url,
       siteName: studio.name,
       locale: ogLocales[locale],

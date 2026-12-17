@@ -1,6 +1,6 @@
 // Footer (FLU-40, FLU-72, FLU-79): fixed text from the dictionary, the
-// description from Sanity (getFooter). FLU-73: the Privacy link is back in the
-// bottom line, in the page's language; the Policies link waits for its page.
+// description from Sanity (getFooter). FLU-73: the Policies and Privacy
+// links are back in the bottom line, in the page's language.
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
@@ -91,9 +91,8 @@ describe("Footer", () => {
     expect(instagram.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  // FLU-73: the Privacy page has its text now, so its link comes back, in the
-  // page's language. The Policies page is still empty, so no link to it yet
-  // (the Footer never links to a blank page).
+  // FLU-73: both policy pages have their text (Sanity, FLU-105), so both
+  // links are back in the bottom line, in the page's language.
   describe("policy links (FLU-73)", () => {
     // Fake labels, so a label typed straight into the Footer can't pass.
     const dict = {
@@ -102,9 +101,14 @@ describe("Footer", () => {
       terms: "TEST TERMS",
     };
 
-    it.each(["en", "es"] as const)(
-      "links Privacy to the %s Privacy page, in the same tab",
-      (locale) => {
+    it.each([
+      ["TEST TERMS", "policies", "en"],
+      ["TEST TERMS", "policies", "es"],
+      ["TEST PRIVACY", "privacy", "en"],
+      ["TEST PRIVACY", "privacy", "es"],
+    ] as const)(
+      "links %s to /%s in %s, in the same tab",
+      (label, page, locale) => {
         render(
           <Footer
             dict={dict}
@@ -113,29 +117,22 @@ describe("Footer", () => {
             description="TEST BLURB"
           />,
         );
-        const privacy = screen.getByRole("link", { name: "TEST PRIVACY" });
-        expect(privacy.getAttribute("href")).toBe(`/${locale}/privacy`);
-        expect(privacy.getAttribute("target")).toBeNull(); // inside the site
+        const link = screen.getByRole("link", { name: label });
+        expect(link.getAttribute("href")).toBe(`/${locale}/${page}`);
+        expect(link.getAttribute("target")).toBeNull(); // inside the site
       },
     );
 
-    it("puts the Privacy link in the bottom line, with the copyright", () => {
+    it("puts both links in the bottom line, with the copyright", () => {
       render(
         <Footer dict={dict} locale="es" year={2026} description="TEST BLURB" />,
       );
-      const privacy = screen.getByRole("link", { name: "TEST PRIVACY" });
       const copyright = screen.getByText(`© 2026 ${studio.name}`);
       // Same bottom block (the one with the line above it).
-      expect(privacy.closest("div")).toBe(copyright.closest("div"));
-    });
-
-    it("doesn't link to the Policies page yet", () => {
-      const { container } = render(
-        <Footer dict={dict} locale="es" year={2026} description="TEST BLURB" />,
-      );
-      expect(screen.queryByRole("link", { name: "TEST TERMS" })).toBeNull();
-      expect(screen.queryByText("TEST TERMS")).toBeNull();
-      expect(container.querySelector('a[href*="/policies"]')).toBeNull();
+      for (const name of ["TEST TERMS", "TEST PRIVACY"]) {
+        const link = screen.getByRole("link", { name });
+        expect(link.closest("div"), name).toBe(copyright.closest("div"));
+      }
     });
   });
 
