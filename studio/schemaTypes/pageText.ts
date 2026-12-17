@@ -26,10 +26,11 @@ export const pageText = defineArrayMember({
             description:
               "A web address (https://…) or an email address (mailto:team@fluxstudio.fit).",
             type: "url",
-            // Sanity's links allow only http and https unless told otherwise;
-            // contact addresses are email.
+            // Required: a link with no address would publish as a broken
+            // link. Sanity's links allow only http and https unless told
+            // otherwise; contact addresses are email.
             validation: (rule) =>
-              rule.uri({ scheme: ["http", "https", "mailto"] }),
+              rule.required().uri({ scheme: ["http", "https", "mailto"] }),
           }),
         ],
       },

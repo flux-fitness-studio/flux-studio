@@ -34,7 +34,8 @@ export const policiesPageType = defineType({
       type: "array",
       of: [pageText],
       group: "en",
-      validation: (rule) => rule.required(),
+      // At least 1 block: required() alone may let an empty list through.
+      validation: (rule) => rule.required().min(1),
     }),
     defineField({
       name: "titleEs",
@@ -51,7 +52,8 @@ export const policiesPageType = defineType({
       type: "array",
       of: [pageText],
       group: "es",
-      validation: (rule) => rule.required(),
+      // At least 1 block: required() alone may let an empty list through.
+      validation: (rule) => rule.required().min(1),
     }),
     defineField({
       name: "lastUpdated",
