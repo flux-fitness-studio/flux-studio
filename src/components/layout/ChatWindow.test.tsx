@@ -1,6 +1,7 @@
 // Unit tests for ChatWindow (FLU-84, Track C: C1): the header, asking a
 // question through POST /api/chat, the "thinking…" state, and errors. Plus C4
 // (FLU-91): the greeting, the line saying it's an AI, and the quick replies.
+// Plus FLU-93: the privacy line with its link to the Privacy page.
 // Opening it from the launcher, lazy loading and focus are tested in
 // ChatLauncher.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +25,10 @@ const text = {
     schedule: "TEST CHIP SCHEDULE",
     pricing: "TEST CHIP PRICING",
     classes: "TEST CHIP CLASSES",
+  },
+  privacy: {
+    saved: "TEST SAVED",
+    link: "TEST PRIVACY LINK",
   },
 };
 
@@ -341,6 +346,100 @@ describe("ChatWindow", () => {
         await screen.findByText("TEST ANSWER");
       },
     );
+  });
+
+  // FLU-93 (docs/DECISIONS.md, 2026-12-14, "A short privacy line in the chat
+  // window"): one small, quiet line under the text box saying questions are
+  // saved for 90 days, linking to the Privacy page. It stacks under the AI
+  // notice (both don't fit on one line in the 360px window).
+  describe("privacy line (FLU-93)", () => {
+    function privacyLink() {
+      return screen.getByRole("link", { name: "TEST PRIVACY LINK" });
+    }
+    // The whole line: the saved text, a dot, and the link.
+    function privacyLine() {
+      return privacyLink().closest("p")!;
+    }
+
+    it("shows the saved text and the Privacy link from the dictionary, under the text box and the AI notice", async () => {
+      await renderChatWindow();
+      const line = privacyLine();
+      expect(line.textContent).toBe("TEST SAVED · TEST PRIVACY LINK");
+
+      expect(screen.getByRole("dialog").contains(line)).toBe(true);
+      const send = screen.getByRole("button", { name: "TEST SEND" });
+      expect(
+        send.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      // Its own line under the AI notice, not inside it: the AI notice is the
+      // dialog's description, and stays just that.
+      const notice = screen.getByText("TEST AI NOTICE");
+      expect(notice.contains(line)).toBe(false);
+      expect(
+        notice.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      screen.getByRole("dialog", { description: "TEST AI NOTICE" });
+    });
+
+    it.each(["en", "es"] as const)(
+      "links to the %s Privacy page, underlined so it reads as a link",
+      async (locale) => {
+        await renderChatWindow(locale);
+        expect(privacyLink().getAttribute("href")).toBe(`/${locale}/privacy`);
+        expect(privacyLink().classList.contains("underline")).toBe(true);
+      },
+    );
+
+    it("is reached with Tab right after Send", async () => {
+      await renderChatWindow();
+      screen.getByRole("button", { name: "TEST SEND" }).focus();
+      await userEvent.setup().tab();
+      expect(document.activeElement).toBe(privacyLink());
+    });
+
+    it("on phones, is the last stop before Tab wraps back to the top of the window", async () => {
+      stubScreen("phone");
+      await renderChatWindow();
+      privacyLink().focus();
+      await userEvent.setup().tab();
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "TEST CLOSE" }),
+      );
+    });
+
+    // The launcher stays on screen between pages, so an open chat would
+    // stay open over the Privacy page (and cover it on phones). Following the
+    // link closes the chat, in the same tab.
+    it("closes the chat when the Privacy link is followed, in the same tab", async () => {
+      // jsdom can't change pages: stop the link once the chat has had its turn.
+      const stopNavigation = (event: MouseEvent) => event.preventDefault();
+      window.addEventListener("click", stopNavigation);
+      try {
+        const { onClose } = await renderChatWindow();
+        expect(privacyLink().getAttribute("target")).toBeNull();
+
+        await userEvent.setup().click(privacyLink());
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      } finally {
+        window.removeEventListener("click", stopNavigation);
+      }
+    });
+
+    // Small and quiet, with brand classes only.
+    it("is small, centred and quiet: text-xs, text-center, text-brand-black/60", async () => {
+      await renderChatWindow();
+      const line = privacyLine();
+      for (const name of ["text-xs", "text-center", "text-brand-black/60"]) {
+        expect(line.classList.contains(name), `missing class ${name}`).toBe(
+          true,
+        );
+      }
+      for (const element of [line, privacyLink()]) {
+        expect(element.getAttribute("style")).toBeNull(); // no inline styles
+        expect(element.className).not.toMatch(/#[0-9a-f]{3,8}/i); // no raw hex
+      }
+    });
   });
 
   describe("while waiting for the answer", () => {

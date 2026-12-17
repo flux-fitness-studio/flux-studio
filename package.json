@@ -49,6 +49,10 @@
     "unrs-resolver@1.12.2": true
   },
   "lint-staged": {
-    "*": "prettier --ignore-unknown --write"
+    "*.{js,jsx,ts,tsx,mjs}": [
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "!(*.{js,jsx,ts,tsx,mjs})": "prettier --ignore-unknown --write"
   }
 }

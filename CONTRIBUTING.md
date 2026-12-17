@@ -60,19 +60,52 @@ branch. You don't need to run anything locally to share it.
   read the build log. Running `npm run build` locally usually shows the
   same error.
 
-### Formatting (Prettier)
+### Before each commit (ESLint + Prettier)
 
-- **Every commit is formatted automatically.** A pre-commit hook
-  (Husky + lint-staged) runs Prettier on the files you're committing,
-  so the CI format check passes whatever editor you use.
+- **Every commit is linted and formatted automatically.** A pre-commit
+  hook (Husky + lint-staged) checks only the files you staged:
+  - **Code files** (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`): ESLint runs
+    first and fixes what it safely can, then Prettier formats them.
+  - **Everything else** (JSON, Markdown, CSS, ...): Prettier formats them.
+- Why: lint problems show up on your laptop in a few seconds, instead of
+  after you push and CI fails on your PR.
 - The hook installs itself when you run `npm install`. **After pulling
   changes to `package.json`, run `npm install` again**, or the hook
   won't run on your laptop.
 - When VS Code suggests the recommended extensions (Prettier, ESLint,
   and Tailwind CSS IntelliSense), click **Install**. Files then also
-  format on save, so you see the formatting while you work.
-- A check still failed? Run `npm run format`, commit, and push. (Skipping
-  the hook with `git commit --no-verify` also skips formatting.)
+  format on save and show lint problems as squiggles, so you see them
+  while you work.
+
+#### When ESLint blocks a commit
+
+Any ESLint error **or warning** stops the commit. Nothing is committed,
+and your staged changes stay staged. The output looks like this:
+
+```
+/Users/you/dev/flux-studio/src/components/Hero.tsx
+  12:9  error  Strings not allowed in JSX files: "Book a class"  react/jsx-no-literals
+```
+
+- **`Hero.tsx`** is the file, **`12:9`** is line 12, column 9.
+- **`error`** (or `warning`) is how serious it is. Both block the commit.
+- The sentence is what's wrong, and the last word is the **rule name**.
+  Search for it (for example "eslint react/jsx-no-literals") to read
+  what the rule wants.
+
+To fix it:
+
+1. Open the file at that line and fix the problem. For
+   `react/jsx-no-literals`, move the text into both dictionaries (see
+   **Text** under Styling & components below). For an unused variable,
+   delete it or use it.
+2. Run `npm run lint` to check the whole project, if you like.
+3. `git add` the file again, then commit again.
+
+**Skipping the hook** with `git commit --no-verify` skips ESLint and
+Prettier. CI still runs both on every PR, so the problem only moves to
+the PR. CI is the real gate; the hook just catches problems earlier.
+If the format check fails in CI, run `npm run format`, commit, and push.
 
 ## Testing
 

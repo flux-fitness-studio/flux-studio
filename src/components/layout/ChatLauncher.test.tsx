@@ -45,6 +45,10 @@ const text = {
     pricing: "TEST CHIP PRICING",
     classes: "TEST CHIP CLASSES",
   },
+  privacy: {
+    saved: "TEST SAVED",
+    link: "TEST PRIVACY LINK",
+  },
 };
 
 function getLauncher() {
@@ -88,6 +92,30 @@ const notJson = {
     throw new SyntaxError("Unexpected token '<'");
   },
 };
+
+// The label next to the icon stays on the page in both shapes, so it can
+// shrink smoothly instead of vanishing in one frame. Folded away (the circle):
+// no width, see-through, and hidden from screen readers (the aria-label names
+// the button). Shown (the pill): full width, solid, read out.
+function label(launcher: HTMLElement) {
+  return launcher.querySelector("span")!;
+}
+function expectLabelFolded(launcher: HTMLElement) {
+  const classes = label(launcher).classList;
+  for (const name of ["max-w-0", "opacity-0", "ml-0"]) {
+    expect(classes.contains(name), `folded label: ${name}`).toBe(true);
+  }
+  expect(label(launcher).getAttribute("aria-hidden")).toBe("true");
+}
+function expectLabelShown(launcher: HTMLElement) {
+  const classes = [...label(launcher).classList];
+  expect(classes).toContain("opacity-100");
+  expect(classes).toContain("ml-2");
+  // A real width to grow into (max-width can be animated; width: auto can't).
+  expect(classes.some((name) => /^max-w-(?!0$)/.test(name))).toBe(true);
+  expect(label(launcher).hasAttribute("aria-hidden")).toBe(false);
+  expect(label(launcher).textContent).toBe("TEST LAUNCHER");
+}
 
 // The chat window is a dialog named by its header.
 function findChatWindow() {
@@ -207,8 +235,10 @@ describe("ChatLauncher", () => {
     await renderLauncher();
     const launcher = getLauncher();
     expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
-    expect(launcher.textContent).toBe(""); // no visible text
-    expect(launcher.classList.contains("size-14")).toBe(true);
+    expectLabelFolded(launcher); // no visible text
+    // At least 56 × 56 around one icon: the 56px circle.
+    expect(launcher.classList.contains("min-w-14")).toBe(true);
+    expect(launcher.classList.contains("min-h-14")).toBe(true);
     expect(launcher.classList.contains("rounded-full")).toBe(true);
     const icon = launcher.querySelector("svg");
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
@@ -243,22 +273,23 @@ describe("ChatLauncher", () => {
       // Button size="normal": a 48px-tall pill with 24px side padding.
       expect(launcher.classList.contains("min-h-12")).toBe(true);
       expect(launcher.classList.contains("px-6")).toBe(true);
-      expect(launcher.classList.contains("size-14")).toBe(false);
+      expect(launcher.classList.contains("min-w-14")).toBe(false);
       expect(launcher.classList.contains("rounded-full")).toBe(true);
       // The chat bubble icon and the label from the dictionary.
       expect(launcher.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
         "true",
       );
-      expect(launcher.textContent).toBe("TEST LAUNCHER");
+      expectLabelShown(launcher);
     }
 
     function expectCircle(launcher: HTMLElement) {
       // Button size="icon": the 56px circle, with only the icon showing.
-      expect(launcher.classList.contains("size-14")).toBe(true);
+      expect(launcher.classList.contains("min-w-14")).toBe(true);
+      expect(launcher.classList.contains("min-h-14")).toBe(true);
       expect(launcher.classList.contains("min-h-12")).toBe(false);
       expect(launcher.classList.contains("rounded-full")).toBe(true);
       expect(launcher.querySelector("svg")).not.toBeNull();
-      expect(launcher.textContent).toBe(""); // no visible text
+      expectLabelFolded(launcher); // no visible text
       // Screen readers still read the label.
       expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
     }
@@ -330,6 +361,46 @@ describe("ChatLauncher", () => {
       const classes = getLauncher().classList;
       expect(classes.contains("transition-all")).toBe(true);
       expect(classes.contains("motion-reduce:transition-none")).toBe(true);
+    });
+
+    // A teammate's screen recording: 200ms with the width jumping in one frame
+    // was too abrupt. The label folds away (width, fade, gap) over 700ms, and
+    // the button follows it at the same pace. Reduced motion: no animation.
+    // ease-out: it starts moving as soon as the scroll point is crossed, then
+    // slows down as it settles into the circle.
+    it("shrinks smoothly over 700ms, easing out: the label folds away instead of disappearing", async () => {
+      const place = addHero(0);
+      await renderLauncher();
+      const span = label(getLauncher());
+      const smooth = [
+        "overflow-hidden",
+        "whitespace-nowrap",
+        "transition-all",
+        "duration-700",
+        "ease-out",
+        "motion-reduce:transition-none",
+      ];
+      for (const name of smooth) {
+        expect(span.classList.contains(name), `pill label: ${name}`).toBe(true);
+      }
+
+      place(-600); // past half the Hero: the circle
+      scroll();
+
+      // The same label, still on the page, folding away (not removed).
+      expect(label(getLauncher())).toBe(span);
+      for (const name of smooth) {
+        expect(span.classList.contains(name), `folded label: ${name}`).toBe(
+          true,
+        );
+      }
+      expectLabelFolded(getLauncher());
+
+      // The button's own changes (padding, height, colour) take 700ms too:
+      // the launcher's row sets it on the button (Button's own is 200ms).
+      const row = getLauncher().parentElement!.classList;
+      expect(row.contains("*:duration-700")).toBe(true);
+      expect(row.contains("*:ease-out")).toBe(true);
     });
 
     // Desktop: "View schedule" is 64px tall, 26px from the bottom, so its
