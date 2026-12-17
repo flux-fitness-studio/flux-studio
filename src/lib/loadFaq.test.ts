@@ -101,15 +101,18 @@ describe("faqToPieces", () => {
 });
 
 describe("loadFaq", () => {
-  it("embeds every text in one call, in order", async () => {
+  it("embeds every text in one call, in order, as documents", async () => {
     await loadFaq(supabase);
     expect(embed).toHaveBeenCalledTimes(1);
-    expect(embed).toHaveBeenCalledWith([
-      "Can I drop in?\nYes, drop-ins are welcome.",
-      "¿Puedo tomar una clase suelta?\nSí, son bienvenidas.",
-      "Where is the studio?\nIn Puerto Escondido.",
-      "¿Dónde está el estudio?\nEn Puerto Escondido.",
-    ]);
+    expect(embed).toHaveBeenCalledWith(
+      [
+        "Can I drop in?\nYes, drop-ins are welcome.",
+        "¿Puedo tomar una clase suelta?\nSí, son bienvenidas.",
+        "Where is the studio?\nIn Puerto Escondido.",
+        "¿Dónde está el estudio?\nEn Puerto Escondido.",
+      ],
+      "search_document",
+    );
   });
 
   it("saves each piece with its own embedding and the time", async () => {

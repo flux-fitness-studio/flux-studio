@@ -47,7 +47,11 @@ export async function loadFaq(supabase: SupabaseClient): Promise<number> {
 
   if (pieces.length > 0) {
     // One call for all the texts; embeddings[i] belongs to pieces[i].
-    const embeddings = await embed(pieces.map((piece) => piece.content));
+    // "search_document": this is content to be found, not a question.
+    const embeddings = await embed(
+      pieces.map((piece) => piece.content),
+      "search_document",
+    );
     // The table's default only fills updated_at on insert, so set it here.
     const updatedAt = new Date().toISOString();
     const rows = pieces.map((piece, i) => ({
