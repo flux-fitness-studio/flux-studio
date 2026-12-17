@@ -6,6 +6,7 @@ import { coachType } from "./coach";
 import { coachesSectionType } from "./coachesSection";
 import { faqType } from "./faq";
 import { footerType } from "./footer";
+import { policiesPageType } from "./policiesPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
 
@@ -19,4 +20,5 @@ export const schemaTypes = [
   faqType,
   footerType,
   privacyPageType,
+  policiesPageType,
 ];

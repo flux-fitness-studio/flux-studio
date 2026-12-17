@@ -1,46 +1,12 @@
 // Privacy page: the privacy notice at /en/privacy and /es/privacy. There is
 // only one of these; it sits in the Privacy folder (structure.ts).
 // - English and Spanish each have their own tab
-// - The text is rich text, because the notice has subheadings, bullet lists,
-//   bold labels and an email address. Only those are offered, so the website
-//   has few cases to show.
+// - The text is rich text (pageText.ts), because the notice has subheadings,
+//   bullet lists, bold labels and an email address.
 // - "Last updated" is a date, the same in both languages, on both tabs.
 // Tests to write first: privacyPage.test.ts
-import { defineArrayMember, defineField, defineType } from "sanity";
-
-// The rich-text editor for the notice, the same in both languages.
-const noticeText = defineArrayMember({
-  type: "block",
-  // Paragraphs and one level of subheading. The page title is its own field.
-  styles: [
-    { title: "Normal", value: "normal" },
-    { title: "Subheading", value: "h2" },
-  ],
-  lists: [{ title: "Bullet", value: "bullet" }],
-  marks: {
-    decorators: [{ title: "Bold", value: "strong" }],
-    annotations: [
-      {
-        name: "link",
-        title: "Link",
-        type: "object",
-        fields: [
-          defineField({
-            name: "href",
-            title: "Link to",
-            description:
-              "A web address (https://…) or an email address (mailto:team@fluxstudio.fit).",
-            type: "url",
-            // Sanity's links allow only http and https unless told otherwise;
-            // the privacy contact is an email address.
-            validation: (rule) =>
-              rule.uri({ scheme: ["http", "https", "mailto"] }),
-          }),
-        ],
-      },
-    ],
-  },
-});
+import { defineField, defineType } from "sanity";
+import { pageText } from "./pageText";
 
 export const privacyPageType = defineType({
   name: "privacyPage",
@@ -65,7 +31,7 @@ export const privacyPageType = defineType({
       description:
         "The whole notice. Use Subheading for each section's title (Who we are, What we collect…).",
       type: "array",
-      of: [noticeText],
+      of: [pageText],
       group: "en",
       validation: (rule) => rule.required(),
     }),
@@ -82,7 +48,7 @@ export const privacyPageType = defineType({
       description:
         "El aviso completo. Usa Subheading para el título de cada sección (Quiénes somos, Qué datos recabamos…).",
       type: "array",
-      of: [noticeText],
+      of: [pageText],
       group: "es",
       validation: (rule) => rule.required(),
     }),
