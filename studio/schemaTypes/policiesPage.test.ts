@@ -8,13 +8,17 @@ function getField(name: string) {
 }
 
 // Runs a field's validation with a fake rule, and returns the rule so a test
-// can check what it asked for.
-function isRequired(name: string) {
-  const rule = { required: vi.fn(() => rule) };
+// can check what it asked for (required, at least).
+function runValidation(name: string) {
+  const rule = { required: vi.fn(() => rule), min: vi.fn(() => rule) };
   const validation = (getField(name) as { validation?: unknown } | undefined)
     ?.validation as ((r: typeof rule) => unknown) | undefined;
   validation?.(rule);
-  return rule.required.mock.calls.length > 0;
+  return rule;
+}
+
+function isRequired(name: string) {
+  return runValidation(name).required.mock.calls.length > 0;
 }
 
 describe("Policies page form", () => {
@@ -57,6 +61,12 @@ describe("Policies page form", () => {
       expect(body?.of).toEqual([pageText]);
     },
   );
+
+  // required() alone may let an empty list of blocks through, so the text
+  // also needs at least 1 block (like About's photos).
+  it.each(["bodyEn", "bodyEs"])("%s needs at least 1 block", (name) => {
+    expect(runValidation(name).min).toHaveBeenCalledWith(1);
+  });
 
   it("has a required Last updated date on both tabs", () => {
     const field = getField("lastUpdated");

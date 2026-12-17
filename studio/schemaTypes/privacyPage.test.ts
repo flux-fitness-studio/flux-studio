@@ -7,10 +7,11 @@ function getField(name: string) {
 }
 
 // Runs a field's validation with a fake rule, and returns the rule so a test
-// can check what it asked for (required, which kinds of links).
+// can check what it asked for (required, at least, which kinds of links).
 function runValidation(field: { validation?: unknown } | undefined) {
   const rule = {
     required: vi.fn(() => rule),
+    min: vi.fn(() => rule),
     uri: vi.fn(() => rule),
   };
   const validation = field?.validation as
@@ -122,6 +123,20 @@ describe("Privacy page form", () => {
       });
     },
   );
+
+  // A link with no address would publish as a broken link.
+  it.each(["bodyEn", "bodyEs"])("%s links need an address", (name) => {
+    const href = bodyBlock(name)?.marks?.annotations?.[0]?.fields?.find(
+      (field) => field.name === "href",
+    );
+    expect(runValidation(href).required).toHaveBeenCalled();
+  });
+
+  // required() alone may let an empty list of blocks through, so the text
+  // also needs at least 1 block (like About's photos).
+  it.each(["bodyEn", "bodyEs"])("%s needs at least 1 block", (name) => {
+    expect(runValidation(getField(name)).min).toHaveBeenCalledWith(1);
+  });
 
   // "Last updated" is a real date, the same in both languages, so the website
   // can show it in each language's format instead of it being typed twice.
