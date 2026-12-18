@@ -54,9 +54,24 @@ export async function POST(request: Request) {
     return new Response(null, { status: 500 });
   }
 
+  // TODO (FLU-99), Step 2: find the content that matches the question.
+  // [ ] Call searchContent (src/lib/searchContent.ts).
+  // [ ] If it fails, return a 500, like the limits check above. Without facts
+  //     the AI would guess.
+
   let answer: string;
   let usage: { inputTokens?: number; outputTokens?: number };
   try {
+    // TODO (FLU-99), Step 3: give the AI our rules and the facts.
+    // [ ] Write a small plainBuildPrompt in this file. It takes
+    //     { question, chunks, pageLanguage } (chunks = the rows from Step 2)
+    //     and returns { instructions, prompt }:
+    //     - instructions: our rules, like "only answer from the facts"
+    //     - prompt: the facts and the question
+    //     Keep the question out of instructions, so a visitor can't change
+    //     our rules. Olivia's real buildPrompt (FLU-98) replaces this later.
+    // [ ] Pass both to generateText.
+    // [ ] Save the ids of the rows you used in chat_log (logChat, below).
     const result = await generateText({
       model: CHAT_MODEL,
       prompt: chat.question,

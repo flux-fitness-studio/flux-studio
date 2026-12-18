@@ -270,3 +270,12 @@ describe("POST /api/chat usage limits", () => {
     expect(await res.json()).toEqual({ answer: "We open at 6am." });
   });
 });
+
+// TODO (FLU-99), Step 4: fake searchContent the way saveChatLog is faked above.
+// The older test that expects embeddingIds: [] will need your fake rows' ids.
+describe("POST /api/chat answering from our content", () => {
+  it.todo("gives the AI the content the search found, and the question");
+  it.todo("keeps the question out of the instructions");
+  it.todo("saves the ids of the rows it used to chat_log");
+  it.todo("returns an error without calling the AI when the search fails");
+});

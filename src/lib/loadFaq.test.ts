@@ -42,7 +42,7 @@ vi.mock("./sanity/faq", () => ({ getFaqForSearch }));
 vi.mock("./embed", () => ({ embed }));
 const supabase = { from } as unknown as SupabaseClient;
 
-import { faqToPieces, loadFaq } from "./loadFaq";
+import { faqToChunks, loadFaq } from "./loadFaq";
 
 const dropIn = {
   _id: "faq-1",
@@ -79,9 +79,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("faqToPieces", () => {
-  it("makes an English and a Spanish piece, each with the question and answer", () => {
-    expect(faqToPieces(dropIn)).toEqual([
+describe("faqToChunks", () => {
+  it("makes an English and a Spanish chunk, each with the question and answer", () => {
+    expect(faqToChunks(dropIn)).toEqual([
       {
         source_id: "faq-1",
         source_type: "faq",
@@ -101,18 +101,21 @@ describe("faqToPieces", () => {
 });
 
 describe("loadFaq", () => {
-  it("embeds every text in one call, in order", async () => {
+  it("embeds every text in one call, in order, as documents", async () => {
     await loadFaq(supabase);
     expect(embed).toHaveBeenCalledTimes(1);
-    expect(embed).toHaveBeenCalledWith([
-      "Can I drop in?\nYes, drop-ins are welcome.",
-      "¿Puedo tomar una clase suelta?\nSí, son bienvenidas.",
-      "Where is the studio?\nIn Puerto Escondido.",
-      "¿Dónde está el estudio?\nEn Puerto Escondido.",
-    ]);
+    expect(embed).toHaveBeenCalledWith(
+      [
+        "Can I drop in?\nYes, drop-ins are welcome.",
+        "¿Puedo tomar una clase suelta?\nSí, son bienvenidas.",
+        "Where is the studio?\nIn Puerto Escondido.",
+        "¿Dónde está el estudio?\nEn Puerto Escondido.",
+      ],
+      "search_document",
+    );
   });
 
-  it("saves each piece with its own embedding and the time", async () => {
+  it("saves each chunk with its own embedding and the time", async () => {
     await loadFaq(supabase);
     expect(from).toHaveBeenCalledWith("content_embeddings");
     const rows = upsert.mock.calls[0][0];

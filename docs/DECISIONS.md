@@ -40,7 +40,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
   - **Content in** (Olivia): `embed()` and a loader for the FAQ only, saving to `content_embeddings`.
   - **Search and prompt** (Tanisha): the `match_content_embeddings` migration, and `buildPrompt` written test-first.
   - **Answer** (Kanami): the `POST /api/chat` route that joins them, answering with `google/gemini-2.5-flash-lite`.
-- **How the pieces connect** (agreed before we start): `embed(texts)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, pieces, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
+- **How the pieces connect** (agreed before we start): `embed(texts, inputType)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, chunks, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
 - **Setup first:** one small PR installs `ai` and `@supabase/supabase-js` (needs the team's OK) and adds the Supabase env var names to `.env.example`, so the three branches don't conflict.
 - **Done when:** one real FAQ question gets a correct answer in English and in Spanish (FLU-82).
 
@@ -48,9 +48,9 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 - **Decision:** one Postgres database in Supabase with the `vector` extension (pgvector) turned on. No separate vector database.
 - **Two tables:**
-  - **`content_embeddings`:** one row per piece of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
+  - **`content_embeddings`:** one row per chunk of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
   - **`chat_log`:** question, answer, language and time. No names or emails.
-- **Why:** one place to back up, one set of keys, and the Sanity webhook can update a piece's text and its embedding in one write.
+- **Why:** one place to back up, one set of keys, and the Sanity webhook can update a chunk's text and its embedding in one write.
 - **Two projects:** `flux-dev` now, `flux-live` before launch, both in East US (`us-east-1`) and built from the same migrations.
 
 ### Table names: `content_embeddings` and `chat_log`
@@ -83,7 +83,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ### Embedding model: Cohere Embed v4.0 (`cohere/embed-v4.0`)
 
-- **Decision:** turns content pieces and visitor questions into embeddings (1536 numbers each, the model's default).
+- **Decision:** turns content chunks and visitor questions into embeddings (1536 numbers each, the model's default).
 - **Why:** covered by the free credit; its default size matches our `vector(1536)` column, so the table doesn't change; built for multilingual search, so Spanish and English match each other. At $0.12 per million tokens, embedding all our content still costs under a cent.
 - **New to us:** none of us has used it before, so check the first search results closely.
 - **Rule:** content and questions must use the same embedding model. Changing it means reloading all content (seconds, under a cent).
@@ -108,7 +108,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 - **Decision:** one set of AI rules (one prompt) for both languages, not one per language.
 - **Answer language:** reply in the language of the visitor's message. If it's unclear (like "ok" or "Bike & Beats?"), use the page's language (`/en` or `/es`), which the chat window sends with each question.
-- **Search:** search English and Spanish pieces together, with no language filter. The embedding model matches meaning across languages, and the AI answers in the visitor's language.
+- **Search:** search English and Spanish chunks together, with no language filter. The embedding model matches meaning across languages, and the AI answers in the visitor's language.
 - **Why we keep both languages in Supabase:** so the AI can use our own Spanish wording (class names, studio terms) instead of translating the English.
 - **Chat window text** (greeting, buttons, the "AI can be wrong" line) comes from `src/dictionaries/en.json` and `es.json`, not from the AI.
 

@@ -11,7 +11,7 @@ import { embed } from "./embed";
 import { getFaqForSearch, type FaqForSearch } from "./sanity/faq";
 
 // One row of content_embeddings, before its embedding is added.
-export type ContentPiece = {
+export type ContentChunk = {
   source_id: string;
   source_type: "faq";
   language: "en" | "es";
@@ -19,9 +19,9 @@ export type ContentPiece = {
   content: string;
 };
 
-// One FAQ → its English and Spanish pieces. The content is the question and
+// One FAQ → its English and Spanish chunks. The content is the question and
 // the answer together, so a visitor's wording can match either one.
-export function faqToPieces(faq: FaqForSearch): ContentPiece[] {
+export function faqToChunks(faq: FaqForSearch): ContentChunk[] {
   return [
     {
       source_id: faq._id,
@@ -43,15 +43,19 @@ export function faqToPieces(faq: FaqForSearch): ContentPiece[] {
 // Loads every FAQ, removes deleted ones, and returns how many rows were saved.
 export async function loadFaq(supabase: SupabaseClient): Promise<number> {
   const faqs = await getFaqForSearch();
-  const pieces = faqs.flatMap(faqToPieces);
+  const chunks = faqs.flatMap(faqToChunks);
 
-  if (pieces.length > 0) {
-    // One call for all the texts; embeddings[i] belongs to pieces[i].
-    const embeddings = await embed(pieces.map((piece) => piece.content));
+  if (chunks.length > 0) {
+    // One call for all the texts; embeddings[i] belongs to chunks[i].
+    // "search_document": this is content to be found, not a question.
+    const embeddings = await embed(
+      chunks.map((chunk) => chunk.content),
+      "search_document",
+    );
     // The table's default only fills updated_at on insert, so set it here.
     const updatedAt = new Date().toISOString();
-    const rows = pieces.map((piece, i) => ({
-      ...piece,
+    const rows = chunks.map((chunk, i) => ({
+      ...chunk,
       embedding: embeddings[i],
       updated_at: updatedAt,
     }));
@@ -68,7 +72,7 @@ export async function loadFaq(supabase: SupabaseClient): Promise<number> {
     supabase,
     faqs.map((faq) => faq._id),
   );
-  return pieces.length;
+  return chunks.length;
 }
 
 // Removes the FAQ rows whose Sanity ID isn't in keepIds (all FAQ rows when
@@ -83,7 +87,7 @@ async function removeDeletedFaqs(
     .eq("source_type", "faq");
   if (keepIds.length > 0) {
     // PostgREST's "not in" list: ("id-1","id-2"). The quotes keep IDs with
-    // dots or dashes in one piece.
+    // dots or dashes together.
     const list = keepIds.map((id) => `"${id}"`).join(",");
     query = query.not("source_id", "in", `(${list})`);
   }
