@@ -42,7 +42,7 @@ vi.mock("./sanity/faq", () => ({ getFaqForSearch }));
 vi.mock("./embed", () => ({ embed }));
 const supabase = { from } as unknown as SupabaseClient;
 
-import { faqToPieces, loadFaq } from "./loadFaq";
+import { faqToChunks, loadFaq } from "./loadFaq";
 
 const dropIn = {
   _id: "faq-1",
@@ -79,9 +79,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("faqToPieces", () => {
-  it("makes an English and a Spanish piece, each with the question and answer", () => {
-    expect(faqToPieces(dropIn)).toEqual([
+describe("faqToChunks", () => {
+  it("makes an English and a Spanish chunk, each with the question and answer", () => {
+    expect(faqToChunks(dropIn)).toEqual([
       {
         source_id: "faq-1",
         source_type: "faq",
@@ -115,7 +115,7 @@ describe("loadFaq", () => {
     );
   });
 
-  it("saves each piece with its own embedding and the time", async () => {
+  it("saves each chunk with its own embedding and the time", async () => {
     await loadFaq(supabase);
     expect(from).toHaveBeenCalledWith("content_embeddings");
     const rows = upsert.mock.calls[0][0];
