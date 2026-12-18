@@ -1,0 +1,28 @@
+// Loads the studio's content from Sanity into Supabase for the chat's search
+// (FLU-85). Run it by hand after content changes (later, the Sanity webhook
+// does this, FLU-88):
+//   npx tsx --env-file=.env.local scripts/load-content.ts
+// It writes to whichever Supabase project SUPABASE_URL points at, and prints
+// its address first.
+import { createClient } from "@supabase/supabase-js";
+import { loadContent } from "../src/lib/loadContent";
+
+async function main() {
+  const url = process.env.SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secretKey) {
+    throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY must be set.");
+  }
+  console.log(`Loading into ${new URL(url).host}…`);
+
+  const supabase = createClient(url, secretKey, {
+    auth: { persistSession: false },
+  });
+  const count = await loadContent(supabase);
+  console.log(`Saved ${count} rows to content_embeddings.`);
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
