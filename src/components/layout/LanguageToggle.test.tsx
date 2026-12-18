@@ -57,7 +57,7 @@ describe("LanguageToggle", () => {
     });
 
     // Only the whole first part of the path is the language: "en" inside
-    // "english-classes" stays as it is (never "/es/esglish-classes").
+    // "english-classes" stays as it is (never "/es/english-classes").
     it("on /en/english-classes, swaps only the language part", () => {
       currentPath = "/en/english-classes";
       render(<LanguageToggle locale="en" />);
