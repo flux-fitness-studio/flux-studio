@@ -60,6 +60,42 @@ describe("pageMetadata", () => {
   });
 });
 
+// Other pages (like /en/privacy, FLU-73): the same metadata, with the page's
+// own path, title and description. The home page's stays as above.
+describe("pageMetadata for another page", () => {
+  const page = {
+    path: "/privacy",
+    title: "TEST PAGE TITLE",
+    description: "TEST PAGE DESCRIPTION",
+  };
+
+  it("uses the page's own title and description", () => {
+    const metadata = pageMetadata("es", es, page);
+    expect(metadata.title).toBe("TEST PAGE TITLE");
+    expect(metadata.description).toBe("TEST PAGE DESCRIPTION");
+  });
+
+  it("points to the page itself as canonical, and to the page in both languages", () => {
+    const metadata = pageMetadata("es", es, page);
+    expect(metadata.alternates?.canonical).toBe(`${siteUrl}/es/privacy`);
+    expect(metadata.alternates?.languages).toEqual({
+      en: `${siteUrl}/en/privacy`,
+      es: `${siteUrl}/es/privacy`,
+      "x-default": `${siteUrl}/en/privacy`,
+    });
+  });
+
+  it("shares the page's own title, description and address (Open Graph)", () => {
+    const metadata = pageMetadata("en", en, page);
+    expect(metadata.openGraph).toMatchObject({
+      title: "TEST PAGE TITLE",
+      description: "TEST PAGE DESCRIPTION",
+      url: `${siteUrl}/en/privacy`,
+      locale: "en_US",
+    });
+  });
+});
+
 describe("studioJsonLd", () => {
   it("describes the studio as an ExerciseGym with its address, phone and hours", () => {
     const data = studioJsonLd("es", es, details);
