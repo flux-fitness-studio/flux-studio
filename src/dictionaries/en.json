@@ -52,10 +52,12 @@
     "instagram": "Flux Fitness Studio on Instagram"
   },
   "policies": {
-    "title": "Terms and conditions"
+    "description": "Flux Fitness Studio policies: cancellations, late arrivals, refunds, and what to bring to class.",
+    "lastUpdated": "Last updated"
   },
   "privacy": {
-    "title": "Privacy policy"
+    "description": "How the Flux Fitness Studio website handles your information: the chat, cookies, and your rights.",
+    "lastUpdated": "Last updated"
   },
   "motion": {
     "pauseSlider": "Pause slider",

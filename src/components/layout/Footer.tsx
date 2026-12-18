@@ -11,12 +11,14 @@
 //   rel="noopener noreferrer" to them yourself (Button does it automatically).
 // - Follow: Instagram (studio.instagramUrl), a round icon button with an
 //   aria-label from the dictionary (footer.instagram).
-// - Bottom line: "© [year] Flux Fitness Studio". The policy links
-//   (footer.terms, footer.privacy) were taken out for launch: the pages are
-//   still empty. They come back with FLU-73, before the AI chat launches.
+// - Bottom line: "© [year] Flux Fitness Studio", then links to the Policies
+//   page (footer.terms) and the Privacy page (footer.privacy), in the page's
+//   language (FLU-73). Their text is written in Sanity (FLU-105): publish both
+//   entries, or the links lead to "page not found".
 // - No address, phone, email or hours: those are in the About section's
 //   "Visit us" part (FLU-68), right above. No newsletter.
-// Props: dict, year and description. The layout gets the
+// Props: dict, locale ("en" or "es", for the two links), year and
+// description. The layout gets the
 // year from a small cached function (see FLU-40), because new Date() on its
 // own stops Next.js from pre-building the pages.
 // Because of FloatingButton (the "Book a class" button that floats over every section):
@@ -28,6 +30,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
 import Image from "next/image";
+import Link from "next/link";
 
 // The ↗ after the Fitco links, drawn as a thin line in the text's color. Not
 // the ↗ character: phones (iPhones especially) show that as a big grey emoji
@@ -51,12 +54,13 @@ function ArrowIcon() {
 
 type FooterProps = {
   dict: Dictionary["footer"];
+  locale: string; // "en" or "es": the links go to /en/privacy, /es/policies…
   year: number;
   // From Sanity, in the page's language. null: not published yet.
   description: string | null;
 };
 
-export function Footer({ dict, year, description }: FooterProps) {
+export function Footer({ dict, locale, year, description }: FooterProps) {
   return (
     <footer className="bg-brand-sand text-brand-black px-gutter pt-14 pb-30 md:px-gutter-lg md:pt-24">
       <div className="mx-auto max-w-content">
@@ -135,12 +139,25 @@ export function Footer({ dict, year, description }: FooterProps) {
           </div>
         </div>
 
-        {/* Bottom line: © year. Small, uppercase and spaced out, like the
-            column headings. */}
-        <div className="mt-12 border-t border-brand-black/20 pt-6">
-          <p className="text-label md:text-label-lg tracking-label uppercase text-brand-black/70">
+        {/* Bottom line: © year, then the Policies and Privacy links (same
+            tab: they're inside the site). Small, uppercase and spaced out,
+            like the column headings. Wraps onto two lines on narrow phones. */}
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-brand-black/20 pt-6 text-label md:text-label-lg tracking-label uppercase text-brand-black/70">
+          <p>
             © {year} {studio.name}
           </p>
+          <Link
+            href={`/${locale}/policies`}
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            {dict.terms}
+          </Link>
+          <Link
+            href={`/${locale}/privacy`}
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            {dict.privacy}
+          </Link>
         </div>
       </div>
     </footer>

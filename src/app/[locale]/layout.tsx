@@ -75,6 +75,7 @@ export default async function LocaleLayout({
         {children}
         <Footer
           dict={dict.footer}
+          locale={locale}
           year={year}
           description={footer?.description ?? null}
         />
