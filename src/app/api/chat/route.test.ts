@@ -270,3 +270,28 @@ describe("POST /api/chat usage limits", () => {
     expect(await res.json()).toEqual({ answer: "We open at 6am." });
   });
 });
+
+// FLU-99: the AI answers from the studio's content.
+// TODO (FLU-99), Step 4: write these once the chat works for real.
+// - Fake searchContent at the top of this file, the way saveChatLog is faked,
+//   and make it answer with 1 or 2 rows in beforeEach. Without it, the tests
+//   would call the real AI and database.
+// - The older test "saves one row with all six fields" expects
+//   embeddingIds: []. Change it to your fake rows' ids.
+// - To start one: delete .todo and add a function as the second argument.
+describe("POST /api/chat answering from our content", () => {
+  // Look at what generateText was called with: its prompt has the fake rows'
+  // text and the question.
+  it.todo("gives the AI the content the search found, and the question");
+
+  // The visitor's words never mix with our rules.
+  it.todo("keeps the question out of the instructions");
+
+  it.todo("saves the ids of the rows it used to chat_log");
+
+  // searchContent rejects → 500, generateText and saveChatLog not called.
+  it.todo("returns an error without calling the AI when the search fails");
+
+  // For example over the hourly limit: a refused question costs nothing.
+  it.todo("doesn't search when the visitor is over the limit");
+});
