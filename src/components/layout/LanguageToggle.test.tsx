@@ -56,6 +56,17 @@ describe("LanguageToggle", () => {
       expect(hrefs()).toEqual({ en: "/en/policies", es: "/es/policies" });
     });
 
+    // Only the whole first part of the path is the language: "en" inside
+    // "english-classes" stays as it is (never "/es/esglish-classes").
+    it("on /en/english-classes, swaps only the language part", () => {
+      currentPath = "/en/english-classes";
+      render(<LanguageToggle locale="en" />);
+      expect(hrefs()).toEqual({
+        en: "/en/english-classes",
+        es: "/es/english-classes",
+      });
+    });
+
     it.each([
       ["/en", "en"],
       ["/es", "es"],
@@ -68,9 +79,10 @@ describe("LanguageToggle", () => {
       },
     );
 
-    // "/" (before the proxy sends it to /en), "/en/" with a trailing slash, or
-    // null: plain /en and /es, never "/en/" or "/en/null".
-    it.each([["/"], ["/en/"], ["/es/"], [null]])(
+    // "/" (before the proxy sends it to /en), "/en/" with a trailing slash,
+    // null, or a language the site doesn't have (/fr/privacy, a "page not
+    // found"): plain /en and /es, never "/en/", "/en/null" or "/es/fr/privacy".
+    it.each([["/"], ["/en/"], ["/es/"], [null], ["/fr/privacy"]])(
       "when the path is %s, links to /en and /es",
       (path) => {
         currentPath = path;
