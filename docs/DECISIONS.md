@@ -40,7 +40,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
   - **Content in** (Olivia): `embed()` and a loader for the FAQ only, saving to `content_embeddings`.
   - **Search and prompt** (Tanisha): the `match_content_embeddings` migration, and `buildPrompt` written test-first.
   - **Answer** (Kanami): the `POST /api/chat` route that joins them, answering with `google/gemini-2.5-flash-lite`.
-- **How the pieces connect** (agreed before we start): `embed(texts)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, pieces, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
+- **How the pieces connect** (agreed before we start): `embed(texts, inputType)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, chunks, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
 - **Setup first:** one small PR installs `ai` and `@supabase/supabase-js` (needs the team's OK) and adds the Supabase env var names to `.env.example`, so the three branches don't conflict.
 - **Done when:** one real FAQ question gets a correct answer in English and in Spanish (FLU-82).
 

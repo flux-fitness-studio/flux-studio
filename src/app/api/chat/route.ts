@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   try {
     // TODO (FLU-99), Step 3: give the AI our rules and the facts.
     // [ ] Write a small plainBuildPrompt in this file. It takes
-    //     { question, pieces, pageLanguage } (pieces = the rows from Step 2)
+    //     { question, chunks, pageLanguage } (chunks = the rows from Step 2)
     //     and returns { instructions, prompt }:
     //     - instructions: our rules, like "only answer from the facts"
     //     - prompt: the facts and the question
