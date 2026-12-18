@@ -110,6 +110,42 @@ describe("loadContent", () => {
     });
   });
 
+  // chat_log saves the ids of the rows behind each answer, so they must never
+  // change. This fake upsert works like the real table: a row that's already
+  // there (same onConflict columns) keeps its id, and a new one gets the next.
+  it("keeps the same rows and ids when it runs twice, with a newer date", async () => {
+    type Row = Record<string, unknown> & { id: number; updated_at: string };
+    const table = new Map<string, Row>();
+    upsert.mockImplementation(
+      async (rows: Omit<Row, "id">[], options: { onConflict: string }) => {
+        for (const row of rows) {
+          const key = options.onConflict
+            .split(",")
+            .map((column) => row[column])
+            .join(" ");
+          const id = table.get(key)?.id ?? table.size + 1;
+          table.set(key, { ...row, id } as Row);
+        }
+        return { error: null };
+      },
+    );
+
+    await loadContent(supabase);
+    const first = [...table.values()];
+    vi.setSystemTime(new Date("2026-12-16T12:00:00Z"));
+    await loadContent(supabase);
+    const second = [...table.values()];
+
+    expect(first).toHaveLength(4);
+    expect(second.map((row) => row.id)).toEqual(first.map((row) => row.id));
+    for (const row of first) {
+      expect(row.updated_at).toBe("2026-12-15T12:00:00.000Z");
+    }
+    for (const row of second) {
+      expect(row.updated_at).toBe("2026-12-16T12:00:00.000Z");
+    }
+  });
+
   it("returns how many rows it saved", async () => {
     expect(await loadContent(supabase)).toBe(4);
   });
