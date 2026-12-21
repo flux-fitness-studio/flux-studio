@@ -25,7 +25,7 @@ Group keys by the component that uses them:
 - `hero`: motto, tagline, photo description
 - `video`, `about`, `classes`, `coaches`, `faq`: section titles (`about` also needs
   "Address" and "Opening hours")
-- `callToAction`: closing line, main button
+- `callToAction`: closing line, "View schedule" and "See prices", photo description
 - `footer`: "Book a class", "Packages", "Studio policies", "Privacy policy"
 - `policies`, `privacy`: page titles
 

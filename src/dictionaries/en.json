@@ -24,7 +24,7 @@
     "address": "Address",
     "phone": "Phone",
     "hours": "Hours",
-    "whatsapp": "Chat with us",
+    "whatsapp": "WhatsApp us",
     "directions": "Get directions",
     "mapTitle": "Map showing Flux Fitness Studio in La Punta, Puerto Escondido"
   },
@@ -43,7 +43,9 @@
   },
   "callToAction": {
     "title": "Visiting Puerto Escondido? Drop-ins welcome.",
-    "cta": "See prices"
+    "schedule": "View schedule",
+    "cta": "See prices",
+    "photoAlt": "A woman doing a seated twist with a dumbbell at the Flux studio, palms and a mirror behind her"
   },
   "footer": {
     "book": "Book",

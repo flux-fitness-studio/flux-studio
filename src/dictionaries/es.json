@@ -24,7 +24,7 @@
     "address": "Dirección",
     "phone": "Teléfono",
     "hours": "Horarios",
-    "whatsapp": "Chatea con nosotros",
+    "whatsapp": "WhatsApp",
     "directions": "Cómo llegar",
     "mapTitle": "Mapa de Flux Fitness Studio en La Punta, Puerto Escondido"
   },
@@ -43,7 +43,9 @@
   },
   "callToAction": {
     "title": "¿De visita en Puerto Escondido? Clases sueltas bienvenidas.",
-    "cta": "Ver precios"
+    "schedule": "Ver clases",
+    "cta": "Ver precios",
+    "photoAlt": "Una mujer hace un giro sentada con una mancuerna en el estudio Flux, con palmas y un espejo detrás"
   },
   "footer": {
     "book": "Reserva",

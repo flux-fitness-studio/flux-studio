@@ -89,9 +89,17 @@ export function Header({
       <div className="flex items-center gap-4 md:gap-8">
         {/* Desktop only: phones have these links in the menu. */}
         <div className="hidden items-center gap-8 md:flex">{links}</div>
-        {/* flex-none: the button keeps its size, so its text never wraps. */}
+        {/* Over the Hero: a white outline, so it doesn't look like the white
+            chat pill. On the white bar: solid black with white text, like the
+            chat circle (FLU-110).
+            flex-none: the button keeps its size, so its text never wraps. */}
         <div className="flex-none">
-          <Button href={fitcoPackagesUrl} tone={clear ? "light" : "dark"}>
+          <Button
+            href={fitcoPackagesUrl}
+            variant={clear ? "secondary" : "primary"}
+            size="small"
+            tone={clear ? "light" : "dark"}
+          >
             {joinLabel}
           </Button>
         </div>

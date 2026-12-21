@@ -1,8 +1,9 @@
 // About: the title, intro and photos come from Sanity (getAbout); only the
 // photo button's label comes from the dictionary. Visit us gets the phone,
 // address and hours from Sanity too (getStudioDetails).
-// C4 (FLU-91): "Chat with us" opens the chat window when the chat is up, and
-// WhatsApp when it isn't.
+// The WhatsApp button always opens WhatsApp, even when the Flux chat is up
+// (12-21). From FLU-91 it opened the chat window instead (C4), which was
+// confusing right under the phone number, next to the chat button.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -102,20 +103,18 @@ describe("About", () => {
     });
 
     // The owner confirmed the phone number is also on WhatsApp (12-04).
-    it("links Chat with us to the studio's WhatsApp, in a new tab", () => {
+    it("links the WhatsApp button to the studio's WhatsApp, in a new tab", () => {
       render(<About dict={en.about} content={content} details={details} />);
       const chat = screen.getByRole("link", { name: en.about.whatsapp });
       expect(chat.getAttribute("href")).toBe("https://wa.me/521112223333");
       expect(chat.getAttribute("target")).toBe("_blank");
     });
 
-    // C4 (FLU-91): with the chat up, "Chat with us" opens the chat window
-    // instead. It stays a WhatsApp link in the page's HTML, so WhatsApp is
-    // the fallback whenever the chat can't open: the engine is down, its
-    // health check hasn't answered yet, or the launcher isn't on the page.
-    describe("Chat with us opens the chat (C4, FLU-91)", () => {
+    // Even with the Flux chat up, the WhatsApp button opens WhatsApp, not the
+    // chat window (12-21). Visitors who want Fluxbot have the chat button.
+    describe("WhatsApp button with the Flux chat on the page", () => {
       // Fake text, so a label typed straight into a component can't pass.
-      const dict = { ...en.about, whatsapp: "TEST CHAT WITH US" };
+      const dict = { ...en.about, whatsapp: "TEST WHATSAPP" };
       const chatText = {
         launcher: "TEST LAUNCHER",
         title: "TEST CHAT TITLE",
@@ -154,8 +153,8 @@ describe("About", () => {
         window.removeEventListener("click", recordClicks);
       });
 
-      function chatWithUs() {
-        return screen.getByRole("link", { name: "TEST CHAT WITH US" });
+      function whatsappButton() {
+        return screen.getByRole("link", { name: "TEST WHATSAPP" });
       }
 
       // The About section and the chat launcher, the way the home page has
@@ -181,37 +180,18 @@ describe("About", () => {
       }
 
       it.each(["a click", "Enter from the keyboard"])(
-        "opens the chat window, not WhatsApp, with %s when the chat is up",
+        "opens WhatsApp, not the chat window, with %s when the chat is up",
         async (how) => {
           renderWithLauncher(async () => true);
           await screen.findByRole("button", { name: "TEST LAUNCHER" });
           const user = userEvent.setup();
 
           if (how === "a click") {
-            await user.click(chatWithUs());
+            await user.click(whatsappButton());
           } else {
-            chatWithUs().focus();
+            whatsappButton().focus();
             await user.keyboard("{Enter}");
           }
-
-          await screen.findByRole("dialog", { name: "TEST CHAT TITLE" });
-          expect(followedLink).toEqual([false]);
-        },
-      );
-
-      // Cmd/Ctrl/Shift/Alt-click means "open this link my way" (a new tab or
-      // window, a download): let the browser open WhatsApp, even with the
-      // chat up.
-      it.each(["Meta", "Control", "Shift", "Alt"])(
-        "lets a click with %s held open WhatsApp, even when the chat is up",
-        async (key) => {
-          renderWithLauncher(async () => true);
-          await screen.findByRole("button", { name: "TEST LAUNCHER" });
-          const user = userEvent.setup();
-
-          await user.keyboard(`{${key}>}`); // hold the key down
-          await user.click(chatWithUs());
-          await user.keyboard(`{/${key}}`);
           await settle();
 
           expect(followedLink).toEqual([true]);
@@ -219,57 +199,13 @@ describe("About", () => {
         },
       );
 
-      it("is still the WhatsApp link in the page's HTML, for the fallback", () => {
-        renderWithLauncher(async () => true);
-        expect(chatWithUs().getAttribute("href")).toBe(
-          "https://wa.me/521112223333",
-        );
-      });
-
-      it.each([
-        ["the engine is down", async () => false],
-        [
-          "the health check hasn't answered yet",
-          () => new Promise<boolean>(() => {}),
-        ],
-        [
-          "the health check fails",
-          async () => Promise.reject(new Error("down")),
-        ],
-      ])("opens WhatsApp when %s", async (_, checkHealth) => {
-        const check = vi.fn(checkHealth);
+      it("opens WhatsApp when the chat is down", async () => {
+        const check = vi.fn(async () => false);
         renderWithLauncher(check);
         await waitFor(() => expect(check).toHaveBeenCalled());
         await settle();
 
-        await userEvent.setup().click(chatWithUs());
-        await settle();
-
-        expect(followedLink).toEqual([true]);
-        expect(screen.queryByRole("dialog")).toBeNull();
-      });
-
-      it("opens WhatsApp when the chat launcher isn't on the page", async () => {
-        render(<About dict={dict} content={content} details={details} />);
-        await userEvent.setup().click(chatWithUs());
-        expect(followedLink).toEqual([true]);
-      });
-
-      // The launcher stops listening when it goes away, so a click can't be
-      // swallowed by a launcher that's gone.
-      it("opens WhatsApp once the chat launcher has gone away", async () => {
-        render(<About dict={dict} content={content} details={details} />);
-        const launcher = render(
-          <ChatLauncher
-            text={chatText}
-            locale="en"
-            checkHealth={async () => true}
-          />,
-        );
-        await screen.findByRole("button", { name: "TEST LAUNCHER" });
-        launcher.unmount();
-
-        await userEvent.setup().click(chatWithUs());
+        await userEvent.setup().click(whatsappButton());
 
         expect(followedLink).toEqual([true]);
         expect(screen.queryByRole("dialog")).toBeNull();

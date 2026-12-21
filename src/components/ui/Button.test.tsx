@@ -39,6 +39,40 @@ describe("Button", () => {
     expect(link.className).toContain("hover:bg-brand-sand");
   });
 
+  // Join Flux over the Hero (FLU-110). The text turns black on hover, because
+  // white on sand is hard to read.
+  it("outlines the secondary style in white on dark backgrounds", () => {
+    render(
+      <Button href="/en" variant="secondary" tone="light">
+        Join
+      </Button>,
+    );
+    const classes = screen.getByRole("link", { name: "Join" }).classList;
+    for (const name of [
+      "border-2",
+      "border-brand-white",
+      "text-brand-white",
+      "hover:bg-brand-sand",
+      "hover:text-brand-black",
+      "focus-visible:outline-brand-white",
+    ]) {
+      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+    }
+    expect(classes.contains("border-brand-black")).toBe(false);
+    expect(classes.contains("bg-brand-white/90")).toBe(false);
+  });
+
+  it("is 44px tall when size is small", () => {
+    render(
+      <Button href="/en" size="small">
+        Join
+      </Button>,
+    );
+    const classes = screen.getByRole("link", { name: "Join" }).classList;
+    expect(classes.contains("min-h-11")).toBe(true);
+    expect(classes.contains("min-h-12")).toBe(false);
+  });
+
   it("uses a soft off-white fill with black text on dark backgrounds", () => {
     render(
       <Button href="/en" tone="light">

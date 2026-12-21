@@ -12,9 +12,9 @@
 //   Phone: title, map, details, button.
 //   Desktop: the map on the left (wider), details and button on the right.
 //   The phone number is also the studio's WhatsApp (confirmed by the owner,
-//   12-04), so there's a "Chat with us" button too. When the Flux chat is up
-//   it opens the chat window instead, with WhatsApp as the fallback (C4,
-//   FLU-91, ChatWithUs.tsx).
+//   12-04), so there's a WhatsApp button too. It always opens WhatsApp, even
+//   when the Flux chat is up (12-21): under the phone number, visitors expect
+//   a real person, and the chat button is there for Fluxbot.
 // Tests: About.test.tsx
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
@@ -24,7 +24,6 @@ import type { Dictionary } from "@/lib/i18n";
 import type { AboutContent } from "@/lib/sanity/about";
 import type { StudioDetails } from "@/lib/sanity/studioDetails";
 import { studio } from "@/lib/site";
-import { ChatWithUs } from "./ChatWithUs";
 
 // A Google Maps embed pinned on the studio's coordinates. No API key needed.
 const mapUrl = `https://maps.google.com/maps?q=${studio.geo.latitude},${studio.geo.longitude}&z=16&output=embed`;
@@ -120,7 +119,7 @@ function VisitUs({ dict, details }: VisitUsProps) {
           </div>
           {/* Both open in a new tab (Button does that for outside links). */}
           <div className="flex flex-wrap gap-3">
-            <ChatWithUs whatsappUrl={whatsappUrl} label={dict.whatsapp} />
+            <Button href={whatsappUrl}>{dict.whatsapp}</Button>
             <Button href={studio.googleMapsUrl} variant="secondary">
               {dict.directions}
             </Button>

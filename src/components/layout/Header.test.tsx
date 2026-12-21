@@ -124,14 +124,20 @@ describe("Header", () => {
     const links = menu.getAllByRole("link").map((link) => link.textContent);
     expect(links).toEqual(["TEST SCHEDULE", "TEST PRICES", "EN", "ES"]);
   });
-  it("shows Join Flux as a white button over the Hero and a black one after it", () => {
+  // Over the Hero: a white outline, so it doesn't look like the white chat
+  // pill. On the white bar: solid black with white text, like the chat circle
+  // (FLU-110, 12-21: a thin black outline looked weak there).
+  it("outlines Join Flux in white over the Hero and fills it black after it", () => {
     const place = addHero(0);
     renderWithFakeLabels();
     const join = screen.getByRole("link", { name: "TEST JOIN" });
-    expect(join.className).toContain("bg-brand-white/90");
+    expect(join.classList).toContain("border-brand-white");
+    expect(join.classList).not.toContain("bg-brand-white/90");
     place(-400);
     scroll();
-    expect(join.className).toContain("bg-brand-black");
+    expect(join.classList).toContain("bg-brand-black");
+    expect(join.classList).toContain("text-brand-white");
+    expect(join.classList).not.toContain("border-brand-black");
   });
   it("shows the language toggle", () => {
     render(
