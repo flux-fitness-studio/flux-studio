@@ -21,4 +21,15 @@ describe("i18n", () => {
   it("getDictionary returns null for other languages (e.g. fr)", async () => {
     expect(await getDictionary("fr")).toBeNull();
   });
+
+  // FLU-108: the chat's quick replies are Schedule and Pricing only. The
+  // Classes one was removed (there's no Classes page yet). Only the keys are
+  // checked here; the wording is the studio's.
+  it.each(["en", "es"])(
+    "the %s chat has two quick replies: schedule and pricing",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      expect(Object.keys(dict!.chat.chips)).toEqual(["schedule", "pricing"]);
+    },
+  );
 });

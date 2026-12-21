@@ -13,9 +13,10 @@
 //   means the per-visitor limit refused (FLU-87): show the limit message.
 // - Only a text answer is shown. Any other reply (Track B's format isn't
 //   final) shows the error message instead of breaking the page.
-// - Opens with a greeting and three quick replies (Schedule, Pricing,
-//   Classes) under it (C4, FLU-91). A quick reply sends its label as a
-//   question, like typing it, so the answer comes from the answer engine.
+// - Opens with a greeting and two quick replies (Schedule, Pricing) under it
+//   (C4, FLU-91; Classes removed in FLU-108: there's no Classes page yet).
+//   A quick reply sends its label as a question, like typing it, so the
+//   answer comes from the answer engine.
 // - A quiet line under the text box says it's an AI that can make mistakes
 //   (the greeting doesn't say so). It's also the dialog's description, so
 //   screen readers read it when the chat opens.
@@ -278,18 +279,16 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         {/* Quick replies: outlined, so they read as suggestions next to the
             filled Send button. They wrap onto two lines in the narrow window. */}
         <div className="flex flex-wrap gap-2">
-          {[text.chips.schedule, text.chips.pricing, text.chips.classes].map(
-            (label) => (
-              <Button
-                key={label}
-                variant="secondary"
-                type="button"
-                onClick={() => void ask(label)}
-              >
-                {label}
-              </Button>
-            ),
-          )}
+          {[text.chips.schedule, text.chips.pricing].map((label) => (
+            <Button
+              key={label}
+              variant="secondary"
+              type="button"
+              onClick={() => void ask(label)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
         {messages.map((message, index) => (
           <p

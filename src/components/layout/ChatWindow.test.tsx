@@ -1,7 +1,7 @@
 // Unit tests for ChatWindow (FLU-84, Track C: C1): the header, asking a
 // question through POST /api/chat, the "thinking…" state, and errors. Plus C4
-// (FLU-91): the greeting, the line saying it's an AI, and the quick replies.
-// Plus FLU-93: the privacy line with its link to the Privacy page.
+// (FLU-91): the greeting, the line saying it's an AI, and the quick replies
+// (two since FLU-108: Schedule and Pricing, no Classes). Plus FLU-93: the privacy line with its link to the Privacy page.
 // Opening it from the launcher, lazy loading and focus are tested in
 // ChatLauncher.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +24,9 @@ const text = {
   chips: {
     schedule: "TEST CHIP SCHEDULE",
     pricing: "TEST CHIP PRICING",
+    // FLU-108 removed the Classes quick reply (there's no Classes page yet).
+    // Kept here on purpose: the window must not show it, even if a
+    // dictionary still had it.
     classes: "TEST CHIP CLASSES",
   },
   privacy: {
@@ -241,11 +244,7 @@ describe("ChatWindow", () => {
   // it's an AI (the greeting no longer does). All text from the dictionary
   // (docs/DECISIONS.md, Languages), never from the AI.
   describe("greeting, AI notice and quick replies (C4, FLU-91)", () => {
-    const chipLabels = [
-      "TEST CHIP SCHEDULE",
-      "TEST CHIP PRICING",
-      "TEST CHIP CLASSES",
-    ];
+    const chipLabels = ["TEST CHIP SCHEDULE", "TEST CHIP PRICING"];
 
     // Is b after a in the page?
     function comesAfter(a: Node, b: Node) {
@@ -295,7 +294,22 @@ describe("ChatWindow", () => {
       );
     });
 
-    it("shows three quick replies under the greeting, as outlined Buttons with their dictionary labels", async () => {
+    // FLU-108: two quick replies, Schedule and Pricing. No Classes.
+    it("shows only two quick replies, Schedule and Pricing, with no Classes", async () => {
+      await renderChatWindow();
+      // Every button in the window except Close and Send is a quick reply.
+      const close = screen.getByRole("button", { name: "TEST CLOSE" });
+      const send = screen.getByRole("button", { name: "TEST SEND" });
+      const chips = screen
+        .getAllByRole("button")
+        .filter((button) => button !== close && button !== send);
+      expect(chips.map((chip) => chip.textContent)).toEqual(chipLabels);
+      expect(
+        screen.queryByRole("button", { name: "TEST CHIP CLASSES" }),
+      ).toBeNull();
+    });
+
+    it("shows the quick replies under the greeting, as outlined Buttons with their dictionary labels", async () => {
       await renderChatWindow();
       const greeting = screen.getByText("TEST GREETING");
       for (const label of chipLabels) {

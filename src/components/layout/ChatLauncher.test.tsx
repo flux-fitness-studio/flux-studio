@@ -3,7 +3,8 @@
 // with the mouse and the keyboard. Plus C2 (FLU-89): it only shows once a
 // health check says the answer engine is up. Plus C3 (FLU-90): a pill over the
 // top half of the Hero that shrinks into the circle where the Header turns
-// white, and its placement next to "View schedule".
+// white, and where it sits on the screen (bottom right corner on phones since
+// "View schedule" was removed, FLU-107 and FLU-108).
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -111,8 +112,9 @@ function expectLabelShown(launcher: HTMLElement) {
   const classes = [...label(launcher).classList];
   expect(classes).toContain("opacity-100");
   expect(classes).toContain("ml-2");
-  // A real width to grow into (max-width can be animated; width: auto can't).
-  expect(classes.some((name) => /^max-w-(?!0$)/.test(name))).toBe(true);
+  // A real width to grow into (max-width can be animated; width: auto can't):
+  // 224px, room for the longest label, "Chatea con Fluxbot" (209px, FLU-108).
+  expect(classes).toContain("max-w-56");
   expect(label(launcher).hasAttribute("aria-hidden")).toBe(false);
   expect(label(launcher).textContent).toBe("TEST LAUNCHER");
 }
@@ -258,7 +260,7 @@ describe("ChatLauncher", () => {
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  // C3 (FLU-90): a pill ("Chat with Flux") over the top half of the Hero, a
+  // C3 (FLU-90): a pill ("Chat with Fluxbot") over the top half of the Hero, a
   // 56px circle everywhere else, switching at the exact point where the Header
   // turns white (the Hero's top > -height / 2, shared with Header.tsx).
   describe("shape and placement (C3, FLU-90)", () => {
@@ -417,18 +419,19 @@ describe("ChatLauncher", () => {
       expect(row.contains("*:ease-out")).toBe(true);
     });
 
-    // Desktop: "View schedule" is 64px tall, 26px from the bottom, so its
-    // middle is 58px up. The launcher sits in a 56px-tall row 30px from the
-    // bottom (md:bottom-7.5 + h-14: middle at 30 + 28 = 58px), and both shapes
-    // are centred in that row (flex items-center). So the 48px pill and the
-    // 56px circle share the same middle, and the shrink never moves it.
-    // Phones: "View schedule" (48px tall, 26px up) ends 74px up. The row starts
-    // 96px up (bottom-24): a 22px gap, at least the 16px the ticket asks for.
+    // Phones (FLU-108): the floating "View schedule" button is gone
+    // (FLU-107), so the launcher no longer sits 96px up to leave room for it.
+    // It goes to the bottom right corner, 16px from the right and 16px from
+    // the bottom, and stays there as a pill and as a circle.
+    // Desktop doesn't change: 24px from the right, in a 56px-tall row 30px
+    // from the bottom (md:bottom-7.5 + h-14: middle 58px up). Both shapes are
+    // centred in that row (flex items-center), so the shrink never moves the
+    // launcher's middle.
     it.each([
       ["pill", 0, expectPill],
       ["circle", -600, expectCircle],
     ] as const)(
-      "as a %s, lines up with the middle of 'View schedule' on desktop and sits 16px+ above it on phones",
+      "as a %s, sits in the bottom right corner on phones, and in the same place as before on desktop",
       async (_, heroTop, expectShape) => {
         addHero(heroTop);
         await renderLauncher();
@@ -442,13 +445,16 @@ describe("ChatLauncher", () => {
           "items-center",
           "h-14", // 56px row: the circle fills it, the pill is centred in it
           "right-4", // phones: 16px from the right
-          "bottom-24", // phones: 96px up, 22px above "View schedule"
+          "bottom-4", // phones: 16px from the bottom, in the corner
           "md:right-6", // desktop: 24px from the right
-          "md:bottom-7.5", // desktop: middle 58px up, like "View schedule"
+          "md:bottom-7.5", // desktop: middle 58px up, as before
         ]) {
           expect(row.contains(name), `missing class ${name}`).toBe(true);
         }
-        expect(row.contains("bottom-20"), "old phone offset").toBe(false);
+        // The old phone offsets, left for "View schedule".
+        for (const old of ["bottom-24", "bottom-20"]) {
+          expect(row.contains(old), `old phone offset ${old}`).toBe(false);
+        }
       },
     );
   });
@@ -500,9 +506,9 @@ describe("ChatLauncher", () => {
     // Type a question first, in case Send is only enabled when there's one.
     await user.type(input, "When is spin?");
 
-    // Press Tab enough times to go round the whole window (close, the three
-    // quick replies (C4), input, Send, and back round through the page) and
-    // remember everything that got focus.
+    // Press Tab enough times to go round the whole window (close, the two
+    // quick replies (C4, FLU-108), input, Send, and back round through the
+    // page) and remember everything that got focus.
     const reached = new Set<Element | null>();
     for (let i = 0; i < 10; i++) {
       await user.tab();
@@ -516,11 +522,7 @@ describe("ChatLauncher", () => {
     expect(reached).toContain(
       screen.getByRole("button", { name: "TEST SEND" }),
     );
-    for (const chip of [
-      "TEST CHIP SCHEDULE",
-      "TEST CHIP PRICING",
-      "TEST CHIP CLASSES",
-    ]) {
+    for (const chip of ["TEST CHIP SCHEDULE", "TEST CHIP PRICING"]) {
       expect(reached).toContain(screen.getByRole("button", { name: chip }));
     }
   });

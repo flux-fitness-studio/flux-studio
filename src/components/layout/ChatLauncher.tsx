@@ -1,10 +1,10 @@
 "use client";
-// ChatLauncher: the floating "Chat with Flux" button, on every page (FLU-84,
+// ChatLauncher: the floating "Chat with Fluxbot" button, on every page (FLU-84,
 // Track C: C1). Clicking it opens the chat window (ChatWindow).
 // - Two shapes (C3, FLU-90), switching where the Header turns white
 //   (useOverHero.ts, shared with Header.tsx):
 //   - Over the top half of the Hero, with the chat closed: a pill with the
-//     chat bubble icon and the dictionary label ("Chat with Flux").
+//     chat bubble icon and the dictionary label ("Chat with Fluxbot").
 //   - Everywhere else (past half the Hero, while the chat is open, or on pages
 //     without a Hero): a round 56px button with just the icon. The label is
 //     its aria-label, for screen readers.
@@ -22,9 +22,9 @@
 //   don't lose their place.
 // - Placement: bottom right, in a 56px-tall row that centres both shapes on
 //   the same line, so the shrink never moves the launcher's middle.
-//   - Phones: 16px from the right, 96px from the bottom. That left room for
-//     the old floating "View schedule" button (removed in FLU-107); FLU-108
-//     moves the launcher down.
+//   - Phones: the bottom right corner, 16px from the right and 16px from the
+//     bottom (FLU-108). It used to sit 96px up to leave room for the floating
+//     "View schedule" button, which FLU-107 removed.
 //   - Desktop: 24px from the right and 30px from the bottom.
 // - Only shows once the answer engine says it's up (C2, FLU-89): a health
 //   check runs once when the page loads (src/lib/chatHealth.ts). Until it
@@ -135,7 +135,7 @@ export function ChatLauncher({
     <>
       <div
         ref={wrapperRef}
-        className="fixed right-4 bottom-24 z-20 flex h-14 items-center *:duration-700 *:ease-out md:right-6 md:bottom-7.5"
+        className="fixed right-4 bottom-4 z-20 flex h-14 items-center *:duration-700 *:ease-out md:right-6 md:bottom-7.5"
       >
         <Button
           ref={launcherRef}
@@ -167,13 +167,14 @@ export function ChatLauncher({
           </svg>
           {/* The label: always here, folded away in the circle. max-w: a real
               width to shrink from (width: auto can't be animated); it fits the
-              longest label (ES, 172px at 15px; 176px here). Folded, it's
+              longest label ("Chatea con Fluxbot", 209px at 15px; 224px here,
+              FLU-108). Folded, it's
               hidden from screen readers too: the aria-label names the button
               then. */}
           <span
             aria-hidden={pill ? undefined : true}
             className={`overflow-hidden whitespace-nowrap transition-all duration-700 ease-out motion-reduce:transition-none ${
-              pill ? "ml-2 max-w-44 opacity-100" : "ml-0 max-w-0 opacity-0"
+              pill ? "ml-2 max-w-56 opacity-100" : "ml-0 max-w-0 opacity-0"
             }`}
           >
             {text.launcher}
