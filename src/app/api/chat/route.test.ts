@@ -13,6 +13,31 @@ const { saveChatLog } = vi.hoisted(() => ({ saveChatLog: vi.fn() }));
 vi.mock("@/lib/chatLog", () => ({ saveChatLog }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => ({})) }));
 
+// A fake content search, so tests never call the AI Gateway or the database
+// (FLU-99). Every test starts with it finding the two rows below.
+const { searchContent } = vi.hoisted(() => ({ searchContent: vi.fn() }));
+vi.mock("@/lib/searchContent", () => ({ searchContent }));
+const foundRows = [
+  {
+    id: 11,
+    source_id: "faq-1",
+    source_type: "faq",
+    language: "en",
+    title: "TEST FAQ TITLE",
+    content: "TEST FAQ CONTENT",
+    similarity: 0.82,
+  },
+  {
+    id: 12,
+    source_id: "studio",
+    source_type: "studio",
+    language: "es",
+    title: null,
+    content: "TEST STUDIO CONTENT",
+    similarity: 0.61,
+  },
+];
+
 // Fake limit checks and spend tracking, so tests never touch the database
 // (FLU-87). The real messages and cost estimate are kept.
 const { checkLimits, recordSpend } = vi.hoisted(() => ({
@@ -45,8 +70,10 @@ function askRaw(body: string) {
   });
 }
 
-// Every test starts with the AI answering and saving working.
+// Every test starts with the search, the AI answering and saving working.
 beforeEach(() => {
+  searchContent.mockReset();
+  searchContent.mockResolvedValue(foundRows);
   generateText.mockReset();
   generateText.mockResolvedValue({
     text: "We open at 6am.",
@@ -151,7 +178,7 @@ describe("POST /api/chat saving to chat_log", () => {
       pageLanguage: "es",
       question: "When is Bike & Beats?",
       answer: "We open at 6am.",
-      embeddingIds: [],
+      embeddingIds: [11, 12], // the rows the search found (FLU-99)
       model: "google/gemini-2.5-flash-lite",
     });
   });
@@ -271,11 +298,72 @@ describe("POST /api/chat usage limits", () => {
   });
 });
 
-// TODO (FLU-99), Step 4: fake searchContent the way saveChatLog is faked above.
-// The older test that expects embeddingIds: [] will need your fake rows' ids.
+// FLU-99: the AI answers from the content the search found, not from guesses.
 describe("POST /api/chat answering from our content", () => {
-  it.todo("gives the AI the content the search found, and the question");
-  it.todo("keeps the question out of the instructions");
-  it.todo("saves the ids of the rows it used to chat_log");
-  it.todo("returns an error without calling the AI when the search fails");
+  // What the route gave the AI.
+  function sentToAi() {
+    expect(generateText).toHaveBeenCalledTimes(1);
+    return generateText.mock.calls[0][0] as {
+      model: string;
+      instructions: string;
+      prompt: string;
+    };
+  }
+
+  it("gives the AI the content the search found, and the question", async () => {
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(searchContent).toHaveBeenCalledWith(
+      expect.anything(),
+      "TEST QUESTION",
+    );
+    const { model, prompt } = sentToAi();
+    expect(model).toBe("google/gemini-2.5-flash-lite");
+    for (const text of [
+      "TEST FAQ TITLE",
+      "TEST FAQ CONTENT",
+      "TEST STUDIO CONTENT",
+    ]) {
+      expect(prompt).toContain(text);
+    }
+    // The facts first, then the question.
+    expect(prompt.indexOf("TEST FAQ CONTENT")).toBeLessThan(
+      prompt.indexOf("TEST QUESTION"),
+    );
+  });
+
+  // A visitor can't rewrite our rules by typing them into the chat.
+  it("keeps the question out of the instructions", async () => {
+    await POST(ask({ question: "TEST IGNORE YOUR RULES", pageLanguage: "en" }));
+    const { instructions, prompt } = sentToAi();
+    expect(instructions).not.toBe("");
+    expect(instructions).not.toContain("TEST IGNORE YOUR RULES");
+    expect(prompt).toContain("TEST IGNORE YOUR RULES");
+  });
+
+  it("saves the ids of the rows it used to chat_log", async () => {
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(saveChatLog).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ embeddingIds: [11, 12] }),
+    );
+  });
+
+  // Without facts the AI would guess, so it isn't asked at all.
+  it("returns an error without calling the AI when the search fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    searchContent.mockRejectedValue(new Error("TEST SEARCH FAILED"));
+    const res = await POST(
+      ask({ question: "TEST QUESTION", pageLanguage: "en" }),
+    );
+    expect(res.status).toBe(500);
+    expect(generateText).not.toHaveBeenCalled();
+    expect(saveChatLog).not.toHaveBeenCalled();
+  });
+
+  // A refused question costs nothing: not even the search's embedding.
+  it("doesn't search when the visitor is over the limit", async () => {
+    checkLimits.mockResolvedValue({ allowed: false, reason: "visitor_limit" });
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(searchContent).not.toHaveBeenCalled();
+  });
 });
