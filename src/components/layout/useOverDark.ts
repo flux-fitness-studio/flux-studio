@@ -1,11 +1,10 @@
 // useOverDark: is there a dark section behind this floating button right now?
-// Used by the buttons that float over the page ("View schedule" in
-// FloatingButton, "Chat with Flux" in ChatLauncher), so they can be white over
-// dark sections and photos and black over light ones.
+// Used by the button that floats over the page (ChatLauncher), so it can be
+// white over dark sections and photos and black over light ones.
 // - Mark anything dark with data-dark (e.g. the Hero)
 // - Checks again whenever the page scrolls, the window changes size, or the
 //   page changes under it (moving to another page)
-// Tests: FloatingButton.test.tsx and ChatLauncher.test.tsx
+// Tests: ChatLauncher.test.tsx
 
 import { RefObject, useCallback, useSyncExternalStore } from "react";
 

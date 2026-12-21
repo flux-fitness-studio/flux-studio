@@ -9,7 +9,7 @@ import es from "@/dictionaries/es.json";
 export const locales = ["en", "es"];
 
 // The shape of a dictionary (its keys), taken from en.json. TypeScript uses it
-// to catch typos like dict.hero.ctaa.
+// to catch typos like dict.header.pricess.
 export type Dictionary = typeof en;
 
 // True for "en" and "es", false for anything else (like "fr").

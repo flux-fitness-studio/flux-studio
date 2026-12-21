@@ -37,13 +37,13 @@ describe("Hero", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.className).toContain("md:text-heading-hero-lg");
   });
-  it("is marked as dark, so the floating button turns white over it", () => {
+  it("is marked as dark, so the chat button turns white over it", () => {
     const { container } = render(<Hero dict={en.hero} image={image} />);
     expect(container.querySelector("section")?.hasAttribute("data-dark")).toBe(
       true,
     );
   });
-  it("leaves the Book a class button to FloatingButton", () => {
+  it("has no button of its own (Join Flux is in the Header)", () => {
     render(<Hero dict={en.hero} image={image} />);
     expect(screen.queryByRole("link")).toBeNull();
   });

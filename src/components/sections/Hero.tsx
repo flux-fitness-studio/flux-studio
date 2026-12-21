@@ -4,8 +4,8 @@
 //   Spanish on both languages)
 // - No tagline for now (it didn't look right). The text stays in the
 //   dictionaries as hero.tagline in case we bring it back.
-// - The main button ("Book a class") is FloatingButton, in components/layout.
-//   data-dark tells it this section is dark.
+// - No button here: the main button ("Join Flux") is in the Header.
+// - data-dark tells the chat button this section is dark.
 // Tests to write first: Hero.test.tsx
 
 import Image from "next/image";

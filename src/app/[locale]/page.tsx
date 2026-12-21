@@ -9,7 +9,6 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FloatingButton } from "@/components/layout/FloatingButton";
 import { About } from "@/components/sections/About";
 import { Classes } from "@/components/sections/Classes";
 import { Coaches } from "@/components/sections/Coaches";
@@ -23,7 +22,6 @@ import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
-import { fitcoScheduleUrl } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -80,7 +78,6 @@ export default async function HomePage({ params }: HomePageProps) {
           alt: dict.hero.imageAlt,
         }}
       />
-      <FloatingButton href={fitcoScheduleUrl} label={dict.hero.cta} />
       <Video
         src="/videos/landing-class.mp4"
         poster="/images/landing-class-poster.webp"

@@ -13,8 +13,8 @@
 //   the page and folds away (width, fade, gap) instead of vanishing, and the
 //   button's width follows it. Its own padding, height and colour take 700ms
 //   too (*:duration-700 on the row, over Button's 200ms).
-// - White over dark sections and photos, black over light ones, like "View
-//   schedule" (useOverDark.ts)
+// - White over dark sections and photos, black over light ones
+//   (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
 //   a visitor opens it (lazy loading, docs/ROADMAP.md, Phase 2 chat). Never
 //   import ChatWindow statically, here or anywhere else.
@@ -22,11 +22,10 @@
 //   don't lose their place.
 // - Placement: bottom right, in a 56px-tall row that centres both shapes on
 //   the same line, so the shrink never moves the launcher's middle.
-//   - Phones: 16px from the right, 96px from the bottom: 22px above "View
-//     schedule" (which ends 74px up).
-//   - Desktop: 24px from the right and 30px from the bottom, so the row's
-//     middle lines up with the middle of "View schedule" (64px tall, 26px from
-//     the bottom: both middles are 58px up).
+//   - Phones: 16px from the right, 96px from the bottom. That left room for
+//     the old floating "View schedule" button (removed in FLU-107); FLU-108
+//     moves the launcher down.
+//   - Desktop: 24px from the right and 30px from the bottom.
 // - Only shows once the answer engine says it's up (C2, FLU-89): a health
 //   check runs once when the page loads (src/lib/chatHealth.ts). Until it
 //   answers, and if the engine is down, slow or broken, nothing renders: no
@@ -74,8 +73,7 @@ export function ChatLauncher({
   const [healthy, setHealthy] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  // Same color switching as "View schedule": white over dark sections, black
-  // over light ones (useOverDark.ts).
+  // White over dark sections, black over light ones (useOverDark.ts).
   const overDark = useOverDark(wrapperRef);
   // In the top half of the Hero? (useOverHero.ts, same point as the Header.)
   // On the server it doesn't matter: the launcher only shows once the health

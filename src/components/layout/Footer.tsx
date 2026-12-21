@@ -21,9 +21,9 @@
 // description. The layout gets the
 // year from a small cached function (see FLU-40), because new Date() on its
 // own stops Next.js from pre-building the pages.
-// Because of FloatingButton (the "Book a class" button that floats over every section):
+// Because of the chat button (ChatLauncher), which floats over every section:
 // - Leave empty space at the bottom (about 120px), so the button doesn't cover the
-//   last line. It's up to 64px tall and sits 26px above the bottom of the screen.
+//   last line.
 // - No data-dark: the Footer is light, so the button stays black over it.
 // Tests to write first: Footer.test.tsx
 
@@ -69,7 +69,7 @@ export function Footer({ dict, locale, year, description }: FooterProps) {
           {/* Logo + description. Smaller and softer than body text, like
               BLOK's (black at 70% still passes contrast on sand). max-w-sm
               (384px, about a third of the 1200px content) keeps it in the
-              left third, like BLOK's, clear of the floating button. */}
+              left third, like BLOK's, clear of the chat button. */}
           <div>
             <Image
               src="/flux-logo-black.svg"
