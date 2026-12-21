@@ -110,7 +110,7 @@ export function Video({ src, poster, labels }: VideoProps) {
           it from filling the whole width.
           h-[340px] (phones, almost square) and h-[670px] (desktop), like the BLOK site.
           Set heights save the space before the video loads, so the page doesn't jump.
-          data-dark: tells FloatingButton to be white over it. */}
+          data-dark: tells the chat button to be white over it. */}
       <div
         data-dark
         className="relative h-[340px] w-full overflow-hidden bg-brand-black md:h-[670px]"

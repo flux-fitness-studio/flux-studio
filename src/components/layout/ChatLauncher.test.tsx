@@ -142,8 +142,8 @@ describe("ChatLauncher", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  // Same color switching as "View schedule" (FloatingButton): white over dark
-  // sections and photos, black over light ones.
+  // Color switching (useOverDark.ts): white over dark sections and photos,
+  // black over light ones.
   describe("color", () => {
     // Adds a fake dark section and says where it is on the screen. jsdom
     // doesn't do layout, so every real position would be 0.
@@ -200,6 +200,20 @@ describe("ChatLauncher", () => {
       addDarkSection(0, 800, 0, 600); // ends at x = 600; the launcher's middle is 1228
       await renderLauncher();
       expect(getLauncher().className).toContain("bg-brand-black");
+    });
+
+    // The middle of the launcher (y = 742) decides, not its edges: it sits
+    // from 714 to 770, so both of these dark sections end behind it.
+    it("is black when the dark section ends just above its middle", async () => {
+      addDarkSection(0, 737);
+      await renderLauncher();
+      expect(getLauncher().className).toContain("bg-brand-black");
+    });
+
+    it("is white when the dark section ends just below its middle", async () => {
+      addDarkSection(0, 747);
+      await renderLauncher();
+      expect(getLauncher().className).toContain("bg-brand-white/90");
     });
 
     it("changes color when the page scrolls", async () => {
