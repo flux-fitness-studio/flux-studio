@@ -186,6 +186,16 @@ describe("HomePage", () => {
     screen.getByText("TEST QUESTION");
   });
 
+  // FLU-109: the closing band comes back, after the FAQ.
+  it("ends with the Call to Action, after the FAQ", async () => {
+    await renderPage("es");
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    const callToAction = screen.getByText(es.callToAction.title);
+    expect(faq.compareDocumentPosition(callToAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it("gives the FAQ its title from the dictionary", async () => {
     await renderPage("es");
     screen.getByRole("heading", { level: 2, name: es.faq.title });

@@ -98,8 +98,15 @@ rules added 2026-11-28):
 - **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
   and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
-  hover. (No secondary button appears on dark backgrounds in the mock-up; if
-  needed later, style to be decided by the team.)
+  hover
+- **Secondary on dark backgrounds / photos** (decided 2026-12-21, FLU-110): 2px
+  white outline, white text, no fill; sand background with black text on hover,
+  white keyboard focus ring
+- **Small (`size="small"`, nav bar):** 44px tall (`min-h-11`) with 20px side
+  padding (`px-5`). Used for Join Flux: white outline over the Hero (so it
+  doesn't look like the white chat pill), then solid black with white text on
+  the white nav bar, like the chat circle (a thin black outline looked weak
+  there, 2026-12-21).
 - Cormorant Garamond bold, 15px, all caps, letter spacing 0.16em
   (`tracking-button`)
 - Keyboard focus: handled site-wide (see below), with primary buttons

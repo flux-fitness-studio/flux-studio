@@ -10,6 +10,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { About } from "@/components/sections/About";
+import { CallToAction } from "@/components/sections/CallToAction";
 import { Classes } from "@/components/sections/Classes";
 import { Coaches } from "@/components/sections/Coaches";
 import { Faq } from "@/components/sections/Faq";
@@ -91,6 +92,7 @@ export default async function HomePage({ params }: HomePageProps) {
       {/* No Coaches heading published yet (null): leave the section out. */}
       {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
       <Faq dict={dict.faq} items={faq} />
+      <CallToAction dict={dict.callToAction} />
     </main>
   );
 }
