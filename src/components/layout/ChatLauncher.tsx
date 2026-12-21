@@ -22,9 +22,9 @@
 //   don't lose their place.
 // - Placement: bottom right, in a 56px-tall row that centres both shapes on
 //   the same line, so the shrink never moves the launcher's middle.
-//   - Phones: 16px from the right, 96px from the bottom. That left room for
-//     the old floating "View schedule" button (removed in FLU-107); FLU-108
-//     moves the launcher down.
+//   - Phones: the bottom right corner, 16px from the right and 16px from the
+//     bottom (FLU-108). It used to sit 96px up to leave room for the floating
+//     "View schedule" button, which FLU-107 removed.
 //   - Desktop: 24px from the right and 30px from the bottom.
 // - Only shows once the answer engine says it's up (C2, FLU-89): a health
 //   check runs once when the page loads (src/lib/chatHealth.ts). Until it
@@ -135,7 +135,7 @@ export function ChatLauncher({
     <>
       <div
         ref={wrapperRef}
-        className="fixed right-4 bottom-24 z-20 flex h-14 items-center *:duration-700 *:ease-out md:right-6 md:bottom-7.5"
+        className="fixed right-4 bottom-4 z-20 flex h-14 items-center *:duration-700 *:ease-out md:right-6 md:bottom-7.5"
       >
         <Button
           ref={launcherRef}
