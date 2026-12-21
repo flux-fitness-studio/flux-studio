@@ -69,20 +69,19 @@
     "playVideo": "Play video"
   },
   "chat": {
-    "launcher": "Chat with Flux",
-    "title": "Chat with Flux",
+    "launcher": "Chat with Fluxbot",
+    "title": "Chat with Fluxbot",
     "close": "Close chat",
     "placeholder": "Ask a question…",
     "send": "Send",
     "thinking": "Thinking…",
     "error": "Sorry, something went wrong. Please try again.",
     "limit": "You've asked a lot of questions in a short time. Please wait a moment and try again.",
-    "greeting": "Hi! 👋 Ask me anything about Flux",
+    "greeting": "Hi! 👋 Ask me anything about Flux and fitness",
     "aiNotice": "AI can make mistakes. Check important info.",
     "chips": {
       "schedule": "Schedule",
-      "pricing": "Pricing",
-      "classes": "Classes"
+      "pricing": "Pricing"
     },
     "privacy": {
       "saved": "Saved for 90 days",

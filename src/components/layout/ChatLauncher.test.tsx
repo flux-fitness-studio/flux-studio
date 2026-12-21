@@ -112,8 +112,9 @@ function expectLabelShown(launcher: HTMLElement) {
   const classes = [...label(launcher).classList];
   expect(classes).toContain("opacity-100");
   expect(classes).toContain("ml-2");
-  // A real width to grow into (max-width can be animated; width: auto can't).
-  expect(classes.some((name) => /^max-w-(?!0$)/.test(name))).toBe(true);
+  // A real width to grow into (max-width can be animated; width: auto can't):
+  // 224px, room for the longest label, "Chatea con Fluxbot" (209px, FLU-108).
+  expect(classes).toContain("max-w-56");
   expect(label(launcher).hasAttribute("aria-hidden")).toBe(false);
   expect(label(launcher).textContent).toBe("TEST LAUNCHER");
 }
@@ -259,7 +260,7 @@ describe("ChatLauncher", () => {
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  // C3 (FLU-90): a pill ("Chat with Flux") over the top half of the Hero, a
+  // C3 (FLU-90): a pill ("Chat with Fluxbot") over the top half of the Hero, a
   // 56px circle everywhere else, switching at the exact point where the Header
   // turns white (the Hero's top > -height / 2, shared with Header.tsx).
   describe("shape and placement (C3, FLU-90)", () => {
@@ -505,9 +506,9 @@ describe("ChatLauncher", () => {
     // Type a question first, in case Send is only enabled when there's one.
     await user.type(input, "When is spin?");
 
-    // Press Tab enough times to go round the whole window (close, the three
-    // quick replies (C4), input, Send, and back round through the page) and
-    // remember everything that got focus.
+    // Press Tab enough times to go round the whole window (close, the two
+    // quick replies (C4, FLU-108), input, Send, and back round through the
+    // page) and remember everything that got focus.
     const reached = new Set<Element | null>();
     for (let i = 0; i < 10; i++) {
       await user.tab();
@@ -521,11 +522,7 @@ describe("ChatLauncher", () => {
     expect(reached).toContain(
       screen.getByRole("button", { name: "TEST SEND" }),
     );
-    for (const chip of [
-      "TEST CHIP SCHEDULE",
-      "TEST CHIP PRICING",
-      "TEST CHIP CLASSES",
-    ]) {
+    for (const chip of ["TEST CHIP SCHEDULE", "TEST CHIP PRICING"]) {
       expect(reached).toContain(screen.getByRole("button", { name: chip }));
     }
   });
