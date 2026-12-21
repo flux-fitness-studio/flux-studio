@@ -71,7 +71,16 @@ export default async function LocaleLayout({
       className={`${headingFont.variable} ${bodyFont.variable}`}
     >
       <body>
-        <Header locale={locale} pricesLabel={dict.header.prices} />
+        <Header
+          locale={locale}
+          scheduleLabel={dict.header.schedule}
+          pricesLabel={dict.header.prices}
+          joinLabel={dict.header.join}
+          menuLabels={{
+            open: dict.header.openMenu,
+            close: dict.header.closeMenu,
+          }}
+        />
         {children}
         <Footer
           dict={dict.footer}

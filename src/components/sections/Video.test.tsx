@@ -47,7 +47,7 @@ describe("Video", () => {
     expect(video?.getAttribute("src")).toBe(src);
   });
 
-  it("is marked as dark, so the floating button turns white over it", () => {
+  it("is marked as dark, so the chat button turns white over it", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const video = container.querySelector("video");
     expect(video?.closest("[data-dark]")).not.toBeNull();

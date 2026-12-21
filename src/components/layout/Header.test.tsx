@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
-import { fitcoPackagesUrl } from "@/lib/site";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { Header } from "./Header";
 
+const menuLabels = { open: "Open menu", close: "Close menu" };
+
 // Adds a fake Hero and says where it is on the screen. jsdom doesnt do
-// layout, so every real position would be 0 (same trick as FloatingButton.test.tsx)
+// layout, so every real position would be 0 (same trick as ChatLauncher.test.tsx)
 function addHero(top: number) {
   const hero = document.createElement("section");
   hero.setAttribute("data-hero", "");
@@ -24,6 +27,18 @@ function scroll() {
   });
 }
 
+function renderWithFakeLabels() {
+  return render(
+    <Header
+      locale="en"
+      scheduleLabel="TEST SCHEDULE"
+      pricesLabel="TEST PRICES"
+      joinLabel="TEST JOIN"
+      menuLabels={menuLabels}
+    />,
+  );
+}
+
 describe("Header", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -33,46 +48,126 @@ describe("Header", () => {
   });
 
   it("shows the logo linking to the home page in the current language", () => {
-    render(<Header locale="es" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="es"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     const logo = screen.getByRole("link", { name: "Flux Fitness Studio" });
     expect(logo.getAttribute("href")).toBe("/es");
   });
   it("turns white halfway down the Hero", () => {
     const place = addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     place(-400);
     scroll();
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
   it("turns clear again when scrolling back up", () => {
     const place = addHero(-400);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     place(-100);
     scroll();
     expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
   it("is white on a page without a Hero", () => {
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
-  it("links to the Fitco prices page in a new tab, next to the toggle", () => {
-    render(<Header locale="es" pricesLabel="Precios" />);
-    const prices = screen.getByRole("link", { name: "Precios" });
-    expect(prices.getAttribute("href")).toBe(fitcoPackagesUrl);
-    expect(prices.getAttribute("target")).toBe("_blank");
-    expect(prices.getAttribute("rel")).toBe("noopener noreferrer");
+  // The Fitco links (FLU-107). Fake text, so a label typed straight into the
+  // component can't pass.
+  it.each([
+    ["Schedule", "TEST SCHEDULE", fitcoScheduleUrl],
+    ["Prices", "TEST PRICES", fitcoPackagesUrl],
+    ["Join Flux", "TEST JOIN", fitcoPackagesUrl],
+  ])("%s opens its Fitco page in a new tab", (_name, label, url) => {
+    renderWithFakeLabels();
+    const link = screen.getByRole("link", { name: label });
+    expect(link.getAttribute("href")).toBe(url);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+  it("has Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+    renderWithFakeLabels();
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(button);
+    // The menu's own wrapper, so the desktop row doesn't count.
+    const menu = within(button.parentElement as HTMLElement);
+    const links = menu.getAllByRole("link").map((link) => link.textContent);
+    expect(links).toEqual(["TEST SCHEDULE", "TEST PRICES", "EN", "ES"]);
+  });
+  it("shows Join Flux as a white button over the Hero and a black one after it", () => {
+    const place = addHero(0);
+    renderWithFakeLabels();
+    const join = screen.getByRole("link", { name: "TEST JOIN" });
+    expect(join.className).toContain("bg-brand-white/90");
+    place(-400);
+    scroll();
+    expect(join.className).toContain("bg-brand-black");
   });
   it("shows the language toggle", () => {
-    render(<Header locale="es" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="es"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     screen.getByRole("link", { name: "ES", current: "page" });
   });
   it("is clear at the top of the Hero", () => {
     addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
   it("turns clear when the Hero appears without a scroll", async () => {
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     await act(async () => {
       addHero(0);
     });
@@ -80,7 +175,15 @@ describe("Header", () => {
   });
   it("turns white when the Hero goes away without a scroll", async () => {
     addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     await act(async () => {
       document.querySelector("[data-hero]")?.remove();
     });

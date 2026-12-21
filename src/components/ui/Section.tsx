@@ -1,8 +1,8 @@
 // Section: wraps every landing page section so spacing, width, and backgrounds
 // stay the same everywhere.
 // - Background: white (the default), sand, or black
-// - Black sections are marked with data-dark, so the floating "Book a class"
-//   button (FloatingButton) turns white over them
+// - Black sections are marked with data-dark, so the floating chat button
+//   (ChatLauncher) turns white over them
 // - An optional id, so in-page links work (e.g. /en#classes)
 // Tests to write first: Section.test.tsx
 
