@@ -70,10 +70,17 @@ describe("MobileMenu", () => {
     );
   });
 
-  it("closes when a link in it is chosen", async () => {
+  // The link goes away with the menu, so focus has to go somewhere: a visitor
+  // coming back from Fitco's tab would otherwise lose their place.
+  it("closes when a link in it is chosen and puts focus back on the button", async () => {
     const user = await openMenu();
-    await user.click(screen.getByRole("link", { name: "TEST LINK" }));
+    await user.tab(); // from the button to the link
+    await user.keyboard("{Enter}");
+
     expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "TEST OPEN" }),
+    );
   });
 
   it("stays open when something that isn't a link is clicked", async () => {

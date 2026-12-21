@@ -46,7 +46,10 @@ export function MobileMenu({ labels, children }: MobileMenuProps) {
 
   // A click anywhere in the card comes through here; only links close it.
   function closeOnLink(event: React.MouseEvent) {
-    if ((event.target as HTMLElement).closest("a")) setOpen(false);
+    if (!(event.target as HTMLElement).closest("a")) return;
+    setOpen(false);
+    // The link goes away with the card, so back to the button, like Escape.
+    buttonRef.current?.focus();
   }
 
   return (
