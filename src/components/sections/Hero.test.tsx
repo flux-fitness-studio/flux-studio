@@ -56,22 +56,6 @@ describe("Hero", () => {
     const photo = screen.getByRole("img", { name: image.alt });
     expect(photo.getAttribute("fetchpriority")).toBe("high");
   });
-  // Phones aim the photo at the woman, wider screens at both people. When the
-  // window crosses 768px (resizing it, or turning a phone sideways), the photo
-  // glides to its new spot instead of jumping (12-21). Not for visitors who
-  // asked their device for less motion.
-  it("glides the photo to its new spot when the layout switches, except with reduced motion", () => {
-    render(<Hero dict={en.hero} image={image} />);
-    const classes = screen.getByRole("img", { name: image.alt }).classList;
-    for (const name of [
-      "transition-[object-position]",
-      "duration-700",
-      "ease-in-out",
-      "motion-reduce:transition-none",
-    ]) {
-      expect(classes.contains(name), `missing class ${name}`).toBe(true);
-    }
-  });
   it("is black, not gray, while the photo loads", () => {
     const { container } = render(<Hero dict={en.hero} image={image} />);
     const section = container.querySelector("section");

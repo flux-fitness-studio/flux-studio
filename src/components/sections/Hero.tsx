@@ -37,10 +37,7 @@ export function Hero({ dict, image }: HeroProps) {
           142% of the screen height wide. 100vw alone would load one too small (blurry).
           fetchPriority: tells the browser to load this before other things, like the video.
           object-[35%_20%]: phones show the person on the left.
-          md:object-[center_24%]: wider screens show both, with their heads in view.
-          transition: when the window crosses 768px (resizing it, or turning a phone
-          sideways), the photo glides to its new spot over 0.7s instead of jumping.
-          Not for visitors who asked their device for less motion. */}
+          md:object-[center_24%]: wider screens show both, with their heads in view. */}
       <Image
         src={image.src}
         alt={image.alt}
@@ -48,7 +45,7 @@ export function Hero({ dict, image }: HeroProps) {
         loading="eager"
         fetchPriority="high"
         sizes="(min-width: 768px) max(100vw, 142lvh), calc(142lvh + 170px)"
-        className="object-cover object-[35%_20%] transition-[object-position] duration-700 ease-in-out motion-reduce:transition-none md:object-[center_24%]"
+        className="object-cover object-[35%_20%] md:object-[center_24%]"
       />
       {/* Dark overlay so the white text is readable on the photo. */}
       <div className="absolute inset-0 bg-brand-black/55" />
