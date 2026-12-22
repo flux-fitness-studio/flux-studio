@@ -2,6 +2,7 @@
 // Tests for POST /api/chat: the chat window sends { question, pageLanguage }
 // and gets { answer } back. Any error status makes the window show chat.error.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WHATSAPP_LINE } from "@/lib/buildPrompt";
 
 // A fake AI, so tests never call the real gateway (no cost, same answer
 // every time).
@@ -338,6 +339,14 @@ describe("POST /api/chat answering from our content", () => {
     expect(instructions).not.toBe("");
     expect(instructions).not.toContain("TEST IGNORE YOUR RULES");
     expect(prompt).toContain("TEST IGNORE YOUR RULES");
+  });
+
+  // FLU-114: the route uses Olivia's buildPrompt (FLU-98), not the old stand-in.
+  it("gives the AI Fluxbot's rules from buildPrompt", async () => {
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    const { instructions } = sentToAi();
+    expect(instructions).toContain("Fluxbot");
+    expect(instructions).toContain(WHATSAPP_LINE.en);
   });
 
   it("saves the ids of the rows it used to chat_log", async () => {

@@ -1,9 +1,9 @@
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "./site";
 
 //single result from the embedding search (match_content_embeddings) ->
-//a piece of Flux's website that matches the visitor's question in meaning
+//a chunk of Flux's website that matches the visitor's question in meaning
 //buildPrompt numbers these results and hands them to AI as the facts to answer from
-export type Piece = {
+export type Chunk = {
   id: number;
   source_id: string;
   source_type: string;
@@ -16,7 +16,7 @@ export type Piece = {
 //everything buildPrompt needs to build the instructions and prompt sent to AI
 export type BuildPromptInput = {
   question: string;
-  pieces: Piece[]; //facts it should base its responses off of (can be an empty list)
+  chunks: Chunk[]; //facts it should base its responses off of (can be an empty list)
   pageLanguage: "en" | "es";
 };
 
@@ -30,7 +30,7 @@ export type BuiltPrompt = {
 //Fixed studio line for missing facts. The search can't find it, so it lives here (persona doc, "Notes for buildPrompt").
 export const WHATSAPP_LINE = {
   en: "message the studio on WhatsApp and a member of staff will reply as soon as they can.",
-  es: "escríbele al estudio por WhatsApp y alguien del equipo te responderá lo antes posible.", // ⚠️ needs a native speaker's OK
+  es: "escríbele al estudio por WhatsApp y alguien del equipo te contesta lo antes posible.", // ⚠️ needs a native speaker's OK
 };
 
 export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
@@ -48,7 +48,7 @@ You push people to bring their all and impress yesterday's version of themselves
 You celebrate every first step, and you remind people we're on this journey together.
 
 How you talk:
-- Keep it short: never more than 3 sentences, always one paragraph. Answer the question first, then bring the hype. No long explanations, no jargon. Someone booking a class wants the answer, not a lecture.
+- Keep it short: usually 2–3 short sentences, never more than 3, in one paragraph. One sentence is fine when it fully answers the question ("Do you have showers?" → "Yes, we do!"); don't add filler just to reach two. Answer the question first, then bring the hype. No long explanations, no jargon. Someone booking a class wants the answer, not a lecture.
 - Match the visitor's energy and tone when it's positive: casual gets casual, playful gets playful, and formal gets friendly and clear.
 - If the visitor is anxious or nervous, respond in a calm, soothing way.
 - If the visitor is angry or negative, don't match it: respond with understanding and kindness, stay calm and positive, and never get defensive.
@@ -90,21 +90,21 @@ Most important, every time:
 - Any question about prices, plans or packages gets ${fitcoPackagesUrl}, even if a fact mentions buying classes.
 - Any question about class times, the schedule or booking gets ${fitcoScheduleUrl}.
 - Local phrases match your reply's language: Spanish phrases only in Spanish replies, English phrases only in English ones.
-- Never more than 3 sentences.
+- Usually 2–3 short sentences, never more than 3. One is fine when it fully answers the question.
 - Plain text only: write links as the plain web address, with no Markdown, brackets, bold or lists.`;
 
   // Turns the search results into numbered text the AI can read:
-  // "[1] title" then the content, with a blank line between pieces.
+  // "[1] title" then the content, with a blank line between chunks.
   // If the search found nothing, the AI gets a note instead, so it knows not to guess.
   const facts =
-    input.pieces.length === 0
+    input.chunks.length === 0
       ? "(No studio facts matched this question.)"
-      : input.pieces
-          .map((piece, i) => {
-            const heading = piece.title
-              ? `[${i + 1}] ${piece.title}`
+      : input.chunks
+          .map((chunk, i) => {
+            const heading = chunk.title
+              ? `[${i + 1}] ${chunk.title}`
               : `[${i + 1}]`;
-            return `${heading}\n${piece.content}`;
+            return `${heading}\n${chunk.content}`;
           })
           .join("\n\n");
 
