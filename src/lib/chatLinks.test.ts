@@ -1,7 +1,7 @@
 // Unit tests for the link codes in Fluxbot's answers (FLU-115): splitting an
 // answer into text and codes, and where each code links to.
 import { describe, expect, it } from "vitest";
-import { linkHref, splitAnswer, whatsappUrlFor } from "./chatLinks";
+import { linkHref, splitAnswer } from "./chatLinks";
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "./site";
 
 describe("splitAnswer", () => {
@@ -42,14 +42,6 @@ describe("splitAnswer", () => {
 
   it("gives nothing for an empty answer", () => {
     expect(splitAnswer("")).toEqual([]);
-  });
-});
-
-describe("whatsappUrlFor", () => {
-  it("builds a wa.me link from the phone's digits only", () => {
-    expect(whatsappUrlFor("+52 954 127 3792")).toBe(
-      "https://wa.me/529541273792",
-    );
   });
 });
 

@@ -23,7 +23,7 @@ import { Section } from "@/components/ui/Section";
 import type { Dictionary } from "@/lib/i18n";
 import type { AboutContent } from "@/lib/sanity/about";
 import type { StudioDetails } from "@/lib/sanity/studioDetails";
-import { studio } from "@/lib/site";
+import { studio, whatsappUrlFor } from "@/lib/site";
 
 // A Google Maps embed pinned on the studio's coordinates. No API key needed.
 const mapUrl = `https://maps.google.com/maps?q=${studio.geo.latitude},${studio.geo.longitude}&z=16&output=embed`;
@@ -67,8 +67,8 @@ function VisitUs({ dict, details }: VisitUsProps) {
   const phoneDigits = details.phone.replace(/\D/g, "");
   // A tap on a phone calls it.
   const phoneHref = `tel:+${phoneDigits}`;
-  // Opens a WhatsApp chat with the studio (wa.me wants digits, no "+").
-  const whatsappUrl = `https://wa.me/${phoneDigits}`;
+  // Opens a WhatsApp chat with the studio (shared with Fluxbot's link).
+  const whatsappUrl = whatsappUrlFor(details.phone);
   // "Puerto Escondido, Oaxaca 70934": the second line of the address.
   const { address } = details;
   const cityLine = `${address.city}, ${address.region} ${address.postalCode}`;

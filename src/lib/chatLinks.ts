@@ -45,13 +45,6 @@ export function splitAnswer(answer: string): AnswerPart[] {
   return parts;
 }
 
-// The studio's WhatsApp chat, from its phone number in Sanity, built the same
-// way as About's WhatsApp button: "+52 954 127 3792" → wa.me/529541273792
-// (wa.me wants digits only, no "+").
-export function whatsappUrlFor(phone: string): string {
-  return `https://wa.me/${phone.replace(/\D/g, "")}`;
-}
-
 // Where a code links to. null when there's no WhatsApp link (Studio details
 // not published yet): the chat then shows the label as plain text.
 export function linkHref(

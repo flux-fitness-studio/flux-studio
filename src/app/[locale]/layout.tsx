@@ -21,7 +21,7 @@ import { getDictionary } from "@/lib/i18n";
 import { getCurrentYear } from "@/lib/year";
 import { getFooter } from "@/lib/sanity/footer";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
-import { whatsappUrlFor } from "@/lib/chatLinks";
+import { whatsappUrlFor } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
 // Heading font. DM Serif Display only comes in one weight (400).
