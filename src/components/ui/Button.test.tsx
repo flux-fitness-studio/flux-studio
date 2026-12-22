@@ -120,6 +120,95 @@ describe("Button", () => {
     expect(link.className).not.toContain("bg-brand-white");
   });
 
+  // FLU-108: every button looks clickable. Tailwind v4 gives a <button> the
+  // plain arrow cursor, so Button asks for the pointer, links and <button>s.
+  it("shows the pointer cursor, as a link and as a <button>", () => {
+    render(
+      <>
+        <Button href="/en">TEST LINK</Button>
+        <Button onClick={() => {}}>TEST BUTTON</Button>
+      </>,
+    );
+    for (const element of [
+      screen.getByRole("link", { name: "TEST LINK" }),
+      screen.getByRole("button", { name: "TEST BUTTON" }),
+    ]) {
+      expect(element.classList.contains("cursor-pointer")).toBe(true);
+    }
+  });
+
+  // FLU-108: the black primary button's hover (BRAND.md, Buttons). A
+  // brand-sand to brand-white layer sweeps in diagonally from the bottom left
+  // corner, the text and icon turn black, and a thin black ring keeps the
+  // button's edge visible on the white page. The layer is the button's
+  // ::before (no extra element inside it), clipped to the pill shape.
+  const sweepClasses = [
+    // The button: a layer of its own (isolate) that clips the sweep
+    "relative",
+    "isolate",
+    "overflow-hidden",
+    // The sweep: behind the text, a diagonal sand → white gradient
+    "before:absolute",
+    "before:inset-0",
+    "before:-z-10",
+    "before:bg-linear-to-br",
+    "before:from-brand-sand",
+    "before:to-brand-white",
+    // Starts outside the bottom left corner, slides in on hover
+    "before:-translate-x-full",
+    "before:translate-y-full",
+    "hover:before:translate-x-0",
+    "hover:before:translate-y-0",
+    "before:transition-transform",
+    "before:duration-300",
+    "before:ease-out",
+    "motion-reduce:before:transition-none",
+    // On hover: black text and icon, a thin black ring
+    "hover:text-brand-black",
+    "hover:ring-1",
+    "hover:ring-brand-black",
+  ];
+
+  it("sweeps a sand-to-white layer in on hover, with black text and a thin black ring (primary, dark tone)", () => {
+    render(<Button onClick={() => {}}>TEST BUTTON</Button>);
+    const classes = screen.getByRole("button", {
+      name: "TEST BUTTON",
+    }).classList;
+    for (const name of sweepClasses) {
+      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+    }
+    // Black until hovered, and the old, barely visible hover is gone.
+    expect(classes.contains("bg-brand-black")).toBe(true);
+    expect(classes.contains("text-brand-white")).toBe(true);
+    expect(classes.contains("hover:bg-brand-black/80")).toBe(false);
+  });
+
+  it("sweeps on the black link button too", () => {
+    render(<Button href="/en">TEST LINK</Button>);
+    const classes = screen.getByRole("link", { name: "TEST LINK" }).classList;
+    for (const name of sweepClasses) {
+      expect(classes.contains(name), `missing class ${name}`).toBe(true);
+    }
+  });
+
+  // The other buttons keep their sand hover (BRAND.md).
+  it.each([
+    ["primary on dark backgrounds", { tone: "light" }],
+    ["secondary", { variant: "secondary" }],
+    ["secondary on dark backgrounds", { variant: "secondary", tone: "light" }],
+  ] as const)("doesn't sweep: %s", (_, props) => {
+    render(
+      <Button onClick={() => {}} {...props}>
+        TEST BUTTON
+      </Button>,
+    );
+    const classes = screen.getByRole("button", {
+      name: "TEST BUTTON",
+    }).classList;
+    expect(classes.contains("hover:bg-brand-sand")).toBe(true);
+    expect(classes.contains("before:from-brand-sand")).toBe(false);
+  });
+
   // Size and color changes (like the chat launcher shrinking from a pill to a
   // circle, or a hover) fade over 200ms, like the Header. Not for visitors
   // who asked their device for less motion.

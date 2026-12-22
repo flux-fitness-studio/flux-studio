@@ -88,7 +88,16 @@ rules added 2026-11-28):
 - Pill shape (`rounded-full`), at least 48px tall (`min-h-12`), 24px side
   padding (`px-6`)
 - **Primary (default, on light/sand backgrounds):** black fill, white text,
-  black keyboard focus ring (`focus-visible:outline-brand-black`)
+  black keyboard focus ring (`focus-visible:outline-brand-black`).
+  **Hover** (decided 2026-12-22, FLU-108): a brand-sand to brand-white layer
+  (`bg-linear-to-br from-brand-sand to-brand-white`) sweeps in diagonally
+  from the bottom left corner over 300ms (ease-out), the text and icon turn
+  black (`hover:text-brand-black`), and a thin black ring
+  (`hover:ring-1 hover:ring-brand-black`) keeps the edge visible on white.
+  It's the button's `::before`, clipped to the pill by `overflow-hidden`.
+  With reduced motion it appears at once instead of sliding. Built into
+  `Button`, so every black button has it (Join Flux on the white nav bar,
+  the WhatsApp buttons, Schedule, Send, and the black chat circle).
 - **Primary on dark backgrounds / photos (Hero):** soft off-white fill (white
   at 90%, `bg-brand-white/90`, like the BLOK site), black text
   (`text-brand-black`), sand background on hover
@@ -109,6 +118,9 @@ rules added 2026-11-28):
   there, 2026-12-21).
 - Cormorant Garamond bold, 15px, all caps, letter spacing 0.16em
   (`tracking-button`)
+- Pointer (hand) cursor on every button (`cursor-pointer`, added 2026-12-22,
+  FLU-108). Tailwind v4 gives a `<button>` the plain arrow by default, so
+  `Button` asks for it.
 - Keyboard focus: handled site-wide (see below), with primary buttons
   overriding the outline color so the ring matches the background rather than
   the button's text color

@@ -1,13 +1,17 @@
 "use client";
 // ChatLauncher: the floating "Chat with Fluxbot" button, on every page (FLU-84,
 // Track C: C1). Clicking it opens the chat window (ChatWindow).
-// - Two shapes (C3, FLU-90), switching where the Header turns white
-//   (useOverHero.ts, shared with Header.tsx):
-//   - Over the top half of the Hero, with the chat closed: a pill with the
+// - Two shapes (C3, FLU-90; FLU-108):
+//   - Over the Hero and the video, with the chat closed: a pill with the
 //     chat bubble icon and the dictionary label ("Chat with Fluxbot").
-//   - Everywhere else (past half the Hero, while the chat is open, or on pages
-//     without a Hero): a round 56px button with just the icon. The label is
-//     its aria-label, for screen readers.
+//     Those two sections are marked data-chat-pill (useOverChatPill.ts).
+//   - Everywhere else (from "We Are Flux" down, even over dark sections,
+//     while the chat is open, or on pages without a Hero): a round 56px
+//     button with just the icon. The label is its aria-label, for screen
+//     readers.
+//   It shrinks at the same moment it turns black, where the video ends and
+//   "We Are Flux" starts: both checks measure the middle of the launcher.
+//   Scrolling back up onto the video opens it back into the pill.
 //   The change takes 700ms (ease-out: it starts moving straight away, then
 //   slows into the circle), except with reduced motion: the label stays on
 //   the page and folds away (width, fade, gap) instead of vanishing, and the
@@ -45,7 +49,7 @@ import { checkChatHealth } from "@/lib/chatHealth";
 import { OPEN_CHAT_EVENT } from "@/lib/openChat";
 import type { Dictionary } from "@/lib/i18n";
 import { useOverDark } from "./useOverDark";
-import { useOverHero } from "./useOverHero";
+import { useOverChatPill } from "./useOverChatPill";
 
 // dynamic(): loads ChatWindow's code only when it's first shown.
 // ssr: false: it never shows on the server (the chat starts closed).
@@ -75,12 +79,12 @@ export function ChatLauncher({
   const wrapperRef = useRef<HTMLDivElement>(null);
   // White over dark sections, black over light ones (useOverDark.ts).
   const overDark = useOverDark(wrapperRef);
-  // In the top half of the Hero? (useOverHero.ts, same point as the Header.)
-  // On the server it doesn't matter: the launcher only shows once the health
-  // check has answered, in the browser.
-  const overHero = useOverHero(false);
-  // The pill only over the top of the Hero, and never while the chat is open.
-  const pill = overHero && !open;
+  // Over the Hero or the video? (useOverChatPill.ts, FLU-108.) Measures the
+  // same point as useOverDark, so the shape and colour change together.
+  const overChatPill = useOverChatPill(wrapperRef);
+  // The pill only over the Hero and the video, and never while the chat is
+  // open.
+  const pill = overChatPill && !open;
 
   // useCallback: keeps the same function between renders, so ChatWindow's
   // Escape listener isn't removed and added again every time.

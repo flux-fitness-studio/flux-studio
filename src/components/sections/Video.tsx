@@ -110,9 +110,12 @@ export function Video({ src, poster, labels }: VideoProps) {
           it from filling the whole width.
           h-[340px] (phones, almost square) and h-[670px] (desktop), like the BLOK site.
           Set heights save the space before the video loads, so the page doesn't jump.
-          data-dark: tells the chat button to be white over it. */}
+          data-dark: tells the chat button to be white over it.
+          data-chat-pill: and to stay a pill, like over the Hero. It shrinks
+          where the video ends and "We Are Flux" starts (FLU-108). */}
       <div
         data-dark
+        data-chat-pill
         className="relative h-[340px] w-full overflow-hidden bg-brand-black md:h-[670px]"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.

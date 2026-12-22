@@ -18,6 +18,8 @@
 // an aria-label, since there's no text to read out.
 // Changes of size and color (hover, the chat launcher shrinking) fade over
 // 200ms, like the Header; not for visitors who turned on reduced motion.
+// Every button shows the pointer (hand) cursor: Tailwind v4 gives a <button>
+// the plain arrow by default (FLU-108).
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
@@ -51,12 +53,26 @@ type ButtonProps = LinkButtonProps | NativeButtonProps;
 export function Button(props: ButtonProps) {
   const { variant = "primary", tone = "dark", size = "normal" } = props;
   const baseClasses =
-    "inline-flex items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button transition-all duration-200 motion-reduce:transition-none";
+    "inline-flex cursor-pointer items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button transition-all duration-200 motion-reduce:transition-none";
+
+  // The black button's hover (FLU-108, BRAND.md): a brand-sand to
+  // brand-white layer (its ::before) sweeps in diagonally from the bottom
+  // left corner, and the text and icon turn black. The thin black ring keeps
+  // the edge visible once it's white on the white page.
+  // - relative + isolate: the layer sits on the black fill but under the
+  //   text (-z-10 inside the button's own layer)
+  // - overflow-hidden: clips the layer to the pill (or circle) shape. Only
+  //   the layer can stick out: the button's width always follows its content,
+  //   so nothing inside is cut off, even while the chat launcher shrinks.
+  //   Its own focus outline and ring are drawn outside and aren't clipped.
+  // - Reduced motion: the layer appears at once instead of sliding.
+  const blackSweep =
+    "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand-sand before:to-brand-white before:-translate-x-full before:translate-y-full before:transition-transform before:duration-300 before:ease-out motion-reduce:before:transition-none hover:before:translate-x-0 hover:before:translate-y-0 hover:text-brand-black hover:ring-1 hover:ring-brand-black";
 
   const primaryClasses =
     tone === "light"
       ? "bg-brand-white/90 text-brand-black hover:bg-brand-sand focus-visible:outline-brand-white"
-      : "bg-brand-black text-brand-white focus-visible:outline-brand-black";
+      : `bg-brand-black text-brand-white focus-visible:outline-brand-black ${blackSweep}`;
 
   // Light: the text turns black on hover, because white on sand is hard to read.
   const secondaryClasses =
