@@ -63,6 +63,15 @@ export type ContentForSearch = {
   coachesSection: SectionEntry | null;
 };
 
+// The one list of what the chat reads from Sanity: these types, plus these
+// single entries (their _id is their form's name). contentQuery and
+// getContentFingerprint both use it, and so does the Sanity webhook's filter
+// (docs/SANITY_WEBHOOK.md): change one, change all three.
+export const CHAT_CONTENT = {
+  types: ["faq", "class", "coach"],
+  ids: ["studioDetails", "aboutSection", "classesSection", "coachesSection"],
+} as const;
+
 // GROQ: one { } that asks for seven things. [0] = the one entry, or null.
 const sectionFields = `{ _id, titleEn, introEn, titleEs, introEs }`;
 const contentQuery = `{
@@ -89,4 +98,21 @@ export async function getContentForSearch(): Promise<ContentForSearch> {
   return sanityClient
     .withConfig({ useCdn: false })
     .fetch<ContentForSearch>(contentQuery);
+}
+
+// Every chat entry's ID and revision, in a fixed order:
+// "aboutSection:abc123,faq-1:def456,…". Sanity gives an entry a new _rev on
+// every edit, a new entry adds an ID and a deleted one drops out, so if this
+// string is the same before and after a reload, nothing changed in between.
+// The loader uses it to catch two reloads racing each other (FLU-88).
+const fingerprintQuery = `*[_type in $types || _id in $ids] | order(_id) { _id, _rev }`;
+
+export async function getContentFingerprint(): Promise<string> {
+  const entries = await sanityClient
+    .withConfig({ useCdn: false })
+    .fetch<{ _id: string; _rev: string }[]>(fingerprintQuery, {
+      types: [...CHAT_CONTENT.types],
+      ids: [...CHAT_CONTENT.ids],
+    });
+  return entries.map((entry) => `${entry._id}:${entry._rev}`).join(",");
 }

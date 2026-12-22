@@ -68,6 +68,9 @@ const ChatWindow = dynamic(
 interface ChatLauncherProps {
   text: Dictionary["chat"];
   locale: string; // "en" or "es"
+  // The studio's WhatsApp chat (wa.me/…), passed on to ChatWindow for
+  // [whatsapp] in Fluxbot's answers (FLU-115). null if there's no phone yet.
+  whatsappUrl?: string | null;
   // Says if the answer engine is up. Defaults to GET /api/health
   // (src/lib/chatHealth.ts). The signal stops it if the launcher goes away.
   // Pass a function that stays the same between renders, or it runs again.
@@ -77,6 +80,7 @@ interface ChatLauncherProps {
 export function ChatLauncher({
   text,
   locale,
+  whatsappUrl,
   checkHealth = checkChatHealth,
 }: ChatLauncherProps) {
   const [open, setOpen] = useState(false);
@@ -231,7 +235,14 @@ export function ChatLauncher({
           </span>
         </Button>
       </div>
-      {open && <ChatWindow text={text} locale={locale} onClose={close} />}
+      {open && (
+        <ChatWindow
+          text={text}
+          locale={locale}
+          whatsappUrl={whatsappUrl}
+          onClose={close}
+        />
+      )}
     </>
   );
 }

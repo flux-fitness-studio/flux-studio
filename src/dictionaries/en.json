@@ -86,6 +86,11 @@
       "schedule": "Schedule",
       "pricing": "Pricing"
     },
+    "links": {
+      "schedule": "Schedule",
+      "plans": "Plans",
+      "whatsapp": "WhatsApp"
+    },
     "privacy": {
       "saved": "Saved for 90 days",
       "link": "Privacy"

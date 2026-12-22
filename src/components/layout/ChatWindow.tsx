@@ -44,12 +44,17 @@ import {
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
+import { linkHref, splitAnswer } from "@/lib/chatLinks";
 
 interface ChatWindowProps {
   text: Dictionary["chat"];
   // "en" or "es": the page the visitor is on. The AI uses it when it can't
   // tell the language of a question (docs/DECISIONS.md, Languages).
   locale: string;
+  // The studio's WhatsApp chat (wa.me/…), for [whatsapp] in Fluxbot's answers
+  // (FLU-115). Missing when Studio details isn't published: "WhatsApp" then
+  // shows as plain text.
+  whatsappUrl?: string | null;
   onClose: () => void;
 }
 
@@ -108,7 +113,40 @@ function readAnswer(reply: unknown): string | undefined {
   return typeof reply.answer === "string" ? reply.answer : undefined;
 }
 
-export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
+// Fluxbot's answer with its link codes ([schedule], [plans], [whatsapp])
+// swapped for labelled links (FLU-115, src/lib/chatLinks.ts). Links open in a
+// new tab, like every Fitco link (src/lib/site.ts). With no WhatsApp link,
+// "WhatsApp" stays plain text.
+function renderAnswer(
+  answer: string,
+  labels: Dictionary["chat"]["links"],
+  whatsappUrl: string | null | undefined,
+) {
+  return splitAnswer(answer).map((part, index) => {
+    if (part.type === "text") return part.text;
+    const href = linkHref(part.key, whatsappUrl);
+    const label = labels[part.key];
+    if (!href) return label;
+    return (
+      <a
+        key={index}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold underline underline-offset-2"
+      >
+        {label}
+      </a>
+    );
+  });
+}
+
+export function ChatWindow({
+  text,
+  locale,
+  whatsappUrl,
+  onClose,
+}: ChatWindowProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -293,13 +331,17 @@ export function ChatWindow({ text, locale, onClose }: ChatWindowProps) {
         {messages.map((message, index) => (
           <p
             key={index}
+            // wrap-break-word: a long word (like a web address) wraps
+            // instead of spilling out of the bubble.
             className={
               message.from === "visitor"
-                ? "max-w-4/5 self-end rounded-2xl bg-brand-black px-4 py-2 text-brand-white"
-                : "max-w-4/5 self-start rounded-2xl bg-brand-sand px-4 py-2"
+                ? "max-w-4/5 self-end rounded-2xl bg-brand-black px-4 py-2 wrap-break-word text-brand-white"
+                : "max-w-4/5 self-start rounded-2xl bg-brand-sand px-4 py-2 wrap-break-word"
             }
           >
-            {message.text}
+            {message.from === "assistant"
+              ? renderAnswer(message.text, text.links, whatsappUrl)
+              : message.text}
           </p>
         ))}
         {status === "thinking" && (
