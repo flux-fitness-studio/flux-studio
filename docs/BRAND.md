@@ -98,12 +98,24 @@ rules added 2026-11-28):
   With reduced motion it appears at once instead of sliding. Built into
   `Button`, so every black button has it (Join Flux on the white nav bar,
   the WhatsApp buttons, Schedule, Send, and the black chat circle).
-- **Primary on dark backgrounds / photos (Hero):** soft off-white fill (white
-  at 90%, `bg-brand-white/90`, like the BLOK site), black text
-  (`text-brand-black`), sand background on hover
-  (`hover:bg-brand-sand`), white keyboard focus ring
-  (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
-  ring so it stays visible on dark backgrounds)
+- **Primary on dark backgrounds / photos (`tone="light"`; today only the
+  white chat pill):** soft off-white fill (white at 90%, `bg-brand-white/90`,
+  like the BLOK site), black text (`text-brand-black`), white keyboard focus
+  ring (`focus-visible:outline-brand-white`, overriding the site-wide
+  `currentColor` ring so it stays visible on dark backgrounds).
+  **Hover** (decided 2026-12-22, FLU-108): the same diagonal sweep as the
+  black button, in reverse colours, so both chat launcher shapes share one
+  hover. A brand-sand to brand-black layer
+  (`bg-linear-to-br from-brand-sand to-brand-black to-80%`) sweeps in from
+  the bottom left corner over 300ms (ease-out), the text and icon turn white
+  (`hover:text-brand-white`), and a thin white ring
+  (`hover:ring-1 hover:ring-brand-white`) keeps the edge visible on dark
+  photos. The black arrives at 80% of the way (`to-80%`) rather than at the
+  far corner, so the white text stays readable where it crosses the sand
+  corner: at least 5.3:1 (4.2:1 without it, under the 4.5:1 that 15px text
+  needs); the icon at least 3.4:1. Same `::before`, clipping and
+  reduced-motion rules. It replaced the plain sand hover
+  (`hover:bg-brand-sand`).
 - **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
   and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
