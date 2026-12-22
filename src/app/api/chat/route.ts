@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     // Our rules (instructions) and the facts plus the question (prompt).
     const { instructions, prompt } = buildPrompt({
       question: chat.question,
-      pieces: chunks,
+      chunks,
       pageLanguage: chat.pageLanguage,
     });
     const result = await generateText({

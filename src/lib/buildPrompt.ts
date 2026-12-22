@@ -1,9 +1,9 @@
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "./site";
 
 //single result from the embedding search (match_content_embeddings) ->
-//a piece of Flux's website that matches the visitor's question in meaning
+//a chunk of Flux's website that matches the visitor's question in meaning
 //buildPrompt numbers these results and hands them to AI as the facts to answer from
-export type Piece = {
+export type Chunk = {
   id: number;
   source_id: string;
   source_type: string;
@@ -16,7 +16,7 @@ export type Piece = {
 //everything buildPrompt needs to build the instructions and prompt sent to AI
 export type BuildPromptInput = {
   question: string;
-  pieces: Piece[]; //facts it should base its responses off of (can be an empty list)
+  chunks: Chunk[]; //facts it should base its responses off of (can be an empty list)
   pageLanguage: "en" | "es";
 };
 
@@ -94,17 +94,17 @@ Most important, every time:
 - Plain text only: write links as the plain web address, with no Markdown, brackets, bold or lists.`;
 
   // Turns the search results into numbered text the AI can read:
-  // "[1] title" then the content, with a blank line between pieces.
+  // "[1] title" then the content, with a blank line between chunks.
   // If the search found nothing, the AI gets a note instead, so it knows not to guess.
   const facts =
-    input.pieces.length === 0
+    input.chunks.length === 0
       ? "(No studio facts matched this question.)"
-      : input.pieces
-          .map((piece, i) => {
-            const heading = piece.title
-              ? `[${i + 1}] ${piece.title}`
+      : input.chunks
+          .map((chunk, i) => {
+            const heading = chunk.title
+              ? `[${i + 1}] ${chunk.title}`
               : `[${i + 1}]`;
-            return `${heading}\n${piece.content}`;
+            return `${heading}\n${chunk.content}`;
           })
           .join("\n\n");
 
