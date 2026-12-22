@@ -8,7 +8,7 @@
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
 
@@ -32,6 +32,7 @@ async function freshLauncherCountingChatWindowLoads() {
 // (CONTRIBUTING.md, "Text").
 const text = {
   launcher: "TEST LAUNCHER",
+  launcherHover: "TEST LAUNCHER HOVER",
   title: "TEST TITLE",
   close: "TEST CLOSE",
   placeholder: "TEST PLACEHOLDER",
@@ -116,7 +117,9 @@ function expectLabelShown(launcher: HTMLElement) {
   // 224px, room for the longest label, "Chatea con Fluxbot" (209px, FLU-108).
   expect(classes).toContain("max-w-56");
   expect(label(launcher).hasAttribute("aria-hidden")).toBe(false);
-  expect(label(launcher).textContent).toBe("TEST LAUNCHER");
+  // The dictionary label is inside it (with the hover text next to it, since
+  // the robot hover, see "hover: the robot icon").
+  within(label(launcher)).getByText("TEST LAUNCHER");
 }
 
 // The chat window is a dialog named by its header.
@@ -572,6 +575,133 @@ describe("ChatLauncher", () => {
         expect(classes.contains("transition-all")).toBe(true);
       },
     );
+
+    // On hover (a mouse only: phones can't hover), the chat bubble turns into
+    // Fluxbot's robot icon, a TV-headed robot, and the pill says
+    // launcherHover ("Ask me anything" / "Pregúntame algo") instead of its
+    // label. The circle only swaps the icon. CSS does the swap (group-hover),
+    // so these tests check the classes: jsdom has no hover.
+    describe("hover: the robot icon and 'Ask me anything'", () => {
+      function icon(launcher: HTMLElement, name: "chat" | "robot") {
+        const svg = launcher.querySelector(`svg[data-icon="${name}"]`);
+        expect(svg, `${name} icon`).not.toBeNull();
+        return svg!;
+      }
+
+      // The button itself is the group, so only hovering the button counts
+      // (not the 4px strips of its 56px row above and below the 48px pill).
+      it("reacts to hovering the button itself", async () => {
+        addHomePage(0);
+        await renderLauncher();
+        expect(getLauncher().classList.contains("group")).toBe(true);
+      });
+
+      it.each([
+        ["pill", 0, expectPill],
+        ["circle", 1200, expectCircle],
+      ] as const)(
+        "as a %s, swaps the chat bubble for the robot icon on hover",
+        async (_, scrollY, expectShape) => {
+          addHomePage(scrollY);
+          await renderLauncher();
+          const launcher = getLauncher();
+          expectShape(launcher);
+
+          // The chat bubble shows until hovered.
+          const bubble = icon(launcher, "chat");
+          expect(bubble.getAttribute("aria-hidden")).toBe("true");
+          expect(bubble.classList.contains("group-hover:hidden")).toBe(true);
+          expect(bubble.classList.contains("hidden")).toBe(false);
+
+          // The robot shows only on hover, in the same place and size.
+          const robot = icon(launcher, "robot");
+          expect(robot.getAttribute("aria-hidden")).toBe("true");
+          expect(robot.classList.contains("hidden")).toBe(true);
+          expect(robot.classList.contains("group-hover:block")).toBe(true);
+          expect(robot.classList.contains("shrink-0")).toBe(true);
+          expect(robot.getAttribute("viewBox")).toBe("0 0 24 24");
+          expect(robot.getAttribute("width")).toBe("24");
+          expect(robot.getAttribute("height")).toBe("24");
+          // Its head is a screen (a TV).
+          expect(robot.querySelector("rect")).not.toBeNull();
+        },
+      );
+
+      // Brand colours only (BRAND.md): it draws in the button's text colour
+      // (currentColor), so it's black on the white button and white on the
+      // black one, and turns black with the black button's hover sweep.
+      it("draws the robot only in currentColor: no hex or other colours", async () => {
+        addHomePage(0);
+        await renderLauncher();
+        const robot = icon(getLauncher(), "robot");
+        for (const element of [robot, ...robot.querySelectorAll("*")]) {
+          for (const attribute of ["fill", "stroke", "color", "stop-color"]) {
+            const value = element.getAttribute(attribute);
+            if (value === null) continue;
+            expect(
+              ["none", "currentColor"],
+              `${element.tagName} ${attribute}="${value}"`,
+            ).toContain(value);
+          }
+          expect(element.hasAttribute("style"), element.tagName).toBe(false);
+        }
+        expect(robot.outerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl/i);
+      });
+
+      // The hover text sits on top of the label (the same grid cell), so the
+      // pill keeps its width: "Ask me anything" (172px) and "Pregúntame algo"
+      // (181px) are narrower than "Chatea con Fluxbot" (209px).
+      it("as a pill, shows launcherHover in place of the label on hover", async () => {
+        addHomePage(0);
+        await renderLauncher();
+        const launcher = getLauncher();
+        expectPill(launcher);
+
+        const shown = within(label(launcher)).getByText("TEST LAUNCHER");
+        const onHover = within(label(launcher)).getByText(
+          "TEST LAUNCHER HOVER",
+        );
+        expect(shown.classList.contains("group-hover:invisible")).toBe(true);
+        expect(onHover.classList.contains("invisible")).toBe(true);
+        expect(onHover.classList.contains("group-hover:visible")).toBe(true);
+        for (const element of [shown, onHover]) {
+          expect(element.classList.contains("col-start-1")).toBe(true);
+          expect(element.classList.contains("row-start-1")).toBe(true);
+        }
+        expect(shown.parentElement).toBe(onHover.parentElement);
+        expect(shown.parentElement!.classList.contains("grid")).toBe(true);
+      });
+
+      // Screen readers keep one name, whatever the mouse does: the button's
+      // aria-label is the dictionary label in both shapes, and the hover text
+      // is hidden from them.
+      it.each([
+        ["pill", 0],
+        ["circle", 1200],
+      ] as const)(
+        "as a %s, keeps its name for screen readers: the hover text is hidden from them",
+        async (_, scrollY) => {
+          addHomePage(scrollY);
+          await renderLauncher();
+          const launcher = getLauncher(); // found by the name "TEST LAUNCHER"
+          expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
+          const onHover = within(launcher).getByText("TEST LAUNCHER HOVER");
+          expect(onHover.getAttribute("aria-hidden")).toBe("true");
+        },
+      );
+
+      // In the circle the label is folded away, and the hover text with it:
+      // only the icon changes.
+      it("as a circle, keeps the hover text folded away with the label", async () => {
+        addHomePage(1200);
+        await renderLauncher();
+        const launcher = getLauncher();
+        expectCircle(launcher);
+        const onHover = within(launcher).getByText("TEST LAUNCHER HOVER");
+        expect(label(launcher).contains(onHover)).toBe(true);
+        expectLabelFolded(launcher);
+      });
+    });
   });
 
   it("doesn't load the chat window's code until the launcher is clicked", async () => {

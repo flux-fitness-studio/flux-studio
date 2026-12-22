@@ -32,4 +32,18 @@ describe("i18n", () => {
       expect(Object.keys(dict!.chat.chips)).toEqual(["schedule", "pricing"]);
     },
   );
+
+  // The chat launcher's hover text ("Ask me anything" / "Pregúntame algo"),
+  // shown instead of chat.launcher while the pill is hovered. Only checked to
+  // be there and different; the wording is the studio's.
+  it.each(["en", "es"])(
+    "the %s chat has a launcherHover text, different from the launcher's",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      const chat: Record<string, unknown> = dict!.chat;
+      expect(typeof chat.launcherHover).toBe("string");
+      expect((chat.launcherHover as string).trim()).not.toBe("");
+      expect(chat.launcherHover).not.toBe(chat.launcher);
+    },
+  );
 });
