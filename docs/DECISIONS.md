@@ -3,6 +3,11 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-21: The chat's search gives the AI 8 rows
+
+- **Decision:** the search (`searchContent`) gives the AI the **8** rows closest to the question, not 5 (FLU-113). The database function needs no change: it takes the count with each search.
+- **Why:** every FAQ is stored twice (English and Spanish), so 5 rows was often only about 3 different facts. On 12-18, "What classes do you have?" pushed the class content down to about 5th, and the FAQ list has since grown from 3 to 8. 8 rows leaves room for both languages and still keeps the prompt small.
+
 ## 2026-12-16: Chat assistant persona
 
 - **Decision:** the chat assistant is **Fluxbot**, an upbeat coach. The team decided its voice, swearing, emoji, reply length, price answers and 24 safety questions in the persona session (FLU-97).
