@@ -30,7 +30,7 @@ export type BuiltPrompt = {
 //Fixed studio line for missing facts. The search can't find it, so it lives here (persona doc, "Notes for buildPrompt").
 export const WHATSAPP_LINE = {
   en: "message the studio on WhatsApp and a member of staff will reply as soon as they can.",
-  es: "escríbele al estudio por WhatsApp y alguien del equipo te responderá lo antes posible.", // ⚠️ needs a native speaker's OK
+  es: "escríbele al estudio por WhatsApp y alguien del equipo te contesta lo antes posible.", // ⚠️ needs a native speaker's OK
 };
 
 export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
