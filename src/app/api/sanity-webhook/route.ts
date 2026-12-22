@@ -42,8 +42,9 @@ export async function POST(request: Request) {
     const supabase = createClient(url, secretKey, {
       auth: { persistSession: false },
     });
-    const rows = await loadContent(supabase);
-    return Response.json({ ok: true, rows });
+    // tries: 1 unless Sanity changed while loading (see loadContent.ts).
+    const { rows, tries } = await loadContent(supabase);
+    return Response.json({ ok: true, rows, tries });
   } catch (error) {
     console.error("Sanity webhook: reloading the content failed", error);
     return Response.json({ ok: false }, { status: 500 });

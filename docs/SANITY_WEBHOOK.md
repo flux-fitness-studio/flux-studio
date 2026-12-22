@@ -10,9 +10,11 @@ Like a webhook in Express: Sanity sends a POST to a URL we give it. The differen
 2. Sanity sends a POST to our webhook URL, signed with a secret only Sanity and our site know.
 3. The route checks the signature (Sanity's `@sanity/webhook` package). A missing or wrong signature gets **401**, and nothing is loaded, so nobody else can trigger it or run up AI costs.
 4. It runs `loadContent()` (FLU-85): it reads everything from Sanity, embeds it and saves it in Supabase. Deleted or unpublished entries are removed.
-5. It answers **200** with how many rows were saved, or **500** if something failed. On 500, Sanity tries again later.
+5. It answers **200** with how many rows were saved (`rows`) and how many loads it took (`tries`), or **500** if something failed. On 500, Sanity tries again later.
 
 **Why it reloads everything, not just the entry that changed:** chunks depend on each other. A class's row lists its coaches, and the Classes section row lists every class, so editing one coach changes class rows too. A full reload is about 50 rows in one embedding call: a few seconds and a fraction of a cent.
+
+**Two publishes close together:** each starts a reload. If an older one finished last, it would save its older copy over the newer one. So the loader checks Sanity's fingerprint (each entry's ID and revision) before and after loading, and loads again if anything changed in between, up to 3 times. The response's `tries` says how many loads it took (usually 1). More in `docs/DECISIONS.md` (2026-12-22).
 
 **Which database:** the route writes to whichever Supabase project that deployment's `SUPABASE_URL` points at. So each webhook URL decides the database:
 
@@ -60,7 +62,7 @@ Preview links may be protected (Vercel → **Settings → Deployment Protection*
 | HTTP method | POST                                                                                                                                                                                                                    |
 | Secret      | the secret from step 1                                                                                                                                                                                                  |
 
-The filter lists only what the loader reads (`src/lib/sanity/contentForSearch.ts`). If the loader starts reading a new type, add it here too.
+The filter lists only what the loader reads: `CHAT_CONTENT` in `src/lib/sanity/contentForSearch.ts`. If that list changes, change this filter too.
 
 ### 5. Try it
 
@@ -81,4 +83,4 @@ This writes to whatever `SUPABASE_URL` in `.env.local` points at (flux-dev).
 
 ## Tests
 
-`src/app/api/sanity-webhook/route.test.ts`: missing, wrong, tampered and badly formatted signatures are refused and nothing loads; a signed call reloads and reports the rows; a loader failure gives 500 without details; a deployment missing its variables refuses.
+`src/app/api/sanity-webhook/route.test.ts`: missing, wrong, tampered and badly formatted signatures are refused and nothing loads; a signed call reloads and reports the rows; a loader failure gives 500 without details; a deployment missing its variables refuses. `src/lib/loadContent.test.ts`: the fingerprint is checked before and after, and the loader loads again when Sanity changed meanwhile (an edit or a delete), giving up after 3 loads.

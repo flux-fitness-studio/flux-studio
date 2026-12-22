@@ -19,8 +19,10 @@ async function main() {
   const supabase = createClient(url, secretKey, {
     auth: { persistSession: false },
   });
-  const count = await loadContent(supabase);
-  console.log(`Saved ${count} rows to content_embeddings.`);
+  const { rows, tries } = await loadContent(supabase);
+  const again =
+    tries > 1 ? ` (loaded ${tries} times: Sanity changed meanwhile)` : "";
+  console.log(`Saved ${rows} rows to content_embeddings.${again}`);
 }
 
 main().catch((error) => {

@@ -3,6 +3,21 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-22: The Sanity webhook reloads everything, and checks it saved the latest
+
+### Every publish reloads all the chat's content
+
+- **Decision:** the Sanity webhook (`POST /api/sanity-webhook`, FLU-88) runs the full loader (`loadContent`, FLU-85) on every publish, edit or delete, instead of updating only the entry that changed.
+- **Why:** chunks depend on each other. A class's row lists its coaches, and the Classes section row lists every class, so editing one coach changes class rows too. A full reload is about 56 rows in one embedding call: a few seconds and a fraction of a cent. It reuses tested code, and it removes deleted entries.
+- **Setup:** [`docs/SANITY_WEBHOOK.md`](SANITY_WEBHOOK.md).
+
+### Two reloads at once: a fingerprint check, not a database lock
+
+- **The problem:** publishing twice within a few seconds starts two reloads. If the older one finishes last, it saves its older copy over the newer one, and can remove a just-published entry.
+- **Decision:** `loadContent` asks Sanity for a **fingerprint** (each chat entry's ID and revision, `_rev`) before and after each load. If it changed in between, it loads again, up to 3 times; after that it fails, the webhook answers 500, and Sanity retries later. The load that finishes last has always checked that it saved what's current. Edits change `_rev`, new entries add an ID and deleted ones drop out, so all three are caught.
+- **Why not a database function that refuses older copies:** it needs a migration (in flux-dev and flux-live), a state table and a SQL function to maintain, and it still needs a version to compare, which only Sanity can give honestly (a start time can be out of order). The fingerprint asks Sanity directly, with no new tables or packages.
+- **Revisit if:** we switch to updating only the changed entry (per-entry saves need per-row versions), or many people publish at the same time.
+
 ## 2026-12-16: Chat assistant persona
 
 - **Decision:** the chat assistant is **Fluxbot**, an upbeat coach. The team decided its voice, swearing, emoji, reply length, price answers and 24 safety questions in the persona session (FLU-97).

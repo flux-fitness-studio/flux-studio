@@ -43,7 +43,7 @@ async function call(options: { secret?: string; body?: string } = {}) {
 }
 
 beforeEach(() => {
-  loadContent.mockReset().mockResolvedValue(56);
+  loadContent.mockReset().mockResolvedValue({ rows: 56, tries: 1 });
   createClient.mockClear();
   vi.stubEnv("SANITY_WEBHOOK_SECRET", SECRET);
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
@@ -99,10 +99,11 @@ describe("POST /api/sanity-webhook", () => {
   });
 
   describe("a correctly signed call", () => {
-    it("reloads all the content and says how many rows were saved", async () => {
+    it("reloads all the content and says how many rows were saved, and in how many tries", async () => {
+      loadContent.mockResolvedValue({ rows: 56, tries: 2 });
       const response = await call({ secret: SECRET });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ ok: true, rows: 56 });
+      expect(await response.json()).toEqual({ ok: true, rows: 56, tries: 2 });
       expect(loadContent).toHaveBeenCalledTimes(1);
     });
 

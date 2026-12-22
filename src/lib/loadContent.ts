@@ -6,6 +6,11 @@
 //   4. Save the rows
 //   5. Remove the rows of entries that are no longer in Sanity
 // Only step 2 is different for each content type.
+// Two loads can run at once (the Sanity webhook fires on every publish, FLU-88).
+// If an older one finished last, it would save its older copy over the newer
+// one. So every load checks Sanity's fingerprint (each entry's ID and revision)
+// before and after, and loads again if anything changed in between: the load
+// that saves last always saves what's current.
 // Running it again updates the same rows instead of adding new ones: a row is
 // one Sanity ID in one language (the table's unique (source_id, language)).
 // The row ids stay the same too, so chat_log keeps pointing at the right rows.
@@ -13,10 +18,39 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contentToChunks } from "./contentChunks";
 import { embed } from "./embed";
-import { getContentForSearch } from "./sanity/contentForSearch";
+import {
+  getContentFingerprint,
+  getContentForSearch,
+} from "./sanity/contentForSearch";
 
-// Loads everything and returns how many rows were saved.
-export async function loadContent(supabase: SupabaseClient): Promise<number> {
+// How many times to load again while Sanity keeps changing. After that, give
+// up with an error: the webhook answers 500 and Sanity tries again later.
+const MAX_TRIES = 3;
+
+export type LoadResult = {
+  rows: number; // how many rows were saved
+  tries: number; // 1 unless Sanity changed while loading
+};
+
+// Loads everything, again if Sanity changed meanwhile (see the top).
+export async function loadContent(
+  supabase: SupabaseClient,
+): Promise<LoadResult> {
+  let before = await getContentFingerprint();
+  for (let tries = 1; tries <= MAX_TRIES; tries++) {
+    const rows = await loadOnce(supabase);
+    const after = await getContentFingerprint();
+    if (after === before) return { rows, tries };
+    before = after;
+  }
+  throw new Error(
+    `Sanity kept changing during ${MAX_TRIES} loads, so the result may be out of date. Run it again.`,
+  );
+}
+
+// One load: everything from Sanity → chunks → embeddings → saved, then the
+// rows of deleted entries removed. Returns how many rows were saved.
+async function loadOnce(supabase: SupabaseClient): Promise<number> {
   const chunks = contentToChunks(await getContentForSearch());
 
   // Nothing at all means something is wrong (like the wrong dataset), not that
