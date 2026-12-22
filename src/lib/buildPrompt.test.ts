@@ -86,4 +86,16 @@ describe("buildPrompt", () => {
     expect(instructions).toContain(WHATSAPP_LINE.en);
     expect(instructions).toContain(WHATSAPP_LINE.es);
   });
+
+  // FLU-114: the persona doc asks for 2–3 short sentences, not just "at most 3".
+  it("asks for 2–3 short sentences", () => {
+    const { instructions } = buildPrompt({
+      question,
+      pieces,
+      pageLanguage: "en",
+    });
+
+    expect(instructions).toContain("2–3 short sentences");
+    expect(instructions).not.toContain("never more than 3 sentences");
+  });
 });

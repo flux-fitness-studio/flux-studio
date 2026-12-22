@@ -1,13 +1,14 @@
 // POST /api/chat: the chat window sends { question, pageLanguage, conversationId }
 // and gets { answer } back. Any error status makes the window show chat.error.
 // (FLU-99) Before the AI: search our content for the question (searchContent),
-// then give the AI our rules, the rows found and the question (plainBuildPrompt).
+// then give the AI our rules, the rows found and the question (buildPrompt).
 // (FLU-86) Every answered question is saved to chat_log.
 // (FLU-87) Before the AI: the per-visitor limit and the monthly spending cap.
 // After it: the answer's cost is added to the month's total.
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/15-route-handlers.md
 import { generateText } from "ai";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { buildPrompt } from "@/lib/buildPrompt";
 import { saveChatLog } from "@/lib/chatLog";
 import { searchContent, type ContentMatch } from "@/lib/searchContent";
 import {
@@ -70,9 +71,9 @@ export async function POST(request: Request) {
   let usage: { inputTokens?: number; outputTokens?: number };
   try {
     // Our rules (instructions) and the facts plus the question (prompt).
-    const { instructions, prompt } = plainBuildPrompt({
+    const { instructions, prompt } = buildPrompt({
       question: chat.question,
-      chunks,
+      pieces: chunks,
       pageLanguage: chat.pageLanguage,
     });
     const result = await generateText({
@@ -178,38 +179,4 @@ async function readChat(request: Request): Promise<Chat | null> {
 
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
-}
-
-// plainBuildPrompt: a plain stand-in until Olivia's buildPrompt (FLU-98,
-// src/lib/buildPrompt.ts) is merged. Same inputs and outputs, so swapping it
-// in is a one-line change.
-// - instructions: our rules. Never contains the question, so a visitor can't
-//   rewrite the rules by typing "ignore your instructions…".
-// - prompt: the facts the search found, then the question.
-// Languages follow docs/DECISIONS.md: the visitor's language, else the page's.
-type PromptInput = {
-  question: string;
-  chunks: ContentMatch[];
-  pageLanguage: "en" | "es";
-};
-
-function plainBuildPrompt({ question, chunks, pageLanguage }: PromptInput) {
-  const pageLanguageName = pageLanguage === "es" ? "Spanish" : "English";
-  const instructions = [
-    "You answer visitors' questions on the Flux Fitness Studio website.",
-    "Answer only from the facts you're given. If they don't answer the question, say you don't know and suggest contacting the studio. Never make up details.",
-    `Reply in the language of the visitor's question. If that's unclear, reply in ${pageLanguageName}.`,
-    "In Spanish, use Mexican Spanish and speak to the visitor as tú. In English, use British English.",
-    "Keep answers short: one to three sentences.",
-  ].join("\n");
-
-  // Each fact with its title, when it has one.
-  const facts = chunks
-    .map((chunk) =>
-      chunk.title ? `${chunk.title}\n${chunk.content}` : chunk.content,
-    )
-    .join("\n\n");
-
-  const prompt = `Facts:\n${facts || "(none found)"}\n\nThe visitor's question:\n${question}`;
-  return { instructions, prompt };
 }
