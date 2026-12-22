@@ -1,6 +1,7 @@
 // Loads the studio's content from Sanity into Supabase for the chat's search
-// (FLU-85). Run it by hand after content changes (later, the Sanity webhook
-// does this, FLU-88):
+// (FLU-85). The Sanity webhook (FLU-88, docs/SANITY_WEBHOOK.md) runs the same
+// loader on every publish; run this by hand to load a database the webhook
+// doesn't cover, or to reload after a failure:
 //   npx tsx --env-file=.env.local scripts/load-content.ts
 // It writes to whichever Supabase project SUPABASE_URL points at, and prints
 // its address first.
