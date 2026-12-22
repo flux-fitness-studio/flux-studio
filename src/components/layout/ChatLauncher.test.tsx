@@ -260,25 +260,78 @@ describe("ChatLauncher", () => {
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  // C3 (FLU-90): a pill ("Chat with Fluxbot") over the top half of the Hero, a
-  // 56px circle everywhere else, switching at the exact point where the Header
-  // turns white (the Hero's top > -height / 2, shared with Header.tsx).
-  describe("shape and placement (C3, FLU-90)", () => {
-    // Adds a fake Hero and says where it is on the screen, like
-    // Header.test.tsx. jsdom doesn't do layout, so every real position would
-    // be 0. An 800px Hero: past half means top <= -400.
-    function addHero(top: number) {
-      const hero = document.createElement("section");
-      hero.setAttribute("data-hero", "");
-      document.body.append(hero);
-      const spy = vi.spyOn(hero, "getBoundingClientRect");
-      const place = (t: number) =>
-        spy.mockReturnValue({ top: t, height: 800 } as DOMRect);
-      place(top);
+  // C3 (FLU-90), reworked in FLU-108 (item 1): a pill ("Chat with Fluxbot")
+  // over the Hero and the video, a 56px circle everywhere else. It shrinks at
+  // "We Are Flux" (About), at the same moment it turns black, and stays a
+  // circle further down, even over dark sections. The Hero and the video mark
+  // themselves with data-chat-pill; the Header's own switch (useOverHero.ts,
+  // halfway down the Hero) doesn't change.
+  describe("shape and placement (C3, FLU-90; FLU-108)", () => {
+    // The launcher's position: its middle is at x = 1228, y = 742 (a 1280 ×
+    // 800 screen), like the color tests above. jsdom doesn't do layout, so
+    // every real position would be 0.
+    beforeEach(() => {
+      vi.spyOn(
+        HTMLButtonElement.prototype,
+        "getBoundingClientRect",
+      ).mockReturnValue({
+        top: 714,
+        height: 56,
+        left: 1200,
+        width: 56,
+      } as DOMRect);
+    });
+
+    // The home page's sections, as the launcher sees them:
+    // - hero: dark, the Header's Hero, and the pill shows over it
+    // - video: dark, and the pill shows over it
+    // - about: "We Are Flux", light, with no marks
+    // - darkPhoto: dark but further down (like the Classes photo), no pill
+    const marks = {
+      hero: ["data-hero", "data-dark", "data-chat-pill"],
+      video: ["data-dark", "data-chat-pill"],
+      about: [],
+      darkPhoto: ["data-dark"],
+    } as const;
+
+    // Adds a fake section and says where it is on the screen (top and bottom,
+    // full width). Returns a function to move it, as if the page scrolled.
+    function addSection(kind: keyof typeof marks, top: number, bottom: number) {
+      const section = document.createElement("section");
+      section.setAttribute("data-test-section", kind);
+      for (const mark of marks[kind]) section.setAttribute(mark, "");
+      document.body.append(section);
+      const spy = vi.spyOn(section, "getBoundingClientRect");
+      const place = (t: number, b: number) =>
+        spy.mockReturnValue({
+          top: t,
+          bottom: b,
+          height: b - t,
+          left: 0,
+          right: 1280,
+        } as DOMRect);
+      place(top, bottom);
       return place;
     }
 
-    // Pretends the visitor scrolled, so the launcher checks the Hero again.
+    // The top of the home page: the Hero (900px), the video (670px) right
+    // under it, then "We Are Flux". scrollY: how far the page has scrolled.
+    function addHomePage(scrollY: number) {
+      const at = (top: number, bottom: number) =>
+        [top - scrollY, bottom - scrollY] as const;
+      const hero = addSection("hero", ...at(0, 900));
+      const video = addSection("video", ...at(900, 1570));
+      const about = addSection("about", ...at(1570, 3000));
+      return (newScrollY: number) => {
+        const move = (t: number, b: number) =>
+          [t - newScrollY, b - newScrollY] as const;
+        hero(...move(0, 900));
+        video(...move(900, 1570));
+        about(...move(1570, 3000));
+      };
+    }
+
+    // Pretends the visitor scrolled, so the launcher checks again.
     function scroll() {
       act(() => {
         window.dispatchEvent(new Event("scroll"));
@@ -310,41 +363,74 @@ describe("ChatLauncher", () => {
       expect(launcher.getAttribute("aria-label")).toBe("TEST LAUNCHER");
     }
 
+    // White: Button's light tone. Black: its dark tone.
+    function expectWhite(launcher: HTMLElement) {
+      expect(launcher.classList.contains("bg-brand-white/90")).toBe(true);
+    }
+    function expectBlack(launcher: HTMLElement) {
+      expect(launcher.classList.contains("bg-brand-black")).toBe(true);
+    }
+
     afterEach(() => {
       vi.restoreAllMocks();
-      document.querySelectorAll("[data-hero]").forEach((el) => el.remove());
+      document
+        .querySelectorAll("[data-test-section]")
+        .forEach((el) => el.remove());
     });
 
-    it("is a pill with the chat bubble icon and its dictionary label over the top half of the Hero", async () => {
-      addHero(0);
+    it("is a white pill with the chat bubble icon and its dictionary label over the Hero", async () => {
+      addHomePage(0);
       await renderLauncher();
       expectPill(getLauncher());
+      expectWhite(getLauncher());
     });
 
-    it("shrinks into the 56px circle, still named by its label, once scrolled past half the Hero", async () => {
-      const place = addHero(0);
+    // Past half the Hero, the Header turns white, but the launcher doesn't
+    // change: it's over the video now, and stays a white pill.
+    it("stays a white pill over the video, past the point where the Header turns white", async () => {
+      addHomePage(800); // the launcher's middle (742) is over the video
       await renderLauncher();
       expectPill(getLauncher());
+      expectWhite(getLauncher());
+    });
 
-      place(-400); // exactly half: where the Header turns white
+    // The video ends where "We Are Flux" starts. The launcher's middle
+    // (y = 742) decides both its colour and its shape, so they change at
+    // the same scroll point.
+    it("turns into a black circle at 'We Are Flux', at the same moment it turns black", async () => {
+      const scrollTo = addHomePage(1570 - 747); // the video ends 5px below the middle
+      await renderLauncher();
+      expectPill(getLauncher());
+      expectWhite(getLauncher());
+
+      scrollTo(1570 - 737); // the video ends 5px above the middle
       scroll();
-
       expectCircle(getLauncher());
+      expectBlack(getLauncher());
     });
 
-    it("turns back into the pill when scrolling back up into the top half of the Hero", async () => {
-      const place = addHero(-600);
+    it("stays a circle over a dark section further down, even though it turns white there", async () => {
+      addHomePage(2400); // the Hero and the video are far above
+      addSection("darkPhoto", 0, 800); // like the Classes photo
       await renderLauncher();
       expectCircle(getLauncher());
-
-      place(-399); // just above half: the Header is clear again
-      scroll();
-
-      expectPill(getLauncher());
+      expectWhite(getLauncher());
     });
 
-    it("stays the circle while the chat is open, even over the top of the Hero", async () => {
-      const place = addHero(0);
+    it("opens back into the white pill when scrolling back up to the video", async () => {
+      const scrollTo = addHomePage(1200); // over "We Are Flux"
+      await renderLauncher();
+      expectCircle(getLauncher());
+      expectBlack(getLauncher());
+
+      scrollTo(600); // back up: the video is behind the launcher again
+      scroll();
+      expectPill(getLauncher());
+      expectWhite(getLauncher());
+    });
+
+    it("stays the circle while the chat is open, even over the Hero", async () => {
+      const scrollTo = addHomePage(0);
       const user = userEvent.setup();
       await renderLauncher();
       expectPill(getLauncher());
@@ -353,11 +439,11 @@ describe("ChatLauncher", () => {
       await findChatWindow();
       expectCircle(getLauncher());
 
-      place(-100); // still in the top half of the Hero
+      scrollTo(100); // still over the Hero
       scroll();
       expectCircle(getLauncher());
 
-      // Closed again over the top of the Hero: the pill comes back.
+      // Closed again over the Hero: the pill comes back.
       await user.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
       expectPill(getLauncher());
@@ -369,10 +455,17 @@ describe("ChatLauncher", () => {
       expectCircle(getLauncher());
     });
 
+    it("is always a circle on a page without a Hero, even over a dark section", async () => {
+      addSection("darkPhoto", 0, 800);
+      await renderLauncher();
+      expectCircle(getLauncher());
+      expectWhite(getLauncher());
+    });
+
     // The shrink is animated (Button's transition classes), and switched off
     // for visitors who asked their device for less motion.
     it("animates the shrink, except with reduced motion", async () => {
-      addHero(0);
+      addHomePage(0);
       await renderLauncher();
       const classes = getLauncher().classList;
       expect(classes.contains("transition-all")).toBe(true);
@@ -385,8 +478,9 @@ describe("ChatLauncher", () => {
     // ease-out: it starts moving as soon as the scroll point is crossed, then
     // slows down as it settles into the circle.
     it("shrinks smoothly over 700ms, easing out: the label folds away instead of disappearing", async () => {
-      const place = addHero(0);
+      const scrollTo = addHomePage(0);
       await renderLauncher();
+      expectPill(getLauncher());
       const span = label(getLauncher());
       const smooth = [
         "overflow-hidden",
@@ -400,7 +494,7 @@ describe("ChatLauncher", () => {
         expect(span.classList.contains(name), `pill label: ${name}`).toBe(true);
       }
 
-      place(-600); // past half the Hero: the circle
+      scrollTo(1200); // over "We Are Flux": the circle
       scroll();
 
       // The same label, still on the page, folding away (not removed).
@@ -429,11 +523,11 @@ describe("ChatLauncher", () => {
     // launcher's middle.
     it.each([
       ["pill", 0, expectPill],
-      ["circle", -600, expectCircle],
+      ["circle", 1200, expectCircle],
     ] as const)(
       "as a %s, sits in the bottom right corner on phones, and in the same place as before on desktop",
-      async (_, heroTop, expectShape) => {
-        addHero(heroTop);
+      async (_, scrollY, expectShape) => {
+        addHomePage(scrollY);
         await renderLauncher();
         expectShape(getLauncher());
 
@@ -455,6 +549,26 @@ describe("ChatLauncher", () => {
         for (const old of ["bottom-24", "bottom-20"]) {
           expect(row.contains(old), `old phone offset ${old}`).toBe(false);
         }
+      },
+    );
+
+    // FLU-108: it looks clickable. A <button> gets the plain arrow cursor by
+    // default (Tailwind v4), so it asks for the pointer. On hover it changes
+    // a little: sand when white (BRAND.md, primary on dark backgrounds), a
+    // slightly lighter black when black.
+    it.each([
+      ["white", 0, "hover:bg-brand-sand"],
+      ["black", 1200, "hover:bg-brand-black/80"],
+    ] as const)(
+      "when %s, shows the pointer cursor and a subtle hover",
+      async (_, scrollY, hover) => {
+        addHomePage(scrollY);
+        await renderLauncher();
+        const classes = getLauncher().classList;
+        expect(classes.contains("cursor-pointer"), "cursor-pointer").toBe(true);
+        expect(classes.contains(hover), hover).toBe(true);
+        // The colour change on hover fades too (Button's transition).
+        expect(classes.contains("transition-all")).toBe(true);
       },
     );
   });
