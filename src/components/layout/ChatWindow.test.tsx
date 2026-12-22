@@ -13,6 +13,7 @@ import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 // (CONTRIBUTING.md, "Text").
 const text = {
   launcher: "TEST LAUNCHER",
+  launcherHover: "TEST LAUNCHER HOVER",
   title: "TEST TITLE",
   close: "TEST CLOSE",
   placeholder: "TEST PLACEHOLDER",

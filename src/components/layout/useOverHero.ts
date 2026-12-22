@@ -1,12 +1,11 @@
 // useOverHero: is the visitor still in the top half of the Hero?
-// Used by everything that changes where the Header turns white, so they all
-// switch at exactly the same scroll point:
-// - Header: clear over the top half of the Hero, white after
-// - ChatLauncher: the "Chat with Flux" pill over the top half, a circle after
+// Used by the Header: clear over the top half of the Hero, white after.
+// (The chat launcher used it too until FLU-108. It now stays a pill over the
+// Hero and the video, a different point, with useOverChatPill.ts.)
 // - Pages without a Hero (no data-hero on the page): false
 // - Checks again whenever the page scrolls, the window changes size, or the
 //   page changes under it (moving to the home page, where the Hero appears)
-// Tests: Header.test.tsx and ChatLauncher.test.tsx
+// Tests: Header.test.tsx
 
 import { useSyncExternalStore } from "react";
 

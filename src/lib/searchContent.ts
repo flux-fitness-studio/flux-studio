@@ -1,7 +1,7 @@
 // searchContent: finds the studio content that best matches a visitor's
 // question (FLU-99), so the AI answers from real content instead of guessing.
 // - In: the Supabase connection and the question
-// - Out: the 5 closest rows, best match first
+// - Out: the 8 closest rows, best match first
 //
 // Embedding: a text turned into numbers that stand for its meaning. Texts with
 // similar meanings get similar numbers, and that's how the search works.
@@ -18,9 +18,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { embed } from "./embed";
 
-// How many rows the AI gets: enough to cover a question that touches a few
-// things (a class and its coach), few enough to keep the prompt small.
-export const MATCH_COUNT = 5;
+// How many rows the AI gets (FLU-113, docs/DECISIONS.md 2026-12-21): 8.
+// Every FAQ is stored twice, in English and Spanish, and both versions often
+// come back together, so 5 rows was often only about 3 different facts. 8
+// leaves room for both languages of each match plus the rest (a class and its
+// coach), and still keeps the prompt small.
+export const MATCH_COUNT = 8;
 
 // One row, the way match_content_embeddings returns it.
 export type ContentMatch = {

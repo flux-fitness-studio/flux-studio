@@ -51,13 +51,13 @@ describe("searchContent", () => {
     expect(embed).toHaveBeenCalledWith(["TEST QUESTION"], "search_query");
   });
 
-  it("asks the database for the 5 closest rows", async () => {
+  it("asks the database for the 8 closest rows", async () => {
     await searchContent(supabase, "TEST QUESTION");
-    expect(MATCH_COUNT).toBe(5);
+    expect(MATCH_COUNT).toBe(8);
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith("match_content_embeddings", {
       query_embedding: questionEmbedding,
-      match_count: 5,
+      match_count: 8,
     });
   });
 

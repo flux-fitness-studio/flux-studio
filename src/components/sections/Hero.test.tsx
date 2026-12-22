@@ -43,6 +43,13 @@ describe("Hero", () => {
       true,
     );
   });
+  // FLU-108: the chat button stays a pill over the Hero and the video.
+  it("is marked so the chat button stays a pill over it", () => {
+    const { container } = render(<Hero dict={en.hero} image={image} />);
+    expect(
+      container.querySelector("section")?.hasAttribute("data-chat-pill"),
+    ).toBe(true);
+  });
   it("has no button of its own (Join Flux is in the Header)", () => {
     render(<Hero dict={en.hero} image={image} />);
     expect(screen.queryByRole("link")).toBeNull();

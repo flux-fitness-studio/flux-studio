@@ -46,7 +46,7 @@ export function Header({
   const pathName = usePathname();
   // The server cant measure the page, so it guesses from the URL:
   // the home page (/en or /es) has the Hero, so it starts clear
-  // (useOverHero.ts, shared with the chat launcher)
+  // (useOverHero.ts; the chat launcher uses its own check, useOverChatPill.ts)
   const clear = useOverHero(pathName === `/${locale}`);
   const colors = clear
     ? "border-transparent bg-transparent text-brand-white"

@@ -18,6 +18,11 @@ Ask the team before changing a decision, then add a new entry instead of editing
 - **Why not a database function that refuses older copies:** it needs a migration (in flux-dev and flux-live), a state table and a SQL function to maintain, and it still needs a version to compare, which only Sanity can give honestly (a start time can be out of order). The fingerprint asks Sanity directly, with no new tables or packages.
 - **Revisit if:** we switch to updating only the changed entry (per-entry saves need per-row versions), or many people publish at the same time.
 
+## 2026-12-21: The chat's search gives the AI 8 rows
+
+- **Decision:** the search (`searchContent`) gives the AI the **8** rows closest to the question, not 5 (FLU-113). The database function needs no change: it takes the count with each search.
+- **Why:** every FAQ is stored twice (English and Spanish), so 5 rows was often only about 3 different facts. On 12-18, "What classes do you have?" pushed the class content down to about 5th, and the FAQ list has since grown from 3 to 8. 8 rows leaves room for both languages and still keeps the prompt small.
+
 ## 2026-12-16: Chat assistant persona
 
 - **Decision:** the chat assistant is **Fluxbot**, an upbeat coach. The team decided its voice, swearing, emoji, reply length, price answers and 24 safety questions in the persona session (FLU-97).

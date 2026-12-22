@@ -72,6 +72,7 @@
   },
   "chat": {
     "launcher": "Chat with Fluxbot",
+    "launcherHover": "Ask me anything",
     "title": "Chat with Fluxbot",
     "close": "Close chat",
     "placeholder": "Ask a question…",
