@@ -556,13 +556,19 @@ describe("ChatLauncher", () => {
     );
 
     // FLU-108: it looks clickable. A <button> gets the plain arrow cursor by
-    // default (Tailwind v4), so it asks for the pointer. On hover: sand when
-    // white (BRAND.md, primary on dark backgrounds); when black, a sand to
-    // white layer sweeps in and the icon turns black (Button, BRAND.md).
+    // default (Tailwind v4), so it asks for the pointer. On hover, the same
+    // diagonal sweep in both colours (Button, BRAND.md): when white, a sand
+    // to black layer, with a white icon and label and a white ring; when
+    // black, a sand to white layer, with a black icon and a black ring.
     it.each([
-      ["white", 0, "hover:bg-brand-sand"],
+      ["white", 0, "before:from-brand-sand"],
+      ["white", 0, "before:to-brand-black"],
+      ["white", 0, "hover:text-brand-white"],
+      ["white", 0, "hover:ring-brand-white"],
       ["black", 1200, "before:from-brand-sand"],
+      ["black", 1200, "before:to-brand-white"],
       ["black", 1200, "hover:text-brand-black"],
+      ["black", 1200, "hover:ring-brand-black"],
     ] as const)(
       "when %s (scrolled %ipx), shows the pointer cursor and its hover: %s",
       async (_, scrollY, hover) => {

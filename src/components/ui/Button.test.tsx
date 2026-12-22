@@ -99,14 +99,13 @@ describe("Button", () => {
     expect(large.className).toContain("md:min-h-16");
   });
 
-  it("uses a sand hover and white focus ring on dark backgrounds", () => {
+  it("uses a white focus ring on dark backgrounds", () => {
     render(
       <Button href="/en" tone="light">
         Book a class
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Book a class" });
-    expect(link.className).toContain("hover:bg-brand-sand");
     expect(link.className).toContain("focus-visible:outline-brand-white");
     expect(link.className).not.toContain("focus-visible:outline-brand-black");
   });
@@ -154,23 +153,27 @@ describe("Button", () => {
     }
   });
 
-  // FLU-108: the black primary button's hover (BRAND.md, Buttons). A
-  // brand-sand to brand-white layer sweeps in diagonally from the bottom left
-  // corner, the text and icon turn black, and a thin black ring keeps the
-  // button's edge visible on the white page. The layer is the button's
-  // ::before (no extra element inside it), clipped to the pill shape.
-  const sweepClasses = [
+  // FLU-108: the primary button's hover (BRAND.md, Buttons), the same for
+  // both tones. A layer sweeps in diagonally from the bottom left corner,
+  // the text and icon change colour, and a thin ring keeps the button's edge
+  // visible. The layer is the button's ::before (no extra element inside
+  // it), clipped to the pill shape.
+  // - Black button (dark tone): brand-sand to brand-white, black text, black
+  //   ring (for the white page)
+  // - White button (light tone, over photos and dark sections): brand-sand
+  //   to brand-black, white text, white ring (for the dark background)
+  const sweepShared = [
     // The button: a layer of its own (isolate) that clips the sweep
     "relative",
     "isolate",
     "overflow-hidden",
-    // The sweep: behind the text, a diagonal sand → white gradient
+    // The sweep: behind the text, a diagonal gradient from sand (to white
+    // or black, by tone, below)
     "before:absolute",
     "before:inset-0",
     "before:-z-10",
     "before:bg-linear-to-br",
     "before:from-brand-sand",
-    "before:to-brand-white",
     // Starts outside the bottom left corner, slides in on hover
     "before:-translate-x-full",
     "before:translate-y-full",
@@ -180,10 +183,37 @@ describe("Button", () => {
     "before:duration-300",
     "before:ease-out",
     "motion-reduce:before:transition-none",
-    // On hover: black text and icon, a thin black ring
-    "hover:text-brand-black",
+    // On hover: a thin ring
     "hover:ring-1",
+  ];
+  const sweepClasses = [
+    ...sweepShared,
+    "before:to-brand-white",
+    // On hover: black text and icon, a black ring
+    "hover:text-brand-black",
     "hover:ring-brand-black",
+  ];
+  const lightSweepClasses = [
+    ...sweepShared,
+    "before:to-brand-black",
+    // Reaches black at 80%, not at the far corner, so the white text stays
+    // readable where it crosses the sand corner (at least 4.5:1).
+    "before:to-80%",
+    // On hover: white text and icon, a white ring
+    "hover:text-brand-white",
+    "hover:ring-brand-white",
+  ];
+  // The colours of one tone's sweep, which the other tone must not have.
+  const darkOnly = [
+    "before:to-brand-white",
+    "hover:text-brand-black",
+    "hover:ring-brand-black",
+  ];
+  const lightOnly = [
+    "before:to-brand-black",
+    "before:to-80%",
+    "hover:text-brand-white",
+    "hover:ring-brand-white",
   ];
 
   it("sweeps a sand-to-white layer in on hover, with black text and a thin black ring (primary, dark tone)", () => {
@@ -198,6 +228,9 @@ describe("Button", () => {
     expect(classes.contains("bg-brand-black")).toBe(true);
     expect(classes.contains("text-brand-white")).toBe(true);
     expect(classes.contains("hover:bg-brand-black/80")).toBe(false);
+    for (const name of lightOnly) {
+      expect(classes.contains(name), `light tone's ${name}`).toBe(false);
+    }
   });
 
   it("sweeps on the black link button too", () => {
@@ -208,9 +241,36 @@ describe("Button", () => {
     }
   });
 
-  // The other buttons keep their sand hover (BRAND.md).
+  it.each(["a <button>", "a link"] as const)(
+    "sweeps a sand-to-black layer in on hover, with white text and a thin white ring (primary, light tone): %s",
+    (as) => {
+      render(
+        as === "a link" ? (
+          <Button href="/en" tone="light">
+            TEST LIGHT
+          </Button>
+        ) : (
+          <Button onClick={() => {}} tone="light">
+            TEST LIGHT
+          </Button>
+        ),
+      );
+      const classes = screen.getByText("TEST LIGHT").classList;
+      for (const name of lightSweepClasses) {
+        expect(classes.contains(name), `missing class ${name}`).toBe(true);
+      }
+      // Off-white until hovered, and the old sand hover is gone.
+      expect(classes.contains("bg-brand-white/90")).toBe(true);
+      expect(classes.contains("text-brand-black")).toBe(true);
+      expect(classes.contains("hover:bg-brand-sand")).toBe(false);
+      for (const name of darkOnly) {
+        expect(classes.contains(name), `dark tone's ${name}`).toBe(false);
+      }
+    },
+  );
+
+  // The secondary (outline) buttons keep their sand hover (BRAND.md).
   it.each([
-    ["primary on dark backgrounds", { tone: "light" }],
     ["secondary", { variant: "secondary" }],
     ["secondary on dark backgrounds", { variant: "secondary", tone: "light" }],
   ] as const)("doesn't sweep: %s", (_, props) => {
@@ -224,6 +284,7 @@ describe("Button", () => {
     }).classList;
     expect(classes.contains("hover:bg-brand-sand")).toBe(true);
     expect(classes.contains("before:from-brand-sand")).toBe(false);
+    expect(classes.contains("hover:ring-1")).toBe(false);
   });
 
   // Size and color changes (like the chat launcher shrinking from a pill to a
