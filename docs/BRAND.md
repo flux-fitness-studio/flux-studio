@@ -121,6 +121,12 @@ rules added 2026-11-28):
 - Pointer (hand) cursor on every button (`cursor-pointer`, added 2026-12-22,
   FLU-108). Tailwind v4 gives a `<button>` the plain arrow by default, so
   `Button` asks for it.
+- Every button is a hover group (`group`, added 2026-12-22, FLU-108), so what's
+  inside it can change while the button itself is hovered (`group-hover:`).
+  Used by the chat launcher: on hover, its chat bubble turns into Fluxbot's
+  robot icon (a TV-headed robot, drawn in `currentColor` only), and the pill's
+  label reads "Ask me anything" / "Pregúntame algo" (`chat.launcherHover`).
+  Only with a mouse: phones can't hover.
 - Keyboard focus: handled site-wide (see below), with primary buttons
   overriding the outline color so the ring matches the background rather than
   the button's text color

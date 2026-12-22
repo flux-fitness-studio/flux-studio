@@ -17,6 +17,13 @@
 //   the page and folds away (width, fade, gap) instead of vanishing, and the
 //   button's width follows it. Its own padding, height and colour take 700ms
 //   too (*:duration-700 on the row, over Button's 200ms).
+// - On hover (FLU-108, with a mouse only: phones can't hover): the chat
+//   bubble turns into Fluxbot's robot icon, in both shapes, and the pill's
+//   label reads chat.launcherHover ("Ask me anything"). Button is a hover
+//   group, so this is just group-hover: classes, no JavaScript. Both texts
+//   sit in the same grid cell, so the pill is always as wide as the wider
+//   one and doesn't jump on hover. The button's name (aria-label) is always
+//   chat.launcher, whatever the hover shows.
 // - White over dark sections and photos, black over light ones
 //   (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
@@ -145,8 +152,9 @@ export function ChatLauncher({
           ref={launcherRef}
           tone={overDark ? "light" : "dark"}
           size={pill ? "normal" : "icon"}
-          // The pill shows the label, so it's already its name.
-          aria-label={pill ? undefined : text.launcher}
+          // Always the same name, whichever shape it has and whatever the
+          // hover shows ("Ask me anything" is just a visual hint).
+          aria-label={text.launcher}
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
           aria-haspopup="dialog"
@@ -154,8 +162,10 @@ export function ChatLauncher({
           {/* Chat bubble, in the same outline style as the site's other icons.
               currentColor: the button's text color, so it switches with the
               button (white on black, black on white). aria-hidden: the
-              label (shown, or the aria-label) already says what it does. */}
+              aria-label already says what it does. Hidden on hover, when
+              the robot takes its place. */}
           <svg
+            data-icon="chat"
             viewBox="0 0 24 24"
             width="24"
             height="24"
@@ -165,23 +175,59 @@ export function ChatLauncher({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="shrink-0"
+            className="shrink-0 group-hover:hidden"
           >
             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+          </svg>
+          {/* Fluxbot's robot, shown on hover instead of the bubble: an
+              original TV-headed robot (antenna "ears", a screen for a head,
+              two dot eyes, a small mouth, a stand), in the same outline
+              style, drawn only in currentColor (BRAND.md). */}
+          <svg
+            data-icon="robot"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="hidden shrink-0 group-hover:block"
+          >
+            <path d="M9 2l3 3 3-3" />
+            <rect x="3" y="5" width="18" height="13" rx="3" />
+            <circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <path d="M10 14h4" />
+            <path d="M12 18v2M8 22h8" />
           </svg>
           {/* The label: always here, folded away in the circle. max-w: a real
               width to shrink from (width: auto can't be animated); it fits the
               longest label ("Chatea con Fluxbot", 209px at 15px; 224px here,
-              FLU-108). Folded, it's
-              hidden from screen readers too: the aria-label names the button
-              then. */}
+              FLU-108). Folded, it's hidden from screen readers too.
+              Inside, the label and the hover text share one grid cell
+              (col-start-1 row-start-1): the wider one sets the width, and
+              hover only swaps which one is visible. The hover text is always
+              hidden from screen readers. */}
           <span
             aria-hidden={pill ? undefined : true}
             className={`overflow-hidden whitespace-nowrap transition-all duration-700 ease-out motion-reduce:transition-none ${
               pill ? "ml-2 max-w-56 opacity-100" : "ml-0 max-w-0 opacity-0"
             }`}
           >
-            {text.launcher}
+            <span className="grid text-center">
+              <span className="col-start-1 row-start-1 group-hover:invisible">
+                {text.launcher}
+              </span>
+              <span
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 group-hover:visible"
+              >
+                {text.launcherHover}
+              </span>
+            </span>
           </span>
         </Button>
       </div>

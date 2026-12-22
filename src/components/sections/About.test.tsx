@@ -117,6 +117,7 @@ describe("About", () => {
       const dict = { ...en.about, whatsapp: "TEST WHATSAPP" };
       const chatText = {
         launcher: "TEST LAUNCHER",
+        launcherHover: "TEST LAUNCHER HOVER",
         title: "TEST CHAT TITLE",
         close: "TEST CLOSE",
         placeholder: "TEST PLACEHOLDER",

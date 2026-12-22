@@ -20,6 +20,9 @@
 // 200ms, like the Header; not for visitors who turned on reduced motion.
 // Every button shows the pointer (hand) cursor: Tailwind v4 gives a <button>
 // the plain arrow by default (FLU-108).
+// Every button is a hover group (group), so what's inside it can change when
+// the button itself is hovered, with group-hover: (the chat launcher's robot
+// icon and "Ask me anything", FLU-108).
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
@@ -53,7 +56,7 @@ type ButtonProps = LinkButtonProps | NativeButtonProps;
 export function Button(props: ButtonProps) {
   const { variant = "primary", tone = "dark", size = "normal" } = props;
   const baseClasses =
-    "inline-flex cursor-pointer items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button transition-all duration-200 motion-reduce:transition-none";
+    "group inline-flex cursor-pointer items-center justify-center rounded-full font-body font-bold text-[15px] uppercase tracking-button transition-all duration-200 motion-reduce:transition-none";
 
   // The black button's hover (FLU-108, BRAND.md): a brand-sand to
   // brand-white layer (its ::before) sweeps in diagonally from the bottom

@@ -137,6 +137,23 @@ describe("Button", () => {
     }
   });
 
+  // FLU-108: every button is a hover group, so what's inside it (like the
+  // chat launcher's icon and label) can change when the button is hovered.
+  it("is a hover group for what's inside it, as a link and as a <button>", () => {
+    render(
+      <>
+        <Button href="/en">TEST LINK</Button>
+        <Button onClick={() => {}}>TEST BUTTON</Button>
+      </>,
+    );
+    for (const element of [
+      screen.getByRole("link", { name: "TEST LINK" }),
+      screen.getByRole("button", { name: "TEST BUTTON" }),
+    ]) {
+      expect(element.classList.contains("group")).toBe(true);
+    }
+  });
+
   // FLU-108: the black primary button's hover (BRAND.md, Buttons). A
   // brand-sand to brand-white layer sweeps in diagonally from the bottom left
   // corner, the text and icon turn black, and a thin black ring keeps the
