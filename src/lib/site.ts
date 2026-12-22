@@ -10,6 +10,14 @@
 export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
 
+// The studio's WhatsApp chat, from its phone number (in Sanity, Studio
+// details): "+52 954 127 3792" → https://wa.me/529541273792 (wa.me wants
+// digits only, no "+"). The one place this link is built: About's WhatsApp
+// button and Fluxbot's [whatsapp] link (FLU-115) both use it.
+export function whatsappUrlFor(phone: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, "")}`;
+}
+
 // The website's own address, with no slash at the end. Search engines need full
 // links (https://...), not just /en. The sitemap, robots.txt, canonical links
 // and Open Graph all read it, so it must be the real domain: fluxstudio.fit

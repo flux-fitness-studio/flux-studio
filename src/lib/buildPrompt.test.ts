@@ -2,7 +2,7 @@
 // It only turns text into text, so nothing is faked here.
 import { describe, expect, it } from "vitest";
 import { buildPrompt, WHATSAPP_LINE, type Chunk } from "./buildPrompt";
-import { fitcoPackagesUrl, fitcoScheduleUrl } from "./site";
+import { LINK_CODES } from "./chatLinks";
 
 // Two example search results; the second has no title
 const chunks: Chunk[] = [
@@ -74,17 +74,23 @@ describe("buildPrompt", () => {
     expect(en.instructions).toContain("reply in English");
   });
 
-  it("includes both Fitco links and both WhatsApp lines in the rules", () => {
+  // FLU-115: the AI links with codes; the chat window turns them into links.
+  it("gives the three link codes and both WhatsApp lines, with no web addresses", () => {
     const { instructions } = buildPrompt({
       question,
       chunks,
       pageLanguage: "en",
     });
 
-    expect(instructions).toContain(fitcoPackagesUrl);
-    expect(instructions).toContain(fitcoScheduleUrl);
+    expect(instructions).toContain(LINK_CODES.schedule);
+    expect(instructions).toContain(LINK_CODES.plans);
+    expect(instructions).toContain(LINK_CODES.whatsapp);
     expect(instructions).toContain(WHATSAPP_LINE.en);
     expect(instructions).toContain(WHATSAPP_LINE.es);
+    // Both WhatsApp lines link with the code.
+    expect(WHATSAPP_LINE.en).toContain(LINK_CODES.whatsapp);
+    expect(WHATSAPP_LINE.es).toContain(LINK_CODES.whatsapp);
+    expect(instructions).not.toMatch(/https?:\/\//);
   });
 
   // FLU-114: usually 2–3 sentences, never more than 3, and 1 is allowed

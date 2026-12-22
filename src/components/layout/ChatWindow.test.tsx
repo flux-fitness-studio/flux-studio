@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 
 // Fake text, so a label typed straight into the component can't pass the tests
 // (CONTRIBUTING.md, "Text").
@@ -29,6 +30,11 @@ const text = {
     // dictionary still had it.
     classes: "TEST CHIP CLASSES",
   },
+  links: {
+    schedule: "TEST LINK SCHEDULE",
+    plans: "TEST LINK PLANS",
+    whatsapp: "TEST LINK WHATSAPP",
+  },
   privacy: {
     saved: "TEST SAVED",
     link: "TEST PRIVACY LINK",
@@ -40,10 +46,20 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Loads the chat window with import(), the way the launcher does, so nothing
 // imports it statically (docs/ROADMAP.md, Phase 2 chat).
-async function renderChatWindow(locale: "en" | "es" = "en") {
+async function renderChatWindow(
+  locale: "en" | "es" = "en",
+  whatsappUrl: string | null = "https://wa.me/521112223333",
+) {
   const { ChatWindow } = await import("./ChatWindow");
   const onClose = vi.fn();
-  render(<ChatWindow text={text} locale={locale} onClose={onClose} />);
+  render(
+    <ChatWindow
+      text={text}
+      locale={locale}
+      whatsappUrl={whatsappUrl}
+      onClose={onClose}
+    />,
+  );
   return { onClose };
 }
 
@@ -453,6 +469,90 @@ describe("ChatWindow", () => {
         expect(element.getAttribute("style")).toBeNull(); // no inline styles
         expect(element.className).not.toMatch(/#[0-9a-f]{3,8}/i); // no raw hex
       }
+    });
+  });
+
+  // FLU-115: Fluxbot writes [schedule], [plans] or [whatsapp] instead of a web
+  // address, and the window shows a labelled link from the dictionary.
+  describe("links in answers (FLU-115)", () => {
+    it("turns the link codes into labelled links that open in a new tab", async () => {
+      fetchMock.mockResolvedValue(
+        answerResponse(
+          "Times on our [schedule], prices on our [plans], or message us on [whatsapp].",
+        ),
+      );
+      await renderChatWindow();
+
+      await ask("TEST QUESTION");
+
+      const links = [
+        ["TEST LINK SCHEDULE", fitcoScheduleUrl],
+        ["TEST LINK PLANS", fitcoPackagesUrl],
+        ["TEST LINK WHATSAPP", "https://wa.me/521112223333"],
+      ];
+      for (const [label, href] of links) {
+        const link = await screen.findByRole("link", { name: label });
+        expect(link.getAttribute("href")).toBe(href);
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      }
+      // The codes themselves never show.
+      expect(
+        screen.queryByText(/\[schedule\]|\[plans\]|\[whatsapp\]/),
+      ).toBeNull();
+    });
+
+    it("keeps the text around a link in the same message", async () => {
+      fetchMock.mockResolvedValue(answerResponse("Book on our [schedule]!"));
+      await renderChatWindow();
+
+      await ask("TEST QUESTION");
+
+      const link = await screen.findByRole("link", {
+        name: "TEST LINK SCHEDULE",
+      });
+      expect(link.parentElement?.textContent).toBe(
+        "Book on our TEST LINK SCHEDULE!",
+      );
+    });
+
+    it("shows WhatsApp as plain text when there's no WhatsApp link", async () => {
+      fetchMock.mockResolvedValue(answerResponse("Message us on [whatsapp]."));
+      await renderChatWindow("en", null);
+
+      await ask("TEST QUESTION");
+
+      await screen.findByText("Message us on TEST LINK WHATSAPP.");
+      expect(
+        screen.queryByRole("link", { name: "TEST LINK WHATSAPP" }),
+      ).toBeNull();
+    });
+
+    it("leaves codes in the visitor's own question as plain text", async () => {
+      fetchMock.mockResolvedValue(answerResponse("TEST ANSWER"));
+      await renderChatWindow();
+
+      // "[[" types a real "[" (user-event reads "[name]" as a key).
+      await ask("what is [[plans]?");
+
+      await screen.findByText("TEST ANSWER");
+      screen.getByText("what is [plans]?");
+      expect(
+        screen.queryByRole("link", { name: "TEST LINK PLANS" }),
+      ).toBeNull();
+    });
+
+    it("wraps long words so they stay inside the bubble", async () => {
+      fetchMock.mockResolvedValue(answerResponse("TEST ANSWER"));
+      await renderChatWindow();
+
+      await ask("TEST QUESTION");
+
+      const answer = await screen.findByText("TEST ANSWER");
+      expect(answer.className).toContain("wrap-break-word");
+      expect(screen.getByText("TEST QUESTION").className).toContain(
+        "wrap-break-word",
+      );
     });
   });
 
