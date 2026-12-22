@@ -8,21 +8,32 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // Fakes for Sanity, the AI and Supabase, so the tests never touch the real
 // services and run the same on every laptop and in CI.
 // Removing is a chain: delete() → not(), and not() gives the result.
-const { getContentForSearch, embed, upsert, remove, removeNot, from } =
-  vi.hoisted(() => {
-    const upsert = vi.fn();
-    const removeNot = vi.fn();
-    const remove = vi.fn(() => ({ not: removeNot }));
-    return {
-      getContentForSearch: vi.fn(),
-      embed: vi.fn(),
-      upsert,
-      remove,
-      removeNot,
-      from: vi.fn(() => ({ upsert, delete: remove })),
-    };
-  });
-vi.mock("./sanity/contentForSearch", () => ({ getContentForSearch }));
+const {
+  getContentForSearch,
+  getContentFingerprint,
+  embed,
+  upsert,
+  remove,
+  removeNot,
+  from,
+} = vi.hoisted(() => {
+  const upsert = vi.fn();
+  const removeNot = vi.fn();
+  const remove = vi.fn(() => ({ not: removeNot }));
+  return {
+    getContentForSearch: vi.fn(),
+    getContentFingerprint: vi.fn(),
+    embed: vi.fn(),
+    upsert,
+    remove,
+    removeNot,
+    from: vi.fn(() => ({ upsert, delete: remove })),
+  };
+});
+vi.mock("./sanity/contentForSearch", () => ({
+  getContentForSearch,
+  getContentFingerprint,
+}));
 vi.mock("./embed", () => ({ embed }));
 const supabase = { from } as unknown as SupabaseClient;
 
@@ -57,6 +68,8 @@ beforeEach(() => {
     faqs: [dropIn],
     coaches: [sofi],
   });
+  // Sanity doesn't change while loading, unless a test says so.
+  getContentFingerprint.mockResolvedValue("faq-1:rev1,coach-1:rev1");
   embed.mockImplementation(async (texts: string[]) =>
     texts.map((_, i) => [i, i]),
   );
@@ -147,7 +160,7 @@ describe("loadContent", () => {
   });
 
   it("returns how many rows it saved", async () => {
-    expect(await loadContent(supabase)).toBe(4);
+    expect(await loadContent(supabase)).toEqual({ rows: 4, tries: 1 });
   });
 
   // An entry deleted in Sanity must not stay searchable (the chat could quote
@@ -202,5 +215,58 @@ describe("loadContent", () => {
     await expect(loadContent(supabase)).rejects.toThrow("gateway down");
     expect(upsert).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+// FLU-88: the Sanity webhook can start two loads at once. If an older one
+// finished last, it would save an older copy over the newer one. The loader
+// compares Sanity's fingerprint before and after, and loads again if it changed.
+describe("loadContent when Sanity changes while it loads", () => {
+  it("loads once when nothing changed, checking before and after", async () => {
+    expect(await loadContent(supabase)).toEqual({ rows: 4, tries: 1 });
+    expect(getContentFingerprint).toHaveBeenCalledTimes(2);
+    expect(getContentForSearch).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks the fingerprint before reading the content", async () => {
+    await loadContent(supabase);
+    expect(getContentFingerprint.mock.invocationCallOrder[0]).toBeLessThan(
+      getContentForSearch.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("loads again when something was published meanwhile, so the last save is current", async () => {
+    getContentFingerprint
+      .mockResolvedValueOnce("faq-1:rev1") // before load 1
+      .mockResolvedValueOnce("faq-1:rev2") // after load 1: an edit happened
+      .mockResolvedValueOnce("faq-1:rev2"); // after load 2: nothing new
+    expect(await loadContent(supabase)).toEqual({ rows: 4, tries: 2 });
+    expect(getContentForSearch).toHaveBeenCalledTimes(2);
+    expect(upsert).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads again when an entry was deleted meanwhile", async () => {
+    getContentFingerprint
+      .mockResolvedValueOnce("coach-1:rev1,faq-1:rev1")
+      .mockResolvedValueOnce("faq-1:rev1")
+      .mockResolvedValueOnce("faq-1:rev1");
+    expect(await loadContent(supabase)).toEqual({ rows: 4, tries: 2 });
+  });
+
+  it("gives up with an error after 3 loads if Sanity keeps changing", async () => {
+    let revision = 0;
+    getContentFingerprint.mockImplementation(
+      async () => `faq-1:rev${revision++}`,
+    );
+    await expect(loadContent(supabase)).rejects.toThrow(/kept changing/);
+    expect(getContentForSearch).toHaveBeenCalledTimes(3);
+  });
+
+  it("loads nothing when the first fingerprint fails", async () => {
+    getContentFingerprint.mockRejectedValueOnce(new Error("sanity down"));
+    await expect(loadContent(supabase)).rejects.toThrow("sanity down");
+    expect(getContentForSearch).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
   });
 });
