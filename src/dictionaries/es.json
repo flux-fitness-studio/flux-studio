@@ -85,6 +85,11 @@
       "schedule": "Horarios",
       "pricing": "Precios"
     },
+    "links": {
+      "schedule": "Horario",
+      "plans": "Planes",
+      "whatsapp": "WhatsApp"
+    },
     "privacy": {
       "saved": "Se guarda 90 días",
       "link": "Privacidad"

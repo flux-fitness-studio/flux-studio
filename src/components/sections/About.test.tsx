@@ -131,6 +131,11 @@ describe("About", () => {
           pricing: "TEST CHIP PRICING",
           classes: "TEST CHIP CLASSES",
         },
+        links: {
+          schedule: "TEST LINK SCHEDULE",
+          plans: "TEST LINK PLANS",
+          whatsapp: "TEST LINK WHATSAPP",
+        },
         privacy: {
           saved: "TEST SAVED",
           link: "TEST PRIVACY LINK",

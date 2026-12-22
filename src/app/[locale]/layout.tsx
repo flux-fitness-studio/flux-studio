@@ -20,6 +20,8 @@ import { Footer } from "@/components/layout/Footer";
 import { getDictionary } from "@/lib/i18n";
 import { getCurrentYear } from "@/lib/year";
 import { getFooter } from "@/lib/sanity/footer";
+import { getStudioDetails } from "@/lib/sanity/studioDetails";
+import { whatsappUrlFor } from "@/lib/chatLinks";
 import { Analytics } from "@vercel/analytics/next";
 
 // Heading font. DM Serif Display only comes in one weight (400).
@@ -58,10 +60,12 @@ export default async function LocaleLayout({
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
-  // The year and the footer's description (Sanity) at the same time.
-  const [year, footer] = await Promise.all([
+  // The year, the footer's description and the studio details (Sanity) at the
+  // same time. The details give the chat its WhatsApp link (FLU-115).
+  const [year, footer, studioDetails] = await Promise.all([
     getCurrentYear(),
     getFooter(locale),
+    getStudioDetails(locale),
   ]);
 
   return (
@@ -90,7 +94,13 @@ export default async function LocaleLayout({
         />
         {/* The chat button, on every page. The chat window itself loads only
             when a visitor opens it (FLU-84). */}
-        <ChatLauncher text={dict.chat} locale={locale} />
+        <ChatLauncher
+          text={dict.chat}
+          locale={locale}
+          whatsappUrl={
+            studioDetails ? whatsappUrlFor(studioDetails.phone) : null
+          }
+        />
         {/* Vercel Web Analytics (FLU-92): counts page views on every page.
             Cookie-free. Only sends data on the deployed site, not on localhost. */}
         <Analytics />
