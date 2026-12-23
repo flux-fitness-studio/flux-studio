@@ -359,6 +359,20 @@ describe("POST /api/chat answering from our content", () => {
     );
   });
 
+  // FLU-120: buildPrompt keeps only the page's language, so a row in the other
+  // language never reaches the AI and mustn't be logged as a source either.
+  it("doesn't save the ids of rows in the other language", async () => {
+    searchContent.mockResolvedValue([
+      ...foundRows,
+      { ...foundRows[0], id: 13, language: "es", content: "TEST ES CONTENT" },
+    ]);
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(saveChatLog).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ embeddingIds: [11, 12] }),
+    );
+  });
+
   // Without facts the AI would guess, so it isn't asked at all.
   it("returns an error without calling the AI when the search fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
