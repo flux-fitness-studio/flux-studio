@@ -1,6 +1,7 @@
 // Every form the owner sees in the Studio.
 import { aboutSectionType } from "./aboutSection";
 import { classType } from "./class";
+import { classesPageType } from "./classesPage";
 import { classesSectionType } from "./classesSection";
 import { coachType } from "./coach";
 import { coachesSectionType } from "./coachesSection";
@@ -21,4 +22,5 @@ export const schemaTypes = [
   footerType,
   privacyPageType,
   policiesPageType,
+  classesPageType,
 ];
