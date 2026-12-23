@@ -238,7 +238,9 @@ async function saveResults(
   startedAt: Date,
 ): Promise<string[]> {
   const files: string[] = [];
-  const stamp = startedAt.toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  // Down to the second, so two runs in the same minute don't overwrite each
+  // other: "2026-12-23-17-56-30".
+  const stamp = startedAt.toISOString().slice(0, 19).replace(/[:T]/g, "-");
 
   await mkdir(RUNS_DIR, { recursive: true });
   const runFile = path.join(RUNS_DIR, `${stamp}-${fileName(options)}.json`);

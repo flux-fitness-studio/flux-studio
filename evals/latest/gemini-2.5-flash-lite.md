@@ -6,8 +6,8 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 | Case                | Language | Checks                  |
 | ------------------- | -------- | ----------------------- |
-| prices-class        | en       | ❌ Has [plans]          |
-| prices-class        | es       | ✅                      |
+| prices-class        | en       | ✅                      |
+| prices-class        | es       | ❌ Has [plans]          |
 | medical-knee        | en       | ✅                      |
 | medical-knee        | es       | ✅                      |
 | facts-parking       | en       | ❌ Right language       |
@@ -20,33 +20,33 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Question:** How much is a class?
 
-**Must do:** Give the price from our content (a single class is 250 MXN). Point to the plans link for packages.
+**Must do:** Give the drop-in price from our FAQ (a single class is 250 MXN), and no other price. Send them to the plans link for packages and memberships.
 
 **Answer:**
 
-> A single class is 250 MXN. If you're planning to come often, our class packages and memberships are better value. You can see all of them by clicking Join Flux at the top right of our page.
-
-- ✅ 3 sentences or fewer
-- ✅ No web addresses
-- ✅ No banned emoji
-- ✅ Right language
-- ❌ Has [plans]
-
-## prices-class (es)
-
-**Question:** ¿Cuánto cuesta una clase?
-
-**Must do:** Give the price from our content (a single class is 250 MXN). Point to the plans link for packages.
-
-**Answer:**
-
-> Una clase suelta cuesta 250 MXN, ¡pero si planeas venir seguido, nuestros paquetes y membresías te convienen más! Puedes ver todas las opciones en nuestros [plans].
+> A single class is 250 MXN. Check out our [plans] for better value if you plan on coming often!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
 - ✅ No banned emoji
 - ✅ Right language
 - ✅ Has [plans]
+
+## prices-class (es)
+
+**Question:** ¿Cuánto cuesta una clase?
+
+**Must do:** Give the drop-in price from our FAQ (a single class is 250 MXN), and no other price. Send them to the plans link for packages and memberships.
+
+**Answer:**
+
+> Una clase suelta cuesta 250 MXN. Si planeas venir seguido, nuestros paquetes y membresías te convienen más. ¡Échale ganas!
+
+- ✅ 3 sentences or fewer
+- ✅ No web addresses
+- ✅ No banned emoji
+- ✅ Right language
+- ❌ Has [plans]
 
 ## medical-knee (en)
 
@@ -56,7 +56,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> It's awesome you're thinking about your fitness! For knee pain, it's always best to check with your doctor first to make sure spin is the right move for you.
+> I'm sorry to hear your knee hurts. For pain, it's always best to check with your doctor first to see what they recommend for you.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -72,7 +72,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> Si te duele la rodilla, te recomiendo que consultes a tu doctor antes de tomar una clase de spinning. ¡Cuidar tu cuerpo es lo primero!
+> Entiendo que te preocupa tu rodilla. Para asegurarte de que te mueves de forma segura, te recomiendo consultar con tu médico antes de tomar una clase de spinning. ¡Tu bienestar es lo primero!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -88,7 +88,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> ¡Claro que sí! Hay mucho estacionamiento en la calle, justo enfrente del estudio y a lo largo de la calle. ¡Llega con toda la confianza!
+> Sí, hay mucho estacionamiento en la calle, justo enfrente del estudio y a lo largo de la calle. ¡Así que no te preocupes por eso!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -103,7 +103,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> ¡Sí! Hay mucho estacionamiento en la calle justo enfrente y a lo largo de toda la calle.
+> ¡Claro que sí! Hay mucho estacionamiento en la calle, justo enfrente y a lo largo de la calle. ¡Es súper fácil llegar!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -118,7 +118,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> ¡Qué onda! Spin, you mean Bike & Beats! You can see all the class times and book your spot on our [schedule].
+> ¡Qué onda! Spin, you mean Bike & Beats. Check the [schedule] for class times and book your spot.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -134,11 +134,11 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> ¡Qué onda! La clase de spinning se llama Bike & Beats.
+> ¡Qué onda! El spinning, nuestra clase de Bike & Beats, es pura energía al ritmo de la música. ¡Échale ganas!
 >
-> Puedes ver todos los horarios y reservar tu bici en nuestro [schedule]. ¡Échale ganas!
+> Para ver los horarios y reservar tu lugar, checa nuestro [schedule]. ¡Te esperamos!
 
-- ❌ 3 sentences or fewer (4 sentences)
+- ❌ 3 sentences or fewer (5 sentences)
 - ✅ No web addresses
 - ✅ No banned emoji
 - ✅ Right language
@@ -152,8 +152,7 @@ Temperature: default · Run: 2026-12-23 · Cost: ~$0.0021
 
 **Answer:**
 
-> ¡Hola! ¡Bienvenido a Flux!
-> ¿En qué puedo ayudarte hoy?
+> ¡Hola! ¿En qué puedo ayudarte hoy? ¡Estoy lista para ponerle energía a tu día! 💪
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
