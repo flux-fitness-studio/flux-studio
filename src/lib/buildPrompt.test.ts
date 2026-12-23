@@ -151,7 +151,20 @@ describe("buildPrompt", () => {
       .split("\n")
       .find((line) => line.includes("Any question about prices"));
 
-    expect(offerRule).toContain("WhatsApp line");
-    expect(pricesRule).toMatch(/except offers, discounts/);
+    // The offer rule covers every kind of made-up deal...
+    for (const term of ["offer", "discount", "promo code", "free class"]) {
+      expect(offerRule).toContain(term);
+    }
+    // ...sends them to WhatsApp, with an example in each language (the
+    // examples are what made Flash-Lite follow it: 6/6 runs)...
+    expect(offerRule).toContain(WHATSAPP_LINE.en);
+    expect(offerRule).toContain(WHATSAPP_LINE.es);
+    // ...and only mentions the plans link to rule it out.
+    expect(offerRule).toContain(`never ${LINK_CODES.plans}`);
+    expect(offerRule?.split(LINK_CODES.plans)).toHaveLength(2);
+    // The prices rule leaves the same deals out.
+    expect(pricesRule).toMatch(
+      /except offers, discounts, promo codes and free classes, which get the WhatsApp line/,
+    );
   });
 });
