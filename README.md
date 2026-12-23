@@ -50,6 +50,7 @@ week, when `dev` is merged into `main`)
 | [docs/DECISIONS.md](docs/DECISIONS.md)                         | What we decided, why, and what's still open                                            |
 | [docs/CHAT_PERSONA.md](docs/CHAT_PERSONA.md)                   | Fluxbot's persona: how the chat talks, and the safety questions it must pass           |
 | [docs/SANITY_WEBHOOK.md](docs/SANITY_WEBHOOK.md)               | How publishing in Sanity updates the chat's content, and how to set up the webhook     |
+| [docs/EVALS.md](docs/EVALS.md)                                 | How to test Fluxbot's answers with the eval runner, and when                           |
 
 ## Stack at a glance
 
