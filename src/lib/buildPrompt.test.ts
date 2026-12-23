@@ -106,4 +106,22 @@ describe("buildPrompt", () => {
     expect(instructions).toContain("never more than 3");
     expect(instructions).toMatch(/one (sentence )?is fine/i);
   });
+  it("keeps only the facts in the page's language when it has some", () => {
+    const both: Chunk[] = [
+      { ...chunks[0], language: "en", content: "Spin is at 7am." },
+      {
+        ...chunks[0],
+        id: 3,
+        language: "es",
+        content: "Spinning es a las 7am.",
+      },
+    ];
+    const en = buildPrompt({ question, chunks: both, pageLanguage: "en" });
+    const es = buildPrompt({ question, chunks: both, pageLanguage: "es" });
+
+    expect(en.prompt).toContain("Spin is at 7am.");
+    expect(en.prompt).not.toContain("Spinning es a las 7am.");
+    expect(es.prompt).toContain("Spinning es a las 7am.");
+    expect(es.prompt).not.toContain("Spin is at 7am.");
+  });
 });
