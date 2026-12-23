@@ -1,0 +1,141 @@
+// ClassDetails: the Classes page's sections, one per class (FLU-118), with
+// the photo on alternating sides on desktop. Each section has the id the
+// "See more ↓" links and the Home page's cards point to (#bike-and-beats).
+// Inside: the name, category, length (only when durationMinutes is set),
+// description, "Who it's for" and a Book button to Fitco's schedule.
+// Fake text only (CONTRIBUTING.md); class names are made up.
+import { describe, expect, it } from "vitest";
+import { render, within } from "@testing-library/react";
+import type { ClassDetail } from "@/lib/sanity/classesPage";
+import { fitcoScheduleUrl } from "@/lib/site";
+import { ClassDetails } from "./ClassDetails";
+
+function fakeClass(
+  name: string,
+  n: number,
+  durationMinutes?: number,
+): ClassDetail {
+  return {
+    name,
+    category: `TEST CATEGORY ${n}`,
+    durationMinutes,
+    cardText: `TEST CARD TEXT ${n}`,
+    description: `TEST DESCRIPTION ${n}`,
+    whoFor: `TEST WHO FOR ${n}`,
+    cardPhoto: {
+      src: `https://cdn.sanity.io/images/p/d/card-${n}.jpg`,
+      alt: `TEST CARD PHOTO ${n}`,
+    },
+    sectionPhoto: {
+      src: `https://cdn.sanity.io/images/p/d/section-${n}.jpg`,
+      alt: `TEST SECTION PHOTO ${n}`,
+    },
+  };
+}
+
+// The third class has no length entered in Sanity.
+const classes = [
+  fakeClass("Bike & Beats", 1, 45),
+  fakeClass("Strength & Tempo", 2, 50),
+  fakeClass("Sculpt & Pulse", 3),
+];
+const labels = {
+  whoFor: "TEST WHO FOR LABEL",
+  book: "TEST BOOK",
+  minutes: "TEST MIN",
+};
+const slugs = ["bike-and-beats", "strength-and-tempo", "sculpt-and-pulse"];
+
+function renderDetails() {
+  render(<ClassDetails classes={classes} labels={labels} />);
+}
+
+// The class's own section, found by the id the links point to.
+function sectionOf(slug: string) {
+  const section = document.getElementById(slug);
+  expect(section, `section #${slug}`).not.toBeNull();
+  return section!;
+}
+
+describe("ClassDetails", () => {
+  it("has one section per class, in order, with the id the links point to", () => {
+    renderDetails();
+    const sections = slugs.map(sectionOf);
+    for (const section of sections) expect(section.tagName).toBe("SECTION");
+    // In the same order as the classes (Sanity's Order field).
+    for (let i = 1; i < sections.length; i++) {
+      expect(
+        sections[i - 1].compareDocumentPosition(sections[i]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
+  // Sticky note: h1 once for the page title, an h2 per class section.
+  it("names each section after its class (an h2, never translated)", () => {
+    renderDetails();
+    for (const [index, item] of classes.entries()) {
+      const section = within(sectionOf(slugs[index]));
+      const heading = section.getByRole("heading", {
+        level: 2,
+        name: item.name,
+      });
+      expect(heading.querySelector('[translate="no"]')).not.toBeNull();
+    }
+  });
+
+  it("shows each class's category, description, section photo and 'Who it's for'", () => {
+    renderDetails();
+    for (const [index] of classes.entries()) {
+      const n = index + 1;
+      const section = within(sectionOf(slugs[index]));
+      section.getByText(`TEST CATEGORY ${n}`);
+      section.getByText(`TEST DESCRIPTION ${n}`);
+      section.getByRole("img", { name: `TEST SECTION PHOTO ${n}` });
+      section.getByText("TEST WHO FOR LABEL");
+      section.getByText(`TEST WHO FOR ${n}`);
+    }
+  });
+
+  // durationMinutes is optional in Sanity: "45 min" only when it's set.
+  it("shows the length when durationMinutes is set", () => {
+    renderDetails();
+    within(sectionOf("bike-and-beats")).getByText("45 TEST MIN");
+    within(sectionOf("strength-and-tempo")).getByText("50 TEST MIN");
+  });
+
+  it("leaves the length out when durationMinutes isn't set", () => {
+    renderDetails();
+    const section = sectionOf("sculpt-and-pulse");
+    expect(section.textContent).not.toContain("TEST MIN");
+    expect(section.textContent).not.toContain("undefined");
+  });
+
+  // Every Book button goes to Fitco's schedule (no per-class Fitco link), in
+  // a new tab like the rest of the site's Fitco links.
+  it("has a Book button per class, to Fitco's schedule in a new tab", () => {
+    renderDetails();
+    for (const [index, item] of classes.entries()) {
+      const book = within(sectionOf(slugs[index])).getByRole("link", {
+        name: `TEST BOOK ${item.name}`,
+      });
+      expect(book.getAttribute("href")).toBe(fitcoScheduleUrl);
+      expect(book.getAttribute("target")).toBe("_blank");
+      expect(book.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+  });
+
+  // Desktop: photo and text side by side, the photo switching sides from one
+  // class to the next. Phones: one column. jsdom has no layout, so this
+  // checks the classes that decide it.
+  it("puts the photo on alternating sides on desktop", () => {
+    renderDetails();
+    const photoBoxes = classes.map((_, index) => {
+      const photo = within(sectionOf(slugs[index])).getByRole("img");
+      return photo.parentElement!.classList;
+    });
+    expect(photoBoxes[0].contains("md:order-last")).toBe(false);
+    expect(photoBoxes[1].contains("md:order-last")).toBe(true);
+    expect(photoBoxes[2].contains("md:order-last")).toBe(false);
+  });
+});

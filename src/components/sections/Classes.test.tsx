@@ -13,6 +13,7 @@
 // - Photos are in square frames with proper styling
 // - Cards are inside the Marquee with correct accessibility
 // - Phones: title and intro before the slideshow; desktop: slideshow on the left
+// - Each card links to its class on the Classes page (FLU-118)
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -50,16 +51,16 @@ const content: ClassesContent = {
 
 describe("Classes", () => {
   it("shows the section title and intro from Sanity", () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     screen.getByRole("heading", { level: 2, name: content.title });
     screen.getByText(content.intro);
   });
   it("shows one card per photo (4)", () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     expect(screen.getAllByRole("img")).toHaveLength(content.cards.length);
   });
   it('shows each card\'s class name as text, with translate="no"', () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     for (const name of ["Bike & Beats", "Sculpt & Pulse"]) {
       const labels = screen.getAllByText(name);
       expect(labels.length).toBeGreaterThanOrEqual(2);
@@ -69,13 +70,13 @@ describe("Classes", () => {
     }
   });
   it("gives each card's photo its alt text", () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     for (const card of content.cards) {
       screen.getByRole("img", { name: card.alt });
     }
   });
   it("puts each photo in a square frame (aspect-square)", () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     for (const img of screen.getAllByRole("img")) {
       expect(img.className).toContain("object-cover");
       expect(img.parentElement?.className).toContain("aspect-square");
@@ -90,7 +91,7 @@ describe("Classes", () => {
   // jsdom doesn't do layout, so this checks what decides it: the order in the
   // code (phones, screen readers and Tab follow it) and the desktop classes.
   it("puts the title and intro before the slideshow on phones, and keeps the slideshow on the left on desktop", () => {
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     const heading = screen.getByRole("heading", { name: content.title });
     const intro = screen.getByText(content.intro);
     // The slideshow's square frame (dark, behind the white class names).
@@ -112,6 +113,36 @@ describe("Classes", () => {
     expect(grid.contains("md:grid-cols-2")).toBe(true);
   });
 
+  // FLU-118: each card links to its class's section on the Classes page,
+  // /<locale>/classes#<slug>. The slug comes from the class name, which is
+  // never translated, so it's the same in both languages.
+  it.each(["en", "es"] as const)(
+    "links each card to its class on /%s/classes",
+    (locale) => {
+      render(<Classes content={content} locale={locale} />);
+      const links = screen.getAllByRole("link");
+      // One link per card (the slideshow's repeat copies are hidden and
+      // inert, so they don't count).
+      expect(links.map((link) => link.getAttribute("href"))).toEqual([
+        `/${locale}/classes#bike-and-beats`,
+        `/${locale}/classes#sculpt-and-pulse`,
+        `/${locale}/classes#bike-and-beats`,
+        `/${locale}/classes#sculpt-and-pulse`,
+      ]);
+    },
+  );
+
+  it("puts each card's photo and class name inside its link, in the same tab", () => {
+    render(<Classes content={content} locale="en" />);
+    for (const card of content.cards) {
+      const photo = screen.getByRole("img", { name: card.alt });
+      const link = photo.closest("a");
+      expect(link, `${card.alt} in a link`).not.toBeNull();
+      expect(link!.textContent).toContain(card.name);
+      expect(link!.hasAttribute("target")).toBe(false);
+    }
+  });
+
   it("puts the cards inside the Marquee", () => {
     vi.stubGlobal(
       "matchMedia",
@@ -126,7 +157,7 @@ describe("Classes", () => {
         dispatchEvent: vi.fn(),
       })),
     );
-    render(<Classes content={content} />);
+    render(<Classes content={content} locale="en" />);
     const marquee = screen.getByRole("region", { name: content.title });
     expect(within(marquee).getAllByRole("img")).toHaveLength(
       content.cards.length,
