@@ -49,6 +49,10 @@ Phone → desktop (desktop starts at 768px wide, Tailwind's `md:`).
 | Hero  | 48px  | 96px    | `<Heading level={1} size="hero">`     |
 | h2    | 40px  | 64px    | `text-heading-2 md:text-heading-2-lg` |
 | h3    | 24px  | 32px    | `text-heading-3 md:text-heading-3-lg` |
+| Small | 24px  | 32px    | `<Heading size="small">`              |
+
+`size="small"` keeps the level's tag (h2 by default) at the h3 size: the
+subheadings on text pages like Privacy, so they don't compete with the h1.
 
 Line spacing is 1.05 for all levels (decided 2026-11-12), except the Hero on
 desktop (0.95); the same classes set it.

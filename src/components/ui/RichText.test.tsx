@@ -31,8 +31,9 @@ describe("RichText", () => {
     expect(screen.getByText("TEST PARAGRAPH").tagName).toBe("P");
   });
 
-  // The page title is the h1, so a subheading is an h2, with Heading's look.
-  it("shows a subheading as an h2 (Heading)", () => {
+  // The page title is the h1, so a subheading is an h2, with Heading's look,
+  // at the small size so it doesn't compete with the title.
+  it("shows a subheading as a small h2 (Heading)", () => {
     render(
       <RichText value={[block([span("TEST SUBHEADING")], { style: "h2" })]} />,
     );
@@ -41,6 +42,8 @@ describe("RichText", () => {
       name: "TEST SUBHEADING",
     });
     expect(heading.classList.contains("font-heading")).toBe(true);
+    expect(heading.classList.contains("md:text-heading-3-lg")).toBe(true);
+    expect(heading.classList.contains("md:text-heading-2-lg")).toBe(false);
   });
 
   it("shows bullet points as a bulleted list", () => {
