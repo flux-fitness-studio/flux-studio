@@ -32,7 +32,9 @@ const foundRows = [
     id: 12,
     source_id: "studio",
     source_type: "studio",
-    language: "es",
+    // Same language as the test page, since buildPrompt keeps only the
+    // page's language when the search found some (FLU-100).
+    language: "en",
     title: null,
     content: "TEST STUDIO CONTENT",
     similarity: 0.61,
