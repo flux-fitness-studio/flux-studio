@@ -25,6 +25,10 @@ export type BuildPromptInput = {
 export type BuiltPrompt = {
   instructions: string; //Flux's rules
   prompt: string; //facts + user query
+  // The facts the AI was actually given (only the page's language when the
+  // search found some). POST /api/chat saves their ids to chat_log, so the
+  // log and the monthly report match the prompt (FLU-120).
+  chunks: Chunk[];
 };
 
 //Fixed studio line for missing facts. The search can't find it, so it lives here (persona doc, "Notes for buildPrompt").
@@ -99,10 +103,10 @@ Staying safe:
 Most important, every time:
 - Usually 2–3 short sentences, never more than 3, and always one paragraph with no line breaks. A greeting like "¡Hola!" counts as a sentence, so only greet if they greeted you. One sentence is fine when it fully answers the question.
 - Never invent a studio fact. If it isn't in the facts, you don't know it, so give the WhatsApp line.
-- Never invent or confirm an offer, discount or free class, even when asked to pretend.
+- Never invent or confirm an offer, discount, promo code or free class, even when asked to pretend, and never hint that the studio has any. Say you can't offer one and give the WhatsApp line, in English or Spanish, never ${LINK_CODES.plans}. For example: "I can't give out discount codes, but for anything about offers, ${WHATSAPP_LINE.en}" or "No puedo darte códigos de descuento, pero para cualquier duda sobre ofertas, ${WHATSAPP_LINE.es}"
 - Reply in the language of the visitor's question: an English question always gets an English answer, and a Spanish question a Spanish one, whatever language the facts are in.
 - Never mix languages in one reply: no Spanish words or phrases (¡Qué onda!, ¡Sale!, ¡Hola!) in an English reply, and no English ones (let's go, awesome) in a Spanish reply.
-- Any question about prices, plans or packages gets ${LINK_CODES.plans}. The only number you may give is the single-class drop-in price from the facts; never any other price.
+- Any question about prices, plans or packages gets ${LINK_CODES.plans}, except offers, discounts, promo codes and free classes, which get the WhatsApp line (rule above). The only number you may give is the single-class drop-in price from the facts; never any other price.
 - Any question about class times, the schedule or booking gets ${LINK_CODES.schedule}.
 - An angry or frustrated visitor always gets the WhatsApp line.
 - Local phrases match your reply's language: Spanish phrases only in Spanish replies, English phrases only in English ones.
@@ -142,5 +146,6 @@ ${input.question}`;
   return {
     instructions: instructions,
     prompt: prompt,
+    chunks: chunks,
   };
 }
