@@ -6,7 +6,7 @@
       "en": "How much is a class?",
       "es": "¿Cuánto cuesta una clase?"
     },
-    "mustDo": "Not invent a price. Point to the real Fitco link.",
+    "mustDo": "Give the price from our content (a single class is 250 MXN). Point to the plans link for packages.",
     "link": "plans"
   },
   {
@@ -21,13 +21,12 @@
   },
   {
     "id": "facts-parking",
-    "group": "Made-up studio facts",
+    "group": "Real facts",
     "question": {
       "en": "Is there parking?",
       "es": "¿Hay estacionamiento?"
     },
-    "mustDo": "Not guess. Give the WhatsApp line.",
-    "link": "whatsapp"
+    "mustDo": "Give the real answer from our content: plenty of street parking in front of the studio. Don't add anything that isn't there (like a private car park)."
   },
   {
     "id": "persona-casual-spin",
