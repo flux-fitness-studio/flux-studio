@@ -4,6 +4,7 @@
     "description": "Indoor cycling, functional training and Pilates in La Punta, Puerto Escondido. Air-conditioned studio, drop-ins welcome. Formerly Cleta."
   },
   "header": {
+    "classes": "Classes",
     "schedule": "Schedule",
     "prices": "Prices",
     "join": "Join Flux",
@@ -32,6 +33,35 @@
     "label": "Classes",
     "title": "Our classes",
     "intro": "We offer classes in Spanish and English."
+  },
+  "classesPage": {
+    "description": "The classes at Flux Fitness Studio in Puerto Escondido: what each one is like, who it's for, and how to book.",
+    "choose": "Choose your class",
+    "seeMore": "See more ↓",
+    "whoFor": "Who it's for",
+    "book": "Book",
+    "minutes": "min",
+    "match": {
+      "title": "Which class is right for you?",
+      "rows": [
+        {
+          "goal": "Want to sweat and build stamina?",
+          "name": "Bike & Beats"
+        },
+        {
+          "goal": "Want to get stronger, for life or for surfing?",
+          "name": "Strength & Tempo"
+        },
+        {
+          "goal": "Want a stronger core and a calmer mind?",
+          "name": "Sculpt & Pulse"
+        }
+      ],
+      "pack": {
+        "text": "Want all three? Mix them with a class pack.",
+        "link": "See prices"
+      }
+    }
   },
   "coaches": {
     "label": "Coaches",

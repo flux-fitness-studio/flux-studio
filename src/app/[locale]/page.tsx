@@ -88,7 +88,9 @@ export default async function HomePage({ params }: HomePageProps) {
           Studio details yet: About leaves out Visit us. */}
       {about && <About dict={dict.about} content={about} details={details} />}
       {/* No Classes heading published yet (null): leave the section out. */}
-      {classes && <Classes content={classes} pauseLabels={sliderLabels} />}
+      {classes && (
+        <Classes content={classes} locale={locale} pauseLabels={sliderLabels} />
+      )}
       {/* No Coaches heading published yet (null): leave the section out. */}
       {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
       <Faq dict={dict.faq} items={faq} />

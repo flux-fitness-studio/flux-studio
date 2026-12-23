@@ -207,7 +207,8 @@ describe("ClassesPage", () => {
   // The same banner as the bottom of the Home page (CallToAction).
   it("ends with the drop-in banner", async () => {
     await renderPage("en");
-    screen.getByRole("heading", { name: "TEST EN DROP IN" });
+    // CallToAction as-is: its line is a paragraph, not a heading.
+    screen.getByText("TEST EN DROP IN");
     screen.getByRole("link", { name: "TEST EN SCHEDULE" });
   });
 
@@ -218,7 +219,7 @@ describe("ClassesPage", () => {
       screen.getByRole("heading", { level: 2, name: "TEST EN CHOOSE" }),
       document.getElementById("bike-and-beats")!,
       screen.getByRole("heading", { level: 3, name: "TEST EN WHICH CLASS" }),
-      screen.getByRole("heading", { name: "TEST EN DROP IN" }),
+      screen.getByText("TEST EN DROP IN"),
     ];
     for (let i = 1; i < parts.length; i++) {
       expect(isBefore(parts[i - 1], parts[i]), `part ${i} after ${i - 1}`).toBe(
