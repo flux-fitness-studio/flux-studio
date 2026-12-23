@@ -9,6 +9,7 @@
 import { generateText } from "ai";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buildPrompt } from "@/lib/buildPrompt";
+import { CHAT_MODEL } from "@/lib/chatModel";
 import { saveChatLog } from "@/lib/chatLog";
 import { searchContent, type ContentMatch } from "@/lib/searchContent";
 import {
@@ -21,8 +22,6 @@ import {
 // Long enough for any real question (most are under 200), short enough to
 // stop pasted essays from costing AI credit.
 const MAX_QUESTION_LENGTH = 500;
-
-const CHAT_MODEL = "google/gemini-2.5-flash-lite";
 
 // The shape of crypto.randomUUID(), which the chat window sends.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
