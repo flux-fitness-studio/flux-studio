@@ -1,7 +1,10 @@
 // ClassDetails: the Classes page's sections, one per class (FLU-118, from
 // Kanami's mock-up, docs/design/flux-classes-mockup.html).
-// - Each section's id is the class's slug (classSlug), so the "See more ↓"
-//   links and the Home page's class cards land on it (#bike-and-beats)
+// - Each class's id is its slug (classSlug), so the "See more ↓" links and
+//   the Home page's class cards land on it (#bike-and-beats). The id sits on
+//   the wrapper around the sand line and the section, with scroll-mt-16
+//   md:scroll-mt-20: the fixed Header's height (64px, 80px from md), so a
+//   jump stops just below the Header instead of under it.
 // - Inside: the class name (an h2, never translated), its category and length
 //   ("45 min", only when durationMinutes is set in Sanity), the description,
 //   "Who it's for" (an h3, between sand lines) and a Book button
@@ -42,9 +45,13 @@ export function ClassDetails({ classes, labels }: ClassDetailsProps) {
             ? null
             : `${item.durationMinutes} ${labels.minutes}`;
         return (
-          <div key={item.name}>
+          <div
+            key={item.name}
+            id={classSlug(item.name)}
+            className="scroll-mt-16 md:scroll-mt-20"
+          >
             <div aria-hidden="true" className="h-px bg-brand-sand" />
-            <Section id={classSlug(item.name)}>
+            <Section>
               <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
                 {/* Every other class has its photo on the right on desktop. */}
                 <div

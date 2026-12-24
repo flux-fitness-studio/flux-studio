@@ -61,7 +61,11 @@ describe("ClassDetails", () => {
   it("has one section per class, in order, with the id the links point to", () => {
     renderDetails();
     const sections = slugs.map(sectionOf);
-    for (const section of sections) expect(section.tagName).toBe("SECTION");
+    // The id sits just outside the class's <section>, on the wrapper that
+    // also holds the sand line above it.
+    for (const section of sections) {
+      expect(section.querySelector("section"), "its <section>").not.toBeNull();
+    }
     // In the same order as the classes (Sanity's Order field).
     for (let i = 1; i < sections.length; i++) {
       expect(
@@ -147,6 +151,22 @@ describe("ClassDetails", () => {
       expect(
         (pieces[0] as Element).querySelector('[translate="no"]')?.textContent,
       ).toBe(item.name);
+    }
+  });
+
+  // The Header is fixed (64px tall on phones, 80px from md), so a jump to
+  // #bike-and-beats stops just below it instead of under it.
+  it("stops a jump to a class just below the fixed Header", () => {
+    renderDetails();
+    for (const slug of slugs) {
+      const target = sectionOf(slug).classList;
+      expect(target.contains("scroll-mt-16"), `${slug}: scroll-mt-16`).toBe(
+        true,
+      );
+      expect(
+        target.contains("md:scroll-mt-20"),
+        `${slug}: md:scroll-mt-20`,
+      ).toBe(true);
     }
   });
 

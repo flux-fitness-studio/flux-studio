@@ -25,6 +25,7 @@ import { ClassMatch } from "@/components/sections/ClassMatch";
 import { ClassPicker } from "@/components/sections/ClassPicker";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
+import { classSlug } from "@/lib/classSlug";
 import { getDictionary } from "@/lib/i18n";
 import { getClassesPage } from "@/lib/sanity/classesPage";
 import { pageMetadata } from "@/lib/seo";
@@ -62,6 +63,8 @@ export async function generateMetadata({
 export default async function ClassesPage({ params }: ClassesPageProps) {
   const { dict, content } = await loadPage(params);
   const text = dict.classesPage;
+  // The class sections on this page: ClassMatch only shows rows for these.
+  const sectionSlugs = content.classes.map((item) => classSlug(item.name));
   // A sand line across the page, between sections (like the mock-up).
   const line = <div aria-hidden="true" className="h-px bg-brand-sand" />;
   return (
@@ -104,6 +107,7 @@ export default async function ClassesPage({ params }: ClassesPageProps) {
         title={text.match.title}
         rows={text.match.rows}
         pack={text.match.pack}
+        sectionSlugs={sectionSlugs}
       />
       <CallToAction dict={dict.callToAction} />
     </main>

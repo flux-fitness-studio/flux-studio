@@ -178,7 +178,8 @@ describe("ClassesPage", () => {
       ["sculpt-and-pulse", "Sculpt & Pulse"],
     ]) {
       const section = document.getElementById(slug);
-      expect(section?.tagName, slug).toBe("SECTION");
+      // The id sits on the wrapper around the class's <section>.
+      expect(section?.querySelector("section"), slug).not.toBeNull();
       // An h2 per class section.
       expect(section!.querySelector("h2")?.textContent).toBe(name);
     }
@@ -202,6 +203,26 @@ describe("ClassesPage", () => {
     const seePrices = screen.getByRole("link", { name: "TEST ES SEE PRICES" });
     expect(seePrices.getAttribute("href")).toBe(fitcoPackagesUrl);
     expect(seePrices.getAttribute("target")).toBe("_blank");
+  });
+
+  // A row only links to a class section that's on the page: a class left out
+  // of Sanity's list (or incomplete there) loses its row too.
+  it("leaves out a 'Which class' row whose class has no section on the page", async () => {
+    vi.mocked(getClassesPage).mockImplementation(async (locale) => {
+      const content = fakeContent(locale);
+      return {
+        ...content,
+        classes: content.classes.filter(
+          (item) => item.name !== "Strength & Tempo",
+        ),
+      };
+    });
+    await renderPage("en");
+    expect(document.getElementById("strength-and-tempo")).toBeNull();
+    expect(screen.queryByText("TEST EN GOAL 2")).toBeNull();
+    screen.getByText("TEST EN GOAL 1");
+    screen.getByText("TEST EN GOAL 3");
+    screen.getByRole("link", { name: "TEST EN SEE PRICES" });
   });
 
   // The same banner as the bottom of the Home page (CallToAction).

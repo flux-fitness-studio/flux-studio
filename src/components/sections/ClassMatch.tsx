@@ -7,6 +7,9 @@
 //   (classSlug). Class names are never translated.
 // - The 4th row is for class packs: See prices ↗, to Fitco's plans in a new
 //   tab, like the rest of the site's Fitco links.
+// A class row only shows when its class has a section on this page
+// (sectionSlugs), so no row links to a missing #anchor. The pack row always
+// shows.
 // The link is the class name (or See prices): that's what screen readers
 // announce. after:inset-0 stretches its click area over the whole row.
 // Tests: ClassMatch.test.tsx
@@ -22,6 +25,8 @@ type ClassMatchProps = {
   rows: { goal: string; name: string }[];
   // The class pack row: its text and the See prices link's label.
   pack: { text: string; link: string };
+  // The slugs of the class sections on this page (ClassDetails).
+  sectionSlugs: string[];
 };
 
 // Each row: the goal, then its link, with a sand line under it.
@@ -51,7 +56,15 @@ function UpArrow() {
   );
 }
 
-export function ClassMatch({ title, rows, pack }: ClassMatchProps) {
+export function ClassMatch({
+  title,
+  rows,
+  pack,
+  sectionSlugs,
+}: ClassMatchProps) {
+  const shownRows = rows.filter((row) =>
+    sectionSlugs.includes(classSlug(row.name)),
+  );
   return (
     <Section>
       <div className="mx-auto flex max-w-220 flex-col gap-8 md:gap-10">
@@ -59,7 +72,7 @@ export function ClassMatch({ title, rows, pack }: ClassMatchProps) {
           <Heading level={3}>{title}</Heading>
         </div>
         <ul className="border-t border-brand-sand">
-          {rows.map((row) => (
+          {shownRows.map((row) => (
             <li key={row.name} className={rowClasses}>
               <p>{row.goal}</p>
               <a href={`#${classSlug(row.name)}`} className={linkClasses}>

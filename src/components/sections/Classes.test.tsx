@@ -13,7 +13,8 @@
 // - Photos are in square frames with proper styling
 // - Cards are inside the Marquee with correct accessibility
 // - Phones: title and intro before the slideshow; desktop: slideshow on the left
-// - Each card links to its class on the Classes page (FLU-118)
+// - Each card links to its class on the Classes page (FLU-118), but only
+//   when that class has a section there (sectionSlugs)
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -49,18 +50,21 @@ const content: ClassesContent = {
   ],
 };
 
+// The classes with a section on the Classes page (from getClassesPage).
+const onPage = ["bike-and-beats", "sculpt-and-pulse"];
+
 describe("Classes", () => {
   it("shows the section title and intro from Sanity", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     screen.getByRole("heading", { level: 2, name: content.title });
     screen.getByText(content.intro);
   });
   it("shows one card per photo (4)", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     expect(screen.getAllByRole("img")).toHaveLength(content.cards.length);
   });
   it('shows each card\'s class name as text, with translate="no"', () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     for (const name of ["Bike & Beats", "Sculpt & Pulse"]) {
       const labels = screen.getAllByText(name);
       expect(labels.length).toBeGreaterThanOrEqual(2);
@@ -70,13 +74,13 @@ describe("Classes", () => {
     }
   });
   it("gives each card's photo its alt text", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     for (const card of content.cards) {
       screen.getByRole("img", { name: card.alt });
     }
   });
   it("puts each photo in a square frame (aspect-square)", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     for (const img of screen.getAllByRole("img")) {
       expect(img.className).toContain("object-cover");
       expect(img.parentElement?.className).toContain("aspect-square");
@@ -91,7 +95,7 @@ describe("Classes", () => {
   // jsdom doesn't do layout, so this checks what decides it: the order in the
   // code (phones, screen readers and Tab follow it) and the desktop classes.
   it("puts the title and intro before the slideshow on phones, and keeps the slideshow on the left on desktop", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     const heading = screen.getByRole("heading", { name: content.title });
     const intro = screen.getByText(content.intro);
     // The slideshow's square frame (dark, behind the white class names).
@@ -119,7 +123,9 @@ describe("Classes", () => {
   it.each(["en", "es"] as const)(
     "links each card to its class on /%s/classes",
     (locale) => {
-      render(<Classes content={content} locale={locale} />);
+      render(
+        <Classes content={content} locale={locale} sectionSlugs={onPage} />,
+      );
       const links = screen.getAllByRole("link");
       // One link per card (the slideshow's repeat copies are hidden and
       // inert, so they don't count).
@@ -133,7 +139,7 @@ describe("Classes", () => {
   );
 
   it("puts each card's photo and class name inside its link, in the same tab", () => {
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     for (const card of content.cards) {
       const photo = screen.getByRole("img", { name: card.alt });
       const link = photo.closest("a");
@@ -141,6 +147,43 @@ describe("Classes", () => {
       expect(link!.textContent).toContain(card.name);
       expect(link!.hasAttribute("target")).toBe(false);
     }
+  });
+
+  // A card only links to the Classes page when its class has a section
+  // there, so nobody lands on a 404 or a missing #anchor.
+  it("leaves a card unlinked when its class has no section on the Classes page", () => {
+    render(
+      <Classes
+        content={content}
+        locale="en"
+        sectionSlugs={["bike-and-beats"]}
+      />,
+    );
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(["/en/classes#bike-and-beats", "/en/classes#bike-and-beats"]);
+    for (const alt of ["A Pilates V-sit", "A plank on a mat"]) {
+      const photo = screen.getByRole("img", { name: alt });
+      expect(photo.closest("a"), `${alt} not in a link`).toBeNull();
+      // Same card, same layout, just not a link.
+      const card = photo.parentElement!;
+      expect(card.tagName).toBe("DIV");
+      for (const name of [
+        "relative",
+        "block",
+        "aspect-square",
+        "w-[100cqw]",
+        "shrink-0",
+      ]) {
+        expect(card.classList.contains(name), name).toBe(true);
+      }
+    }
+  });
+
+  it("leaves every card unlinked while the Classes page isn't published", () => {
+    render(<Classes content={content} locale="en" sectionSlugs={[]} />);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.getAllByRole("img")).toHaveLength(content.cards.length);
   });
 
   it("puts the cards inside the Marquee", () => {
@@ -157,7 +200,7 @@ describe("Classes", () => {
         dispatchEvent: vi.fn(),
       })),
     );
-    render(<Classes content={content} locale="en" />);
+    render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
     const marquee = screen.getByRole("region", { name: content.title });
     expect(within(marquee).getAllByRole("img")).toHaveLength(
       content.cards.length,
