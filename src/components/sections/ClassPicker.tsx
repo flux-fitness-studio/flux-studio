@@ -3,11 +3,14 @@
 // Kanami's mock-up, docs/design/flux-classes-mockup.html, and sticky note).
 // One 4:5 card per class: its card photo, the class name and category on top.
 // - Each card is a real <button aria-expanded>: the first tap (or Enter)
-//   opens it, the second closes it (an × shows while it's open). Cards open
-//   on their own, not one at a time.
+//   opens it, the second closes it. A small round badge in the top right
+//   corner shows a + while it's closed, turning into an × when it opens (the
+//   mock-up's). Cards open on their own, not one at a time.
+// - The button's name is the class name and category (aria-labelledby),
+//   so screen readers don't start with the long photo alt text.
 // - Open, the class's one-line card text and "See more ↓" (a link down to
 //   its section on this page, #bike-and-beats, classSlug) fade up from the
-//   bottom.
+//   bottom. The ↓ is an icon hidden from screen readers.
 // - Closed, that text stays in the HTML: opacity-0 and pointer-events-none,
 //   never removed or display: none. It's also inert, so Tab and screen
 //   readers skip the invisible "See more ↓".
@@ -26,7 +29,8 @@ import type { ClassDetail } from "@/lib/sanity/classesPage";
 
 type ClassPickerProps = {
   classes: ClassDetail[];
-  // "Choose your class" and "See more ↓", from the dictionary.
+  // "Choose your class" and "See more" (the ↓ is drawn here), from the
+  // dictionary.
   labels: { title: string; seeMore: string };
 };
 
@@ -48,21 +52,49 @@ export function ClassPicker({ classes, labels }: ClassPickerProps) {
   );
 }
 
-// The × shown while a card is open (outline style, like the site's icons).
-function CloseIcon() {
+// The badge in the card's top right corner: a + that turns 45° into an ×
+// when the card opens (300ms, at once with reduced motion). Decoration only:
+// the button's aria-expanded already says whether it's open.
+function ToggleBadge({ open }: { open: boolean }) {
+  return (
+    <span
+      data-badge
+      aria-hidden="true"
+      className={`flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-white/60 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        open ? "rotate-45" : ""
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </span>
+  );
+}
+
+// The arrow after "See more": decoration, hidden from screen readers.
+function DownArrow() {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      width="24"
-      height="24"
+      width="14"
+      height="14"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="2"
       strokeLinecap="round"
-      className="shrink-0"
+      strokeLinejoin="round"
+      className="ml-1.5 shrink-0"
     >
-      <path d="M6 6l12 12M18 6L6 18" />
+      <path d="M12 5v14M6 13l6 6 6-6" />
     </svg>
   );
 }
@@ -71,6 +103,9 @@ function ClassCard({ item, seeMore }: { item: ClassDetail; seeMore: string }) {
   const [open, setOpen] = useState(false);
   // A unique id for the part the button opens (aria-controls).
   const panelId = useId();
+  // The button's name: the class name and category (aria-labelledby).
+  const nameId = useId();
+  const categoryId = useId();
 
   return (
     <li className="relative w-[82%] shrink-0 snap-start md:w-auto">
@@ -78,6 +113,7 @@ function ClassCard({ item, seeMore }: { item: ClassDetail; seeMore: string }) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-labelledby={`${nameId} ${categoryId}`}
         onClick={() => setOpen((isOpen) => !isOpen)}
         className="group relative flex aspect-4/5 w-full cursor-pointer flex-col overflow-hidden bg-brand-black p-6 text-left text-brand-white focus-visible:outline-brand-white focus-visible:-outline-offset-6 md:px-7"
       >
@@ -100,18 +136,22 @@ function ClassCard({ item, seeMore }: { item: ClassDetail; seeMore: string }) {
         />
         <span className="relative flex items-start justify-between gap-4">
           <span
+            id={nameId}
             translate="no"
             className="text-2xl leading-tight font-bold tracking-[0.08em] uppercase"
           >
             {item.name}
           </span>
-          {open && <CloseIcon />}
+          <ToggleBadge open={open} />
         </span>
         <span
           aria-hidden="true"
           className="relative mt-3 block h-px bg-brand-white/60"
         />
-        <span className="relative mt-3 text-label font-bold tracking-label uppercase">
+        <span
+          id={categoryId}
+          className="relative mt-3 text-label font-bold tracking-label uppercase"
+        >
           {item.category}
         </span>
       </button>
@@ -132,6 +172,7 @@ function ClassCard({ item, seeMore }: { item: ClassDetail; seeMore: string }) {
           className="inline-flex min-h-11 items-center text-label font-bold tracking-button text-brand-white uppercase underline underline-offset-6 hover:text-brand-sand"
         >
           {seeMore}
+          <DownArrow />
         </a>
       </div>
     </li>

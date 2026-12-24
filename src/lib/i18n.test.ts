@@ -23,8 +23,8 @@ describe("i18n", () => {
   });
 
   // FLU-108: the chat's quick replies are Schedule and Pricing only. The
-  // Classes one was removed (there's no Classes page yet). Only the keys are
-  // checked here; the wording is the studio's.
+  // Classes one was removed before FLU-118 added the Classes page. Only the
+  // keys are checked here; the wording is the studio's.
   it.each(["en", "es"])(
     "the %s chat has two quick replies: schedule and pricing",
     async (locale) => {
@@ -72,13 +72,15 @@ describe("i18n", () => {
         for (const key of [
           "description", // for search results (meta description)
           "choose", // "Choose your class"
-          "seeMore", // "See more ↓"
+          "seeMore", // "See more" (ClassPicker draws the ↓)
           "whoFor", // "Who it's for"
           "book", // "Book …", before the class name
           "minutes", // after durationMinutes: "45 min"
         ] as const) {
           expect(filled(page[key]), key).toBe(true);
         }
+        // No arrow in the text: screen readers would read it aloud.
+        expect(page.seeMore, "seeMore").not.toMatch(/[↓↗→]/);
         expect(filled(page.match.title), "match.title").toBe(true);
         // The 4th row: "Want all three? Mix them with a class pack." and its
         // "See prices" link.

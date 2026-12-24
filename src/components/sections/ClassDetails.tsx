@@ -30,7 +30,9 @@ type ClassDetailsProps = {
 
 export function ClassDetails({ classes, labels }: ClassDetailsProps) {
   // "Book " with its space, built outside the JSX (the lint rule only allows
-  // dictionary text there).
+  // dictionary text there). In the button it's wrapped in one <span> with the
+  // class name: Button is inline-flex, and as two flex items the space was
+  // dropped ("BOOKBIKE & BEATS", found live 12-23).
   const bookLabel = `${labels.book} `;
   return (
     <>
@@ -77,8 +79,10 @@ export function ClassDetails({ classes, labels }: ClassDetailsProps) {
                     <p>{item.whoFor}</p>
                   </div>
                   <Button href={fitcoScheduleUrl}>
-                    {bookLabel}
-                    <span translate="no">{item.name}</span>
+                    <span>
+                      {bookLabel}
+                      <span translate="no">{item.name}</span>
+                    </span>
                   </Button>
                 </div>
               </div>

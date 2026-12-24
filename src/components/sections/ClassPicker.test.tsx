@@ -121,6 +121,23 @@ describe("ClassPicker", () => {
     }
   });
 
+  // The photo sits inside the button, so without a label the button's name
+  // would start with the long photo alt text. aria-labelledby makes screen
+  // readers say just the class name and its category.
+  it("names each card by its class name and category, not its photo", () => {
+    renderPicker();
+    for (const [index, item] of classes.entries()) {
+      const toggle = screen.getByRole("button", {
+        name: `${item.name} TEST CATEGORY ${index + 1}`,
+      });
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      const ids = toggle.getAttribute("aria-labelledby")?.split(" ") ?? [];
+      expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual(
+        [item.name, `TEST CATEGORY ${index + 1}`],
+      );
+    }
+  });
+
   it("starts with every card closed, with its card text still in the HTML", () => {
     renderPicker();
     for (const [index, item] of classes.entries()) {
@@ -146,6 +163,21 @@ describe("ClassPicker", () => {
     });
     // Down to the class's own section, on the same page.
     expect(seeMore.getAttribute("href")).toBe("#bike-and-beats");
+  });
+
+  // The ↓ is drawn as an icon hidden from screen readers (like "See prices
+  // ↗"), so they say "See more", not "See more down arrow".
+  it("shows a down arrow after See more, hidden from screen readers", async () => {
+    renderPicker();
+    const toggle = toggleFor("Bike & Beats");
+    await userEvent.click(toggle);
+    const seeMore = within(panelOf(toggle)).getByRole("link", {
+      name: "TEST SEE MORE",
+    });
+    const arrow = seeMore.querySelector('[aria-hidden="true"]');
+    expect(arrow, "arrow").not.toBeNull();
+    expect(arrow!.tagName.toLowerCase()).toBe("svg");
+    expect(seeMore.textContent).toBe("TEST SEE MORE");
   });
 
   it("closes the card on the second tap, keeping its text in the HTML", async () => {
@@ -182,6 +214,67 @@ describe("ClassPicker", () => {
   // Brand colours only (BRAND.md): a brand-black layer, 25% at rest, 70%
   // when open or hovered. Tailwind's hover variants only apply on devices
   // that can hover, so a tap on a phone doesn't leave a card dark.
+  // The mock-up's badge in each card's top right corner: a + while it's
+  // closed that turns into an × when it opens (the same icon, rotated 45°),
+  // so visitors can see the card opens. Decoration only: the button's
+  // aria-expanded already says whether it's open.
+  describe("the + / × badge", () => {
+    function badgeOf(toggle: HTMLElement) {
+      const badge = toggle.querySelector<HTMLElement>("[data-badge]");
+      expect(badge, "badge").not.toBeNull();
+      return badge!;
+    }
+
+    it("shows a + on every closed card, hidden from screen readers", () => {
+      renderPicker();
+      for (const toggle of toggles()) {
+        const badge = badgeOf(toggle);
+        expect(badge.getAttribute("aria-hidden")).toBe("true");
+        expect(badge.classList.contains("rotate-45")).toBe(false);
+        // A plus: one vertical and one horizontal line.
+        expect(badge.querySelector("svg path")?.getAttribute("d")).toBe(
+          "M12 5v14M5 12h14",
+        );
+      }
+    });
+
+    it("turns the + into an × when the card opens, and back when it closes", async () => {
+      renderPicker();
+      const toggle = toggleFor("Bike & Beats");
+      await userEvent.click(toggle);
+      expect(badgeOf(toggle).classList.contains("rotate-45")).toBe(true);
+      // Only the opened card.
+      expect(
+        badgeOf(toggleFor("Sculpt & Pulse")).classList.contains("rotate-45"),
+      ).toBe(false);
+      await userEvent.click(toggle);
+      expect(badgeOf(toggle).classList.contains("rotate-45")).toBe(false);
+    });
+
+    it("turns smoothly, except with reduced motion", () => {
+      renderPicker();
+      const badge = badgeOf(toggles()[0]).classList;
+      for (const name of [
+        "transition-transform",
+        "duration-300",
+        "motion-reduce:transition-none",
+      ]) {
+        expect(badge.contains(name), name).toBe(true);
+      }
+    });
+
+    it("sits in the card's top right corner, in brand colours", () => {
+      renderPicker();
+      const badge = badgeOf(toggles()[0]);
+      // In the name's row, after the name (justify-between pushes it right).
+      const row = badge.parentElement!;
+      expect(row.classList.contains("justify-between")).toBe(true);
+      expect(row.firstElementChild?.textContent).toBe("Bike & Beats");
+      expect(badge.outerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl/i);
+      expect(badge.className).toMatch(/border-brand-white/);
+    });
+  });
+
   describe("the photo overlay", () => {
     it("is brand-black at 25% at rest, darkening to 70% on hover", () => {
       renderPicker();

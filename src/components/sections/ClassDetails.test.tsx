@@ -125,6 +125,31 @@ describe("ClassDetails", () => {
     }
   });
 
+  // Live bug (12-23): the button read "BOOKBIKE & BEATS". Button is
+  // inline-flex, so "Book " and the class name were two flex items, and a
+  // flex item loses its trailing space. jsdom has no layout (the name above
+  // still read fine), so this checks what decides it: the label is a single
+  // piece inside the button, with the space inside it.
+  it("keeps the space between Book and the class name (one piece of text in the button)", () => {
+    renderDetails();
+    for (const [index, item] of classes.entries()) {
+      const book = within(sectionOf(slugs[index])).getByRole("link", {
+        name: `TEST BOOK ${item.name}`,
+      });
+      // Everything inside the button, leaving out empty whitespace.
+      const pieces = [...book.childNodes].filter(
+        (node) =>
+          node.nodeType === Node.ELEMENT_NODE || node.textContent?.trim(),
+      );
+      expect(pieces, `${item.name}: pieces in the button`).toHaveLength(1);
+      expect(pieces[0].textContent).toBe(`TEST BOOK ${item.name}`);
+      // The class name inside it still isn't translated.
+      expect(
+        (pieces[0] as Element).querySelector('[translate="no"]')?.textContent,
+      ).toBe(item.name);
+    }
+  });
+
   // Desktop: photo and text side by side, the photo switching sides from one
   // class to the next. Phones: one column. jsdom has no layout, so this
   // checks the classes that decide it.
