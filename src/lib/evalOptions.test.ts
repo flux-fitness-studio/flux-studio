@@ -71,6 +71,20 @@ describe("readEvalOptions", () => {
     },
   );
 
+  // A blank value is missing too, not Number("") = 0 or a model named ""
+  // (Copilot, FLU-121 PR).
+  it.each(["--model", "--temperature", "--only", "--delay"])(
+    "stops when %s's value is blank",
+    (flag) => {
+      const message = `Missing value for "${flag}". Use --model <name>, --temperature <0-2>, --only <id,id> or --delay <ms>.`;
+      for (const blank of ["", "   "]) {
+        expect(() => readEvalOptions([flag, blank]), `"${blank}"`).toThrow(
+          message,
+        );
+      }
+    },
+  );
+
   it("still reads a value that starts with one dash, and checks it", () => {
     expect(() => readEvalOptions(["--delay", "-1"])).toThrow(
       "--delay must be a whole number of milliseconds, 0 or more.",
