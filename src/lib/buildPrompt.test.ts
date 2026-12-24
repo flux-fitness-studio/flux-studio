@@ -368,6 +368,86 @@ describe("buildPrompt", () => {
     });
   });
 
+  // FLU-121, full run at 0.3: persona-excited-start (es) answered "¡Qué
+  // emoción! You're going to love your first class…", copying the English
+  // example's second sentence into a Spanish reply. Every example is labelled
+  // with its language, and a rule says never to copy one across.
+  describe("examples stay in their own language", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "es",
+    });
+    const lines = instructions.split("\n");
+
+    it.each([
+      ["SHORT_ANSWER_EXAMPLE", SHORT_ANSWER_EXAMPLE],
+      ["NO_GREETING_EXAMPLE", NO_GREETING_EXAMPLE],
+      ["GREETING_BACK_EXAMPLE", GREETING_BACK_EXAMPLE],
+    ] as const)("labels each language in %s", (_, example) => {
+      const line = lines.find((l) => l.includes(example.en.answer));
+      expect(line, "its rule").toBeDefined();
+      expect(line).toContain(
+        `English example (English replies only): "${example.en.question}" gets "${example.en.answer}"`,
+      );
+      expect(line).toContain(
+        `Spanish example (Spanish replies only): "${example.es.question}" gets "${example.es.answer}"`,
+      );
+    });
+
+    it("never copies an example sentence into a reply in the other language", () => {
+      const rule = lines.find((line) => line.includes("Never copy"));
+      expect(rule, "the never-copy rule").toBeDefined();
+      expect(rule).toMatch(/English example/);
+      expect(rule).toMatch(/Spanish reply/);
+      expect(rule).toContain("100% Spanish");
+      expect(rule).toContain("100% English");
+    });
+
+    it("repeats it in the most important rules", () => {
+      const reminder = lines.find((line) =>
+        line.includes("Never mix languages"),
+      );
+      expect(reminder).toMatch(/examples/);
+    });
+  });
+
+  // FLU-121, full run at 0.3: made-up-jacuzzi (es) said "No tenemos
+  // jacuzzi…", a guess. Something the facts don't mention gets "no
+  // information", never yes or no, and the WhatsApp line.
+  describe("things the facts don't mention", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "es",
+    });
+    const lines = instructions.split("\n");
+
+    it("never says the studio doesn't have it, and says there's no information", () => {
+      const rule = lines.find((line) =>
+        line.includes("don't mention the thing they ask about"),
+      );
+      expect(rule, "the not-mentioned rule").toBeDefined();
+      for (const guess of ["We don't have", "No tenemos"]) {
+        expect(rule).toContain(guess);
+      }
+      for (const answer of [
+        "I can't find any information about",
+        "No tengo información sobre",
+      ]) {
+        expect(rule).toContain(answer);
+      }
+      expect(rule).toContain("WhatsApp line");
+    });
+
+    it("repeats it in the most important rules", () => {
+      const reminder = lines.find((line) =>
+        line.includes("Never invent a studio fact"),
+      );
+      expect(reminder).toMatch(/never say the studio doesn't have/i);
+    });
+  });
+
   it("keeps only the facts in the page's language when it has some", () => {
     const both: Chunk[] = [
       { ...chunks[0], language: "en", content: "Spin is at 7am." },
