@@ -65,9 +65,17 @@ There's one `evals/latest/` file per model, at the live chat's temperature. A ru
 1. Run it before the change and commit `evals/latest/` (or check it's already up to date).
 2. Make the change.
 3. Run it again.
-4. Commit the new `evals/latest/` file in the same PR as the change.
+4. Format it, then commit the new `evals/latest/` file in the same PR as the change.
 
 The PR diff then shows exactly what the change did: which checks flipped, and how the answers' wording changed. Reviewers read that diff as part of the review.
+
+After every full run, run Prettier on the results before committing:
+
+```bash
+npx prettier --write evals/latest/
+```
+
+The runner writes its tables without Prettier's spacing, and CI's format check (`npm run format:check`) fails on an unformatted file.
 
 Runs cost real AI Gateway credit, from the same free $5 a month the live chat uses. A full run of the current questions is a fraction of a cent, and the summary prints the cost. It's not part of CI for that reason, and because answers vary between runs.
 
