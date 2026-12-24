@@ -15,9 +15,9 @@ The page that will stack them is `src/app/[locale]/page.tsx`.
 ## Rules
 
 - Build sections from `components/ui` (`Section`, `Heading`, `Button`). Don't restyle them by hand.
-  `Hero` and `CallToAction` use their own `<section>`: their photos reach the edge of the screen
-  (and the Footer, for `CallToAction`), which `Section`'s padding would stop. On desktop,
-  `CallToAction` still keeps to the same 1200px column as `Section`.
+  `Hero` and `CallToAction` use their own `<section>`: their photos reach the edges of the
+  screen (on phones, for `CallToAction`), which `Section`'s padding would stop. On desktop,
+  `CallToAction` keeps to the same 1200px column as `Section`, with white space before the Footer.
 - Text never goes straight into the component. Fixed labels come from the dictionary
   (`dict` prop, see `src/dictionaries`); studio content will come from Sanity.
 - Each file's top comment says what the section is for. Read it before you start.
