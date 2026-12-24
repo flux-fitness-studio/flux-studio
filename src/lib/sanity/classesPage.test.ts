@@ -10,10 +10,12 @@ import { getClassesPage } from "./classesPage";
 vi.mock("./client", () => ({ sanityClient: { fetch: vi.fn() } }));
 // Fake Next.js's cache timer, so the tests can check which one is used.
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
-// Fake square photo links (image.ts has its own tests): "link to" + the file.
+// Fake 4:5 photo links (image.ts has its own tests): "link to" + the file.
+// The Classes page shows its photos in 4:5 boxes, so it asks Sanity for 4:5
+// (portraitPhotoUrl), not a square the box would trim again.
 vi.mock("./image", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./image")>()),
-  squarePhotoUrl: vi.fn(
+  portraitPhotoUrl: vi.fn(
     (photo: { asset: { _ref: string } }) => `link to ${photo.asset._ref}`,
   ),
 }));
