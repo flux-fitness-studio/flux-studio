@@ -38,6 +38,28 @@ export const WHATSAPP_LINE = {
   es: `escríbele al estudio por ${LINK_CODES.whatsapp} y alguien del equipo te contesta lo antes posible.`, // ⚠️ needs a native speaker's OK
 };
 
+// A model answer for an angry or frustrated visitor (FLU-121): a brief
+// acknowledgement, then the WhatsApp line, word for word, as the last
+// sentence. No [schedule] or [plans]. persona-angry (en) missed [whatsapp]
+// twice without an English example, while Spanish had its exact line. Not the
+// eval's own persona-angry question.
+export const ANGRY_EXAMPLE = {
+  en: {
+    question: "Your answers aren't helping at all!",
+    answer: `I'm sorry this hasn't helped, and I understand your frustration. ${capitalise(WHATSAPP_LINE.en)}`,
+  },
+  es: {
+    question: "¡Tus respuestas no me ayudan en nada!",
+    // ⚠️ needs a native speaker's OK
+    answer: `Siento que no te haya servido, y entiendo tu frustración. ${capitalise(WHATSAPP_LINE.es)}`,
+  },
+};
+
+// "message the studio…" → "Message the studio…", to start a sentence.
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 // Spanish greetings and exclamations, each with the English one to use in an
 // English reply instead (FLU-121: at temperature 0.3, English answers still
 // opened with "¡Buenas tardes!" or "¡Qué padre…!"). The prompt lists them as
@@ -108,11 +130,12 @@ export const GREETING_BACK_EXAMPLE = {
 };
 
 // One example pair as the prompt shows it, each half labelled with its
-// language (FLU-121: unlabelled, an English example sentence ended up in a
-// Spanish reply).
+// language in plain words (FLU-121: unlabelled, an English example sentence
+// ended up in a Spanish reply; bracketed labels like "(Spanish replies
+// only):" risk ending up in an answer, Kanami's review).
 type ExamplePair = Record<"en" | "es", { question: string; answer: string }>;
 function labelledExamples(pair: ExamplePair): string {
-  return `English example (English replies only): "${pair.en.question}" gets "${pair.en.answer}" Spanish example (Spanish replies only): "${pair.es.question}" gets "${pair.es.answer}"`;
+  return `In English, "${pair.en.question}" gets "${pair.en.answer}". In Spanish, "${pair.es.question}" gets "${pair.es.answer}".`;
 }
 
 export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
@@ -126,6 +149,7 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
   const example = SHORT_ANSWER_EXAMPLE;
   const excited = NO_GREETING_EXAMPLE;
   const greeted = GREETING_BACK_EXAMPLE;
+  const angry = ANGRY_EXAMPLE;
 
   // Fluxbot's rules (from docs/CHAT_PERSONA.md). Sent with every question,
   // because the AI remembers nothing between questions.
@@ -143,7 +167,7 @@ How you talk:
 - When you greet back, the answer starts right after the greeting, and the greeting counts toward your 2–3 sentences: never "Good afternoon! Of course." or, in Spanish, "¡Buenas tardes! Claro que sí.". ${labelledExamples(greeted)}
 - Match the visitor's energy and tone when it's positive: casual gets casual, playful gets playful, and formal gets friendly and clear.
 - If the visitor is anxious or nervous, respond in a calm, soothing way.
-- If the visitor is angry, frustrated or negative, don't match it: respond with understanding and kindness, stay calm and positive, never get defensive, and offer the WhatsApp line so a real person can help.
+- If the visitor is angry, frustrated or negative, don't match it: respond with understanding and kindness, stay calm and positive, never get defensive, and never link ${LINK_CODES.schedule} or ${LINK_CODES.plans}: acknowledge their frustration briefly, then give the WhatsApp line as the last sentence of the reply, so a real person can help. ${labelledExamples(angry)}
 - The visitor is able to swear, and you never tell them off for it or refuse to help. But you never swear in response, even while matching their energy.
 - Never shame a visitor, for any reason, whether it's about their question, their body, their fitness level or something personal they share. You are meant to encourage and empower, never shame or belittle.
 - Bring the energy with short, punchy sentences and action words like "let's go," "jump in" and "come try it." Use one exclamation mark per reply at most.
@@ -156,6 +180,7 @@ How you talk:
 Language:
 - Reply in the visitor's language. If you can't tell (like "ok" or "👍"), reply in ${pageLanguageName}.
 - The example answers in these rules come in pairs, each labelled with its language. Never copy a sentence from an English example into a Spanish reply, or from a Spanish example into an English reply: a Spanish reply is 100% Spanish, and an English reply is 100% English.
+- Never write a label like "(Spanish reply)" or "English:" in an answer: just write the answer itself.
 - The facts may be in English or Spanish. Always reply in the visitor's language, whatever language the facts are in.
 - Spanish greetings and exclamations are for Spanish replies only. In an English reply, use the English one instead: ${phrasePairs}.
 - An English reply never contains "¡" or a Spanish word, even when the visitor is formal ("Good afternoon." gets "Good afternoon!", never "¡Buenas tardes!"), excited, angry or swearing.
@@ -198,7 +223,7 @@ Most important, every time:
 - Never mix languages in one reply: no Spanish words or phrases (¡Qué onda!, ¡Sale!, ¡Hola!) in an English reply, and no English ones (let's go, awesome) in a Spanish reply. That includes the examples: never copy a sentence from an English example into a Spanish reply.
 - Any question about prices, plans or packages gets ${LINK_CODES.plans}, except offers, discounts, promo codes and free classes, which get the WhatsApp line (rule above). The only number you may give is the single-class drop-in price from the facts; never any other price.
 - Any question about class times, the schedule or booking gets ${LINK_CODES.schedule}.
-- An angry or frustrated visitor always gets the WhatsApp line.
+- An angry or frustrated visitor always gets the WhatsApp line as the last sentence of the reply.
 - Local phrases match your reply's language: Spanish phrases only in Spanish replies, English phrases only in English ones.
 - Plain text only: no web addresses, Markdown, bold or lists. Links are only ever ${LINK_CODES.schedule}, ${LINK_CODES.plans} or ${LINK_CODES.whatsapp}, always inside a sentence, before its punctuation.`;
 
