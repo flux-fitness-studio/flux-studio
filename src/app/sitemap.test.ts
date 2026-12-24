@@ -20,7 +20,8 @@ describe("sitemap", () => {
   });
 
   // FLU-73: the Privacy and Policies pages have their text (Sanity, FLU-105).
-  it.each(["/privacy", "/policies"])(
+  // FLU-118: the Classes page, /en/classes and /es/classes.
+  it.each(["/privacy", "/policies", "/classes"])(
     "lists %s in both languages, each pointing to the other",
     (path) => {
       for (const entry of bothLanguages(path)) {
@@ -29,11 +30,12 @@ describe("sitemap", () => {
     },
   );
 
-  it("lists only those pages: home, Privacy and Policies", () => {
+  it("lists only those pages: home, Privacy, Policies and Classes", () => {
     expect(sitemap()).toEqual([
       ...bothLanguages(""),
       ...bothLanguages("/privacy"),
       ...bothLanguages("/policies"),
+      ...bothLanguages("/classes"),
     ]);
   });
 });

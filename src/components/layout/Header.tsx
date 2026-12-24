@@ -1,6 +1,8 @@
 "use client";
 // Header: the top bar on every page.
 // - Logo (links to the home page in the current language)
+// - Classes: our own Classes page (/en/classes, FLU-118), same tab. On that
+//   page it's marked as the current one (aria-current, underlined).
 // - Schedule: Fitco's class schedule, in a new tab (FLU-107)
 // - Prices: Fitco's plans page, in a new tab (FLU-74)
 // - Join Flux: the main button, on phones too. It opens the plans page, like
@@ -16,6 +18,7 @@
 // the visitor's browser.
 
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { HomeLink } from "./HomeLink";
@@ -30,6 +33,7 @@ const linkClasses =
 
 type HeaderProps = {
   locale: string;
+  classesLabel: string; // "Classes" / "Clases", from the dictionary
   scheduleLabel: string; // "Schedule" / "Horarios", from the dictionary
   pricesLabel: string; // "Prices" / "Precios", from the dictionary
   joinLabel: string; // "Join Flux" / "Únete", from the dictionary
@@ -38,6 +42,7 @@ type HeaderProps = {
 
 export function Header({
   locale,
+  classesLabel,
   scheduleLabel,
   pricesLabel,
   joinLabel,
@@ -51,10 +56,21 @@ export function Header({
   const colors = clear
     ? "border-transparent bg-transparent text-brand-white"
     : "border-brand-sand bg-brand-white text-brand-black";
+  // On the Classes page itself? Then its link says so.
+  const classesHref = `/${locale}/classes`;
+  const onClassesPage = pathName === classesHref;
   // In the desktop row and in the phone menu, so they're written once here.
-  // Plain links: Fitco opens in a new tab (see src/lib/site.ts).
+  // Classes is on this site (Link, same tab). Plain links: Fitco opens in a
+  // new tab (see src/lib/site.ts).
   const links = (
     <>
+      <Link
+        href={classesHref}
+        aria-current={onClassesPage ? "page" : undefined}
+        className={`${linkClasses} aria-[current=page]:underline`}
+      >
+        {classesLabel}
+      </Link>
       <a
         href={fitcoScheduleUrl}
         target="_blank"

@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { Header } from "./Header";
 
+// The page the visitor is on. null: what usePathname gives outside Next.js,
+// the way these tests ran before the Classes link (FLU-118).
+let currentPath: string | null = null;
+vi.mock("next/navigation", () => ({ usePathname: () => currentPath }));
+
 const menuLabels = { open: "Open menu", close: "Close menu" };
 
 // Adds a fake Hero and says where it is on the screen. jsdom doesnt do
@@ -31,6 +36,7 @@ function renderWithFakeLabels() {
   return render(
     <Header
       locale="en"
+      classesLabel="TEST CLASSES"
       scheduleLabel="TEST SCHEDULE"
       pricesLabel="TEST PRICES"
       joinLabel="TEST JOIN"
@@ -42,6 +48,7 @@ function renderWithFakeLabels() {
 describe("Header", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    currentPath = null;
     document.querySelectorAll("[data-hero").forEach((el) => {
       el.remove();
     });
@@ -51,6 +58,7 @@ describe("Header", () => {
     render(
       <Header
         locale="es"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -65,6 +73,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -80,6 +89,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -94,6 +104,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -115,14 +126,110 @@ describe("Header", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
-  it("has Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+  it("has Classes, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
     const button = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(button);
     // The menu's own wrapper, so the desktop row doesn't count.
     const menu = within(button.parentElement as HTMLElement);
     const links = menu.getAllByRole("link").map((link) => link.textContent);
-    expect(links).toEqual(["TEST SCHEDULE", "TEST PRICES", "EN", "ES"]);
+    expect(links).toEqual([
+      "TEST CLASSES",
+      "TEST SCHEDULE",
+      "TEST PRICES",
+      "EN",
+      "ES",
+    ]);
+  });
+
+  // FLU-118: a Classes link to our own Classes page, in the desktop row and
+  // in the phone menu. It's on this site, so it opens in the same tab.
+  describe("the Classes link (FLU-118)", () => {
+    function renderIn(locale: "en" | "es") {
+      return render(
+        <Header
+          locale={locale}
+          classesLabel="TEST CLASSES"
+          scheduleLabel="TEST SCHEDULE"
+          pricesLabel="TEST PRICES"
+          joinLabel="TEST JOIN"
+          menuLabels={menuLabels}
+        />,
+      );
+    }
+
+    // The desktop row's link, and the phone menu's once it's open.
+    async function bothClassesLinks() {
+      const desktop = screen.getByRole("link", { name: "TEST CLASSES" });
+      const button = screen.getByRole("button", { name: "Open menu" });
+      await userEvent.click(button);
+      const phone = within(button.parentElement as HTMLElement).getByRole(
+        "link",
+        { name: "TEST CLASSES" },
+      );
+      expect(phone).not.toBe(desktop);
+      return [desktop, phone];
+    }
+
+    it.each(["en", "es"] as const)(
+      "links to /%s/classes in the same tab, on desktop and in the phone menu",
+      async (locale) => {
+        currentPath = `/${locale}`;
+        renderIn(locale);
+        for (const link of await bothClassesLinks()) {
+          expect(link.getAttribute("href")).toBe(`/${locale}/classes`);
+          expect(link.hasAttribute("target")).toBe(false);
+        }
+      },
+    );
+
+    it("comes first, before Schedule and Prices, on desktop", () => {
+      renderIn("en");
+      const classes = screen.getByRole("link", { name: "TEST CLASSES" });
+      const schedule = screen.getByRole("link", { name: "TEST SCHEDULE" });
+      expect(
+        classes.compareDocumentPosition(schedule) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    // Active state: on the Classes page, the link says it's the current page
+    // (aria-current="page", underlined like the current language).
+    it.each(["en", "es"] as const)(
+      "marks Classes as the current page on /%s/classes, in both places",
+      async (locale) => {
+        currentPath = `/${locale}/classes`;
+        renderIn(locale);
+        for (const link of await bothClassesLinks()) {
+          expect(link.getAttribute("aria-current")).toBe("page");
+          expect(link.classList.contains("aria-[current=page]:underline")).toBe(
+            true,
+          );
+        }
+      },
+    );
+
+    it.each(["/en", "/en/policies", "/en/classes-old"])(
+      "doesn't mark Classes as the current page on %s",
+      async (path) => {
+        currentPath = path;
+        renderIn("en");
+        for (const link of await bothClassesLinks()) {
+          expect(link.hasAttribute("aria-current")).toBe(false);
+        }
+      },
+    );
+
+    // Schedule and Prices go to Fitco, so they're never the current page.
+    it("never marks Schedule or Prices as the current page", () => {
+      currentPath = "/en/classes";
+      renderIn("en");
+      for (const name of ["TEST SCHEDULE", "TEST PRICES"]) {
+        expect(
+          screen.getByRole("link", { name }).hasAttribute("aria-current"),
+        ).toBe(false);
+      }
+    });
   });
   // Over the Hero: a white outline, so it doesn't look like the white chat
   // pill. On the white bar: solid black with white text, like the chat circle
@@ -143,6 +250,7 @@ describe("Header", () => {
     render(
       <Header
         locale="es"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -156,6 +264,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -168,6 +277,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -184,6 +294,7 @@ describe("Header", () => {
     render(
       <Header
         locale="en"
+        classesLabel="Classes"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"

@@ -26,7 +26,8 @@ const text = {
   chips: {
     schedule: "TEST CHIP SCHEDULE",
     pricing: "TEST CHIP PRICING",
-    // FLU-108 removed the Classes quick reply (there's no Classes page yet).
+    // FLU-108 removed the Classes quick reply (before FLU-118 added the
+    // Classes page; bringing it back would be its own change).
     // Kept here on purpose: the window must not show it, even if a
     // dictionary still had it.
     classes: "TEST CHIP CLASSES",

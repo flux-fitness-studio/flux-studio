@@ -25,3 +25,10 @@ const builder = createImageUrlBuilder({
 export function squarePhotoUrl(photo: SanityPhoto): string {
   return builder.image(photo).width(1200).height(1200).auto("format").url();
 }
+
+// A 1200 × 1500 photo (4:5), cut around the marked spot: for the Classes
+// page, whose cards and sections are 4:5 boxes. The photo fills its box
+// exactly, so the page doesn't trim it again and the marked spot stays in view.
+export function portraitPhotoUrl(photo: SanityPhoto): string {
+  return builder.image(photo).width(1200).height(1500).auto("format").url();
+}

@@ -14,24 +14,45 @@
 // The photos come from Sanity already square, cut around the hotspot Charlotte
 // sets in the Studio. Right column (stacked first on mobile): Title and intro text,
 // vertically centered next to the carousel. No label, no description, no button per FLU-46.
+// Each card links to its class's section on the Classes page
+// (/en/classes#bike-and-beats, FLU-118; classSlug), in the same tab, but only
+// when that class has a section there (sectionSlugs). Otherwise (the page
+// isn't published, or the class isn't complete in Sanity) the card is a plain
+// <div> with the same look, so it never leads to a 404 or a missing section.
 // Respects prefers-reduced-motion by becoming a keyboard-scrollable region.
 //
 // Props: { content } from getClasses (src/lib/sanity/classes.ts): the title,
-// intro, and one card { name, src, alt } per photo.
+// intro, and one card { name, src, alt } per photo; locale ("en" or "es") for
+// the card links; sectionSlugs, the classes with a section on the Classes
+// page ([] while it isn't published).
 
 import Image from "next/image";
+import Link from "next/link";
 import { Marquee } from "@/components/ui/Marquee";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
+import { classSlug } from "@/lib/classSlug";
 import type { ClassesContent } from "@/lib/sanity/classes";
+
+// Each card: a square the frame's width (100cqw), linked or not.
+const cardClasses = "relative block aspect-square w-[100cqw] shrink-0";
 
 type ClassesProps = {
   content: ClassesContent;
+  locale: string; // "en" or "es", for the links to the Classes page
+  // The slugs of the classes with a section on the Classes page
+  // (getClassesPage); [] while the page isn't published.
+  sectionSlugs: string[];
   // The tiny pause button's labels (dict.motion), passed on to the Marquee.
   pauseLabels?: { pause: string; play: string };
 };
 
-export function Classes({ content, pauseLabels }: ClassesProps) {
+export function Classes({
+  content,
+  locale,
+  sectionSlugs,
+  pauseLabels,
+}: ClassesProps) {
   return (
     <Section id="classes">
       {/* 2-column layout: marquee on left, title+intro on right. Phones: one
@@ -53,28 +74,42 @@ export function Classes({ content, pauseLabels }: ClassesProps) {
           className="@container relative aspect-square w-full max-w-md lg:max-w-lg mx-auto overflow-hidden bg-brand-black text-brand-white md:order-first"
         >
           <Marquee ariaLabel={content.title} labels={pauseLabels}>
-            {content.cards.map((card) => (
-              <div
-                key={card.src}
-                className="relative aspect-square w-[100cqw] shrink-0"
-              >
-                <Image
-                  src={card.src}
-                  alt={card.alt}
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 32rem, (min-width: 768px) 50vw, 100vw"
-                />
-                {/* Subtle dark overlay for text contrast */}
-                <div className="absolute inset-0 bg-black/25" />
-                {/* Class name: centered, bold, uppercase, larger on each square photo */}
-                <div className="absolute inset-0 flex items-center justify-center p-6">
-                  <p className="text-center text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wider text-brand-white">
-                    <span translate="no">{card.name}</span>
-                  </p>
+            {content.cards.map((card) => {
+              const slug = classSlug(card.name);
+              const inside = (
+                <>
+                  <Image
+                    src={card.src}
+                    alt={card.alt}
+                    fill
+                    className="object-cover"
+                    sizes="(min-width: 1024px) 32rem, (min-width: 768px) 50vw, 100vw"
+                  />
+                  {/* Subtle dark overlay for text contrast */}
+                  <div className="absolute inset-0 bg-black/25" />
+                  {/* Class name: centered, bold, uppercase, larger on each square photo */}
+                  <div className="absolute inset-0 flex items-center justify-center p-6">
+                    <p className="text-center text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wider text-brand-white">
+                      <span translate="no">{card.name}</span>
+                    </p>
+                  </div>
+                </>
+              );
+              // A link only when the class has a section on the Classes page.
+              return sectionSlugs.includes(slug) ? (
+                <Link
+                  key={card.src}
+                  href={`/${locale}/classes#${slug}`}
+                  className={cardClasses}
+                >
+                  {inside}
+                </Link>
+              ) : (
+                <div key={card.src} className={cardClasses}>
+                  {inside}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </Marquee>
         </div>
       </div>

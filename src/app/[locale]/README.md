@@ -7,6 +7,8 @@ Only files named `page.tsx` become URLs; the folders around them decide the URL.
 
 - `layout.tsx`: the frame around every page (`<html lang>`, fonts, Header, Footer)
 - `page.tsx`: the landing page (stacks the sections in order)
+- `classes/page.tsx`: the Classes page (`/en/classes`, `/es/classes`): the class cards,
+  a section per class, and "Which class is right for you?" (content from Sanity)
 - `policies/page.tsx`, `privacy/page.tsx`: simple text pages
 
 Each file is a starting point: comments describing what to build, plus the smallest

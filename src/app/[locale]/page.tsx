@@ -16,9 +16,11 @@ import { Coaches } from "@/components/sections/Coaches";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Video } from "@/components/sections/Video";
+import { classSlug } from "@/lib/classSlug";
 import { getDictionary } from "@/lib/i18n";
 import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
+import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
@@ -48,13 +50,20 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!dict) notFound(); // /fr → "page not found"
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, details, classes, coaches, faq] = await Promise.all([
-    getAbout(locale),
-    getStudioDetails(locale),
-    getClasses(locale),
-    getCoaches(locale),
-    getFaq(locale),
-  ]);
+  const [about, details, classes, classesPage, coaches, faq] =
+    await Promise.all([
+      getAbout(locale),
+      getStudioDetails(locale),
+      getClasses(locale),
+      getClassesPage(locale),
+      getCoaches(locale),
+      getFaq(locale),
+    ]);
+
+  // The classes with a section on the Classes page (FLU-118): only their
+  // cards link there. None while that page isn't published.
+  const classSections =
+    classesPage?.classes.map((item) => classSlug(item.name)) ?? [];
 
   // The tiny pause buttons' labels (FLU-71), in the page's language.
   const sliderLabels = {
@@ -88,7 +97,14 @@ export default async function HomePage({ params }: HomePageProps) {
           Studio details yet: About leaves out Visit us. */}
       {about && <About dict={dict.about} content={about} details={details} />}
       {/* No Classes heading published yet (null): leave the section out. */}
-      {classes && <Classes content={classes} pauseLabels={sliderLabels} />}
+      {classes && (
+        <Classes
+          content={classes}
+          locale={locale}
+          sectionSlugs={classSections}
+          pauseLabels={sliderLabels}
+        />
+      )}
       {/* No Coaches heading published yet (null): leave the section out. */}
       {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
       <Faq dict={dict.faq} items={faq} />

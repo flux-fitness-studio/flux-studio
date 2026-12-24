@@ -14,7 +14,8 @@
 // - Only a text answer is shown. Any other reply (Track B's format isn't
 //   final) shows the error message instead of breaking the page.
 // - Opens with a greeting and two quick replies (Schedule, Pricing) under it
-//   (C4, FLU-91; Classes removed in FLU-108: there's no Classes page yet).
+//   (C4, FLU-91; Classes was removed in FLU-108, before the Classes page
+//   existed. FLU-118 added the page; bringing the chip back is its own change).
 //   A quick reply sends its label as a question, like typing it, so the
 //   answer comes from the answer engine.
 // - A quiet line under the text box says it's an AI that can make mistakes
