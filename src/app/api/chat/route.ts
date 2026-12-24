@@ -68,17 +68,21 @@ export async function POST(request: Request) {
 
   let answer: string;
   let usage: { inputTokens?: number; outputTokens?: number };
+  // The rows the AI was actually given, for chat_log (FLU-120): buildPrompt
+  // keeps only the page's language, so this can be fewer than the search found.
+  let usedIds: number[];
   try {
     // Our rules (instructions) and the facts plus the question (prompt).
-    const { instructions, prompt } = buildPrompt({
+    const built = buildPrompt({
       question: chat.question,
       chunks,
       pageLanguage: chat.pageLanguage,
     });
+    usedIds = built.chunks.map((chunk) => chunk.id);
     const result = await generateText({
       model: CHAT_MODEL,
-      instructions,
-      prompt,
+      instructions: built.instructions,
+      prompt: built.prompt,
     });
     answer = result.text;
     usage = result.usage;
@@ -91,7 +95,7 @@ export async function POST(request: Request) {
   await logChat(supabase, {
     ...chat,
     answer,
-    embeddingIds: chunks.map((chunk) => chunk.id),
+    embeddingIds: usedIds,
   });
   return Response.json({ answer });
 }

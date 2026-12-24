@@ -2,7 +2,8 @@
 // styles (docs/BRAND.md). Used by TextPage (Privacy and Policies, FLU-73).
 // The Studio's editor (studio/schemaTypes/pageText.ts) offers only these:
 // - Paragraphs: body text (the page default, no class needed)
-// - Subheadings: h2, with Heading (the page title is the h1)
+// - Subheadings: h2, with Heading at the small (h3) size (the page title is
+//   the h1, and the landing page's section size was too big here)
 // - Bullet lists, bold, and links
 // - Links: web addresses open in a new tab (like Button's outside links);
 //   email addresses open the visitor's email app. Anything else (like
@@ -30,7 +31,7 @@ const components: PortableTextComponents = {
     // its own (the column's gap adds the rest).
     h2: ({ children }) => (
       <div className="mt-4 md:mt-6">
-        <Heading>{children}</Heading>
+        <Heading size="small">{children}</Heading>
       </div>
     ),
   },

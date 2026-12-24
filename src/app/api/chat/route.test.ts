@@ -32,7 +32,9 @@ const foundRows = [
     id: 12,
     source_id: "studio",
     source_type: "studio",
-    language: "es",
+    // Same language as the test page, since buildPrompt keeps only the
+    // page's language when the search found some (FLU-100).
+    language: "en",
     title: null,
     content: "TEST STUDIO CONTENT",
     similarity: 0.61,
@@ -350,6 +352,20 @@ describe("POST /api/chat answering from our content", () => {
   });
 
   it("saves the ids of the rows it used to chat_log", async () => {
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(saveChatLog).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ embeddingIds: [11, 12] }),
+    );
+  });
+
+  // FLU-120: buildPrompt keeps only the page's language, so a row in the other
+  // language never reaches the AI and mustn't be logged as a source either.
+  it("doesn't save the ids of rows in the other language", async () => {
+    searchContent.mockResolvedValue([
+      ...foundRows,
+      { ...foundRows[0], id: 13, language: "es", content: "TEST ES CONTENT" },
+    ]);
     await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
     expect(saveChatLog).toHaveBeenCalledWith(
       expect.anything(),
