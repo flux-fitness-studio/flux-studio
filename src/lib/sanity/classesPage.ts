@@ -4,6 +4,8 @@
 // - Every class, in the Studio's Order, with the fields FLU-119 adds: card
 //   text, category, length, Who it's for, card photo and section photo. The
 //   description is the one Fluxbot already uses.
+// - Both photos come as 4:5 links (portraitPhotoUrl), the shape of the
+//   page's cards and sections, cut around the hotspot.
 // - Returns null until the classesPage entry is published, so the page is
 //   "not found" instead of empty (like Policies and Privacy).
 // - A class that isn't fully filled in yet (no card text, no photo…) is left
@@ -15,7 +17,7 @@
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
-import { squarePhotoUrl, type SanityPhoto } from "./image";
+import { portraitPhotoUrl, type SanityPhoto } from "./image";
 
 export type ClassesPageContent = {
   title: string;
@@ -34,7 +36,7 @@ export type ClassDetail = {
   cardText: string;
   description: string;
   whoFor: string;
-  // Square photo links (image.ts), cut around the hotspot.
+  // 4:5 photo links (portraitPhotoUrl, image.ts), cut around the hotspot.
   cardPhoto: { src: string; alt: string };
   sectionPhoto: { src: string; alt: string };
 };
@@ -96,7 +98,7 @@ function filled(value: string | null | undefined): value is string {
 function photoIn(photo: PhotoAnswer | undefined, spanish: boolean) {
   const alt = spanish ? photo?.altEs : photo?.altEn;
   if (!photo?.asset || !filled(alt)) return null;
-  return { src: squarePhotoUrl(photo), alt };
+  return { src: portraitPhotoUrl(photo), alt };
 }
 
 // "es" gives Spanish; anything else gives English.
