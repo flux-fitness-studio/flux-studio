@@ -253,6 +253,20 @@ describe("buildPrompt", () => {
       }
     });
 
+    // FLU-121: persona-excited-start (es) opened with "¡Qué emoción!", then
+    // wrote 3 more sentences (4 in all). The reaction is sentence 1.
+    it("counts an opening reaction as sentence 1, leaving at most 2 more", () => {
+      for (const reaction of ["How exciting!", "¡Qué emoción!"]) {
+        expect(rule).toContain(reaction);
+      }
+      expect(rule).toMatch(/counts as sentence 1/);
+      expect(rule).toMatch(/at most 2 more sentences after it, never 3/);
+      const reminder = instructions
+        .split("\n")
+        .find((line) => line.includes("counts as a sentence"));
+      expect(reminder).toMatch(/opening reaction/);
+    });
+
     it.each([
       ["en", "How exciting!"],
       ["es", "¡Qué emoción!"],
