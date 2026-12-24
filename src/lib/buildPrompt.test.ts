@@ -2,6 +2,7 @@
 // It only turns text into text, so nothing is faked here.
 import { describe, expect, it } from "vitest";
 import {
+  ANGRY_EXAMPLE,
   buildPrompt,
   GREETING_BACK_EXAMPLE,
   LOCAL_PHRASES,
@@ -11,7 +12,7 @@ import {
   type Chunk,
 } from "./buildPrompt";
 import { LINK_CODES } from "./chatLinks";
-import { countSentences, guessLanguage } from "./evalChecks";
+import { countSentences, guessLanguage, hasEmoji } from "./evalChecks";
 
 // Two example search results; the second has no title
 const chunks: Chunk[] = [
@@ -401,12 +402,26 @@ describe("buildPrompt", () => {
     ] as const)("labels each language in %s", (_, example) => {
       const line = lines.find((l) => l.includes(example.en.answer));
       expect(line, "its rule").toBeDefined();
+      // Plain words, no brackets (Kanami's review: a bracketed label like
+      // "(Spanish replies only):" can end up in an answer).
       expect(line).toContain(
-        `English example (English replies only): "${example.en.question}" gets "${example.en.answer}"`,
+        `In English, "${example.en.question}" gets "${example.en.answer}".`,
       );
       expect(line).toContain(
-        `Spanish example (Spanish replies only): "${example.es.question}" gets "${example.es.answer}"`,
+        `In Spanish, "${example.es.question}" gets "${example.es.answer}".`,
       );
+    });
+
+    it("has no bracketed labels left anywhere", () => {
+      expect(instructions).not.toContain("replies only)");
+    });
+
+    it("never writes a language label in an answer", () => {
+      const rule = lines.find((line) => line.includes("Never write a label"));
+      expect(rule, "the no-label rule").toBeDefined();
+      expect(rule).toContain('"(Spanish reply)"');
+      expect(rule).toContain('"English:"');
+      expect(rule).toMatch(/just write the answer itself/);
     });
 
     it("never copies an example sentence into a reply in the other language", () => {
@@ -459,6 +474,76 @@ describe("buildPrompt", () => {
         line.includes("Never invent a studio fact"),
       );
       expect(reminder).toMatch(/never say the studio doesn't have/i);
+    });
+  });
+
+  // Kanami's review (FLU-121 PR): an angry visitor must always be able to
+  // reach a person, so the WhatsApp line ends the reply.
+  describe("angry or frustrated visitors", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    const lines = instructions.split("\n");
+
+    it("always end on the WhatsApp line, in the most important rules", () => {
+      expect(lines).toContain(
+        "- An angry or frustrated visitor always gets the WhatsApp line as the last sentence of the reply.",
+      );
+    });
+
+    // FLU-121: persona-angry (en) missed [whatsapp] in two runs (motivation
+    // or [schedule] instead), while Spanish, with its exact line, passed.
+    it("never get [schedule] or [plans], only the WhatsApp line", () => {
+      const rule = lines.find((line) =>
+        line.includes("If the visitor is angry"),
+      );
+      expect(rule).toContain(
+        `never link ${LINK_CODES.schedule} or ${LINK_CODES.plans}`,
+      );
+      expect(rule).toMatch(/acknowledge their frustration briefly/);
+    });
+
+    it.each(["en", "es"] as const)(
+      "get an example in %s that ends on the exact WhatsApp line",
+      (language) => {
+        const rule = lines.find((line) =>
+          line.includes("If the visitor is angry"),
+        )!;
+        const example = ANGRY_EXAMPLE[language];
+        const label = language === "en" ? "In English" : "In Spanish";
+        expect(rule).toContain(
+          `${label}, "${example.question}" gets "${example.answer}".`,
+        );
+        // Ends on the line, word for word (capital first letter).
+        const line = WHATSAPP_LINE[language];
+        expect(example.answer.endsWith(line.slice(1))).toBe(true);
+        expect(example.answer.toLowerCase().endsWith(line.toLowerCase())).toBe(
+          true,
+        );
+        // A brief acknowledgement, then the line: 2 sentences, calm.
+        expect(countSentences(example.answer)).toBe(2);
+        expect(guessLanguage(example.answer)).toBe(language);
+        expect(example.answer).not.toContain("!");
+        expect(hasEmoji(example.answer)).toBe(false);
+        for (const code of [LINK_CODES.schedule, LINK_CODES.plans]) {
+          expect(example.answer).not.toContain(code);
+        }
+        // Not the eval's own persona-angry question.
+        expect(example.question).not.toMatch(
+          /useless|never answer|sirve para nada|nunca contestas/i,
+        );
+      },
+    );
+
+    it("end on the WhatsApp line in the tone rules too", () => {
+      const rule = lines.find((line) =>
+        line.includes("If the visitor is angry"),
+      );
+      expect(rule).toContain(
+        "the WhatsApp line as the last sentence of the reply",
+      );
     });
   });
 
