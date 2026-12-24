@@ -55,8 +55,26 @@ describe("readEvalOptions", () => {
     expect(() => readEvalOptions(["--fast"])).toThrow(
       'Unknown option "--fast". Use --model <name>, --temperature <0-2>, --only <id,id> or --delay <ms>.',
     );
-    // A flag without its value is unknown too.
-    expect(() => readEvalOptions(["--delay"])).toThrow("Unknown option");
+  });
+
+  // A flag at the end, or followed by another flag, has no value: it stops
+  // with the usage text instead of taking "--delay" as a model name (Copilot,
+  // FLU-121 PR).
+  it.each(["--model", "--temperature", "--only", "--delay"])(
+    "stops when %s has no value",
+    (flag) => {
+      const message = `Missing value for "${flag}". Use --model <name>, --temperature <0-2>, --only <id,id> or --delay <ms>.`;
+      expect(() => readEvalOptions([flag])).toThrow(message);
+      expect(() => readEvalOptions([flag, "--delay", "13000"])).toThrow(
+        message,
+      );
+    },
+  );
+
+  it("still reads a value that starts with one dash, and checks it", () => {
+    expect(() => readEvalOptions(["--delay", "-1"])).toThrow(
+      "--delay must be a whole number of milliseconds, 0 or more.",
+    );
   });
 });
 
