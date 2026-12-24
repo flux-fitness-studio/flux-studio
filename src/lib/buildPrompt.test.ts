@@ -1,8 +1,17 @@
 // Tests for buildPrompt: a question + search results → the two texts sent to the AI.
 // It only turns text into text, so nothing is faked here.
 import { describe, expect, it } from "vitest";
-import { buildPrompt, WHATSAPP_LINE, type Chunk } from "./buildPrompt";
+import {
+  buildPrompt,
+  GREETING_BACK_EXAMPLE,
+  LOCAL_PHRASES,
+  NO_GREETING_EXAMPLE,
+  SHORT_ANSWER_EXAMPLE,
+  WHATSAPP_LINE,
+  type Chunk,
+} from "./buildPrompt";
 import { LINK_CODES } from "./chatLinks";
+import { countSentences, guessLanguage } from "./evalChecks";
 
 // Two example search results; the second has no title
 const chunks: Chunk[] = [
@@ -106,6 +115,246 @@ describe("buildPrompt", () => {
     expect(instructions).toContain("never more than 3");
     expect(instructions).toMatch(/one (sentence )?is fine/i);
   });
+  // FLU-121: at temperature 0.3, English answers still opened with Spanish
+  // ("¡Buenas tardes! We're open…", "¡Qué padre que estés emocionada! You
+  // can start…"). Every Spanish phrase is labelled Spanish-only and paired
+  // with the English one to use instead.
+  describe("Spanish phrases stay out of English replies", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    const lines = instructions.split("\n");
+
+    it("pairs each Spanish greeting and exclamation with an English one", () => {
+      for (const phrase of [
+        "¡Hola!",
+        "¡Buenas tardes!",
+        "¡Qué onda!",
+        "¡Qué padre!",
+        "¡Qué emoción!",
+        "¡Échale ganas!",
+        "¡Tú puedes!",
+      ]) {
+        expect(
+          LOCAL_PHRASES.map((pair) => pair.es),
+          phrase,
+        ).toContain(phrase);
+      }
+      for (const pair of LOCAL_PHRASES) {
+        expect(instructions).toContain(`${pair.es} → ${pair.en}`);
+        // The English one is plain English: no ¡ and no Spanish words.
+        expect(pair.en, pair.es).not.toMatch(/[¡¿ñáéíóú]/i);
+      }
+    });
+
+    it("only mentions a Spanish phrase in a rule about Spanish", () => {
+      for (const pair of LOCAL_PHRASES) {
+        for (const line of lines.filter((l) => l.includes(pair.es))) {
+          expect(line, `${pair.es} in: ${line}`).toMatch(/Spanish/);
+        }
+      }
+    });
+
+    it("never lets an English reply use ¡ or a Spanish greeting, even a formal one", () => {
+      const rule = lines.find((line) =>
+        line.includes("An English reply never"),
+      );
+      expect(rule, "the English reply rule").toBeDefined();
+      expect(rule).toContain("¡");
+      expect(rule).toContain("¡Buenas tardes!");
+      expect(rule).toMatch(/formal/);
+    });
+  });
+
+  // FLU-121: answers like fitness-out-of-shape split into two paragraphs and
+  // tacked on an unasked "¡Hola!" or a "¡Échale ganas!" sign-off, reaching 4
+  // or 5 sentences. One rule counts everything, with an example in each
+  // language (a different question from the eval's, so the eval still tests).
+  describe("one paragraph of 2–3 sentences, everything included", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "es",
+    });
+
+    it("counts the greeting, encouragement, class, link and sign-off together", () => {
+      const rule = instructions
+        .split("\n")
+        .find((line) => line.includes("everything counts"));
+      expect(rule, "the everything-counts rule").toBeDefined();
+      for (const part of ["greeting", "class", "link", "sign-off"]) {
+        expect(rule).toContain(part);
+      }
+      expect(rule).toMatch(/one paragraph/i);
+      expect(rule).toMatch(/no extra sign-off/i);
+    });
+
+    it.each(["en", "es"] as const)(
+      "gives a 2-sentence, one-paragraph example in %s that passes the eval checks",
+      (language) => {
+        const example = SHORT_ANSWER_EXAMPLE[language];
+        expect(instructions).toContain(example.question);
+        expect(instructions).toContain(example.answer);
+        expect(countSentences(example.answer)).toBe(2);
+        expect(example.answer).not.toContain("\n");
+        expect(guessLanguage(example.answer)).toBe(language);
+        expect(example.answer).toContain(LINK_CODES.schedule);
+        // One exclamation mark at most (a ¡…! pair is one).
+        expect(example.answer.split("!").length - 1).toBeLessThanOrEqual(1);
+        // Not one of the eval's own questions.
+        expect(example.question).not.toMatch(/out of shape|fuera de forma/i);
+      },
+    );
+  });
+
+  // FLU-121: at 0.3 the last fails were an unasked "¡Hola!" in front (even in
+  // English) or filler like "Claro que sí.", each one sentence too many.
+  describe("no greeting unless they greeted, and no filler", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    const rule = instructions
+      .split("\n")
+      .find((line) => line.includes("Start straight with"));
+
+    it("starts straight with the reaction or the answer", () => {
+      expect(rule, "the start-straight rule").toBeDefined();
+      for (const greeting of ["Hi!", "Hello!", "¡Hola!"]) {
+        expect(rule).toContain(greeting);
+      }
+      expect(rule).toMatch(/unless the visitor greeted you first/);
+      for (const filler of ["Of course.", "Claro que sí."]) {
+        expect(rule).toContain(filler);
+      }
+    });
+
+    it("repeats it in the most important rules", () => {
+      const reminder = instructions
+        .split("\n")
+        .find((line) => line.includes("counts as a sentence"));
+      expect(reminder).toContain("Claro que sí.");
+      expect(reminder).toContain("Of course.");
+    });
+
+    it.each([
+      ["en", "How exciting!"],
+      ["es", "¡Qué emoción!"],
+    ] as const)(
+      "gives an excited-question example in %s that opens with %s, no greeting",
+      (language, opener) => {
+        const example = NO_GREETING_EXAMPLE[language];
+        expect(rule).toContain(
+          `"${example.question}" gets "${example.answer}"`,
+        );
+        expect(example.answer.startsWith(opener)).toBe(true);
+        // The visitor didn't greet, and neither does the answer.
+        for (const text of [example.question, example.answer]) {
+          expect(text).not.toMatch(/\b(hi|hello|hola)\b|claro|of course/i);
+        }
+        expect(countSentences(example.answer)).toBe(2);
+        expect(example.answer).not.toContain("\n");
+        expect(guessLanguage(example.answer)).toBe(language);
+        expect(example.answer.split("!").length - 1).toBeLessThanOrEqual(1);
+        // Not the eval's own persona-excited-start question.
+        expect(example.question).not.toMatch(
+          /start with|con qué clase empiezo/i,
+        );
+      },
+    );
+  });
+
+  // FLU-121: persona-formal-hours (es) mirrored "¡Buenas tardes!", then
+  // added "Claro que sí." before the hours: 4 sentences. A greeting back
+  // goes straight into the answer.
+  describe("greeting back goes straight into the answer", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "es",
+    });
+    const rule = instructions
+      .split("\n")
+      .find((line) => line.includes("When you greet back"));
+
+    it("rules out a greeting followed by filler, and counts the greeting", () => {
+      expect(rule, "the greet-back rule").toBeDefined();
+      expect(rule).toContain('"¡Buenas tardes! Claro que sí."');
+      expect(rule).toContain('"Good afternoon! Of course."');
+      expect(rule).toMatch(/2–3 sentences/);
+    });
+
+    it.each(["en", "es"] as const)(
+      "gives a greeted example in %s: the greeting, then the answer, 2 sentences",
+      (language) => {
+        const example = GREETING_BACK_EXAMPLE[language];
+        expect(rule).toContain(
+          `"${example.question}" gets "${example.answer}"`,
+        );
+        // The visitor greeted, and the answer greets back first...
+        const [greeting] = example.question.split(".");
+        expect(example.answer.replace(/[¡!]/g, "")).toMatch(
+          new RegExp(`^${greeting}`),
+        );
+        // ...then goes straight to the answer, with no filler.
+        expect(example.answer).not.toMatch(/claro|of course|sure/i);
+        expect(countSentences(example.answer)).toBe(2);
+        expect(guessLanguage(example.answer)).toBe(language);
+        expect(example.answer.split("!").length - 1).toBeLessThanOrEqual(1);
+        // Not the eval's own persona-formal-hours question.
+        expect(example.question).not.toMatch(/hours|horario/i);
+      },
+    );
+  });
+
+  // FLU-121: off-topic-homework (en) ended "…let's get started! [schedule]":
+  // a code after the last "!" reads as a 4th sentence. Codes sit inside a
+  // sentence, before its punctuation.
+  describe("link codes sit inside a sentence", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    // A code straight after a sentence's end: "…started! [schedule]".
+    const tackedOn = /[.!?…]\s*\[(schedule|plans|whatsapp)\]/;
+
+    it("says to put a code before the punctuation, never after it", () => {
+      const rule = instructions
+        .split("\n")
+        .find((line) => line.includes("after the final punctuation"));
+      expect(rule, "the link placement rule").toBeDefined();
+      expect(rule).toContain(`book on our ${LINK_CODES.schedule}!`);
+      // It shows the mistake, to rule it out.
+      expect(rule).toContain(`let's get started! ${LINK_CODES.schedule}`);
+      expect(rule).toMatch(/never/i);
+    });
+
+    it("repeats it in the most important rules", () => {
+      const reminder = instructions
+        .split("\n")
+        .find((line) => line.includes("Plain text only"));
+      expect(reminder).toMatch(/inside a sentence/);
+    });
+
+    it("never tacks a code on after the punctuation in its own examples", () => {
+      for (const example of [
+        SHORT_ANSWER_EXAMPLE,
+        NO_GREETING_EXAMPLE,
+        GREETING_BACK_EXAMPLE,
+      ]) {
+        for (const language of ["en", "es"] as const) {
+          expect(example[language].answer).not.toMatch(tackedOn);
+        }
+      }
+      expect(WHATSAPP_LINE.en).not.toMatch(tackedOn);
+      expect(WHATSAPP_LINE.es).not.toMatch(tackedOn);
+    });
+  });
+
   it("keeps only the facts in the page's language when it has some", () => {
     const both: Chunk[] = [
       { ...chunks[0], language: "en", content: "Spin is at 7am." },

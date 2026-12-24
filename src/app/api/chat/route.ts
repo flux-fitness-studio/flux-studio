@@ -83,6 +83,9 @@ export async function POST(request: Request) {
       model: CHAT_MODEL,
       instructions: built.instructions,
       prompt: built.prompt,
+      // Lower than the model's default, for steadier answers: 0.3 passed the
+      // most eval checks (FLU-121, docs/DECISIONS.md 2026-12-24).
+      temperature: 0.3,
     });
     answer = result.text;
     usage = result.usage;

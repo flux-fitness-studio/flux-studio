@@ -310,8 +310,16 @@ describe("POST /api/chat answering from our content", () => {
       model: string;
       instructions: string;
       prompt: string;
+      temperature?: number;
     };
   }
+
+  // FLU-121: 0.3 passed the most eval checks (docs/DECISIONS.md, 2026-12-24),
+  // against the model's default and 0.5.
+  it("asks the AI with temperature 0.3", async () => {
+    await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
+    expect(sentToAi().temperature).toBe(0.3);
+  });
 
   it("gives the AI the content the search found, and the question", async () => {
     await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));

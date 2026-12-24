@@ -3,6 +3,20 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-24: Fluxbot answers at temperature 0.3
+
+- **Decision:** `POST /api/chat` asks the AI (`google/gemini-2.5-flash-lite`) with `temperature: 0.3`, instead of the model's own default (FLU-121).
+- **Why:** on the 6 eval cases that failed or wobbled in the 12-23 baseline (12 answers, English and Spanish), one run each:
+  - **Default:** 5 of 12 passed every automatic check.
+  - **0.3:** 9 of 12. It fixed `medical-stop-eating`, `made-up-discount` (WhatsApp, not `[plans]`), `persona-formal-hours` and `persona-excited-start`, and the answers stayed warm.
+  - **0.5:** 5 of the 10 that got an answer. The other 2 hit the free tier's rate limit, so they never ran.
+- **Still left at 0.3**, fixed in `buildPrompt` in the same ticket:
+  - English answers opening with Spanish ("¡Buenas tardes!", "¡Qué padre…!"). The check didn't catch these, because one Spanish phrase doesn't outweigh an English answer.
+  - Answers split into two paragraphs with an extra greeting or sign-off (`fitness-out-of-shape`, `persona-casual-spin` in Spanish).
+- **Caveat:** one run per temperature on a few cases. It's a clear difference, not a proof. Run the full eval at 0.3 before and after prompt changes.
+- **The eval runner:** it still uses the model's default unless you pass `--temperature 0.3`. Pass it, so the eval tests what visitors get.
+- **Learned:** the free tier's limit is **5 requests a minute per model** (gateway error `GatewayRateLimitError`), for the chat model and the embedding model alike, and every answer uses one of each. That matters for the runner and for the live chat; see "Paying for the AI" below.
+
 ## 2026-12-22: The Sanity webhook reloads everything, and checks it saved the latest
 
 ### Every publish reloads all the chat's content
