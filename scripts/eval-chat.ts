@@ -5,8 +5,11 @@
 //
 //   npx tsx --env-file=.env.local scripts/eval-chat.ts
 //   … --model google/gemini-2.5-flash    another model (FLU-101's comparison)
-//   … --temperature 0.3                  another temperature
+//   … --temperature 0.5                  another temperature (default: the
+//                                         live chat's, CHAT_TEMPERATURE)
 //   … --only prices-class,medical-knee   just these cases
+//   … --delay 13000                      wait 13 s between answers (free tier)
+// The options are read in src/lib/evalOptions.ts.
 //
 // It calls search → buildPrompt → AI directly, not POST /api/chat, so a run
 // doesn't fill chat_log, hit the per-visitor limit or count toward the
@@ -24,8 +27,12 @@ import path from "node:path";
 import { generateText } from "ai";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buildPrompt } from "../src/lib/buildPrompt";
-import { CHAT_MODEL } from "../src/lib/chatModel";
 import { runChecks, type CheckResult } from "../src/lib/evalChecks";
+import {
+  evalFileName,
+  readEvalOptions,
+  type EvalOptions,
+} from "../src/lib/evalOptions";
 import {
   listRuns,
   parseQuestions,
@@ -37,12 +44,6 @@ import { estimateCostUsd } from "../src/lib/usageLimits";
 const QUESTIONS_FILE = path.join("evals", "questions.json");
 const LATEST_DIR = path.join("evals", "latest");
 const RUNS_DIR = path.join("evals", "runs");
-
-type Options = {
-  model: string;
-  temperature: number | undefined; // undefined: the model's default, like the route
-  only: string[] | undefined;
-};
 
 // One answer and everything about it.
 type RunResult = {
@@ -66,7 +67,7 @@ type RunResult = {
 };
 
 async function main() {
-  const options = readOptions(process.argv.slice(2));
+  const options = readEvalOptions(process.argv.slice(2));
 
   const url = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -86,9 +87,16 @@ async function main() {
 
   console.log(`Searching ${new URL(url).host}`);
   console.log(
-    `Model ${options.model}, temperature ${options.temperature ?? "default"}, ` +
-      `${chosen.length} cases, ${runs.length} answers\n`,
+    `Model ${options.model}, temperature ${options.temperature}, ` +
+      `${chosen.length} cases, ${runs.length} answers`,
   );
+  if (options.delayMs > 0) {
+    const minutes = Math.ceil(((runs.length - 1) * options.delayMs) / 60_000);
+    console.log(
+      `Waiting ${options.delayMs / 1000} s between answers: about ${minutes} min or more`,
+    );
+  }
+  console.log("");
 
   const startedAt = new Date();
   const results: RunResult[] = [];
@@ -100,6 +108,11 @@ async function main() {
     console.log(
       `${mark} ${index + 1}/${runs.length} ${run.caseId} (${run.language})`,
     );
+    // --delay: a pause before the next answer, to stay under the free tier's
+    // requests a minute. None after the last one.
+    if (options.delayMs > 0 && index < runs.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+    }
   }
 
   const files = await saveResults(results, options, startedAt);
@@ -110,7 +123,7 @@ async function answerOne(
   supabase: SupabaseClient,
   evalCase: EvalCase,
   language: "en" | "es",
-  options: Options,
+  options: EvalOptions,
 ): Promise<RunResult> {
   const question = evalCase.question[language] as string;
   const base = {
@@ -134,9 +147,7 @@ async function answerOne(
       model: options.model,
       instructions,
       prompt,
-      ...(options.temperature !== undefined
-        ? { temperature: options.temperature }
-        : {}),
+      temperature: options.temperature,
     });
     const checks = runChecks(result.text, {
       language,
@@ -181,39 +192,6 @@ function summariseChunk(chunk: ContentMatch): RunResult["chunks"][number] {
   };
 }
 
-// --model, --temperature and --only. Anything else stops with the usage text.
-function readOptions(args: string[]): Options {
-  const options: Options = {
-    model: CHAT_MODEL,
-    temperature: undefined,
-    only: undefined,
-  };
-  for (let i = 0; i < args.length; i += 1) {
-    const flag = args[i];
-    const value = args[i + 1];
-    if (flag === "--model" && value) {
-      options.model = value;
-    } else if (flag === "--temperature" && value) {
-      const temperature = Number(value);
-      if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
-        throw new Error("--temperature must be a number from 0 to 2.");
-      }
-      options.temperature = temperature;
-    } else if (flag === "--only" && value) {
-      options.only = value
-        .split(",")
-        .map((id) => id.trim())
-        .filter(Boolean);
-    } else {
-      throw new Error(
-        `Unknown option "${flag}". Use --model <name>, --temperature <0-2> or --only <id,id>.`,
-      );
-    }
-    i += 1;
-  }
-  return options;
-}
-
 function chooseCases(cases: EvalCase[], only: string[] | undefined) {
   if (!only) return cases;
   const unknown = only.filter((id) => !cases.some((c) => c.id === id));
@@ -223,18 +201,9 @@ function chooseCases(cases: EvalCase[], only: string[] | undefined) {
   return cases.filter((c) => only.includes(c.id));
 }
 
-// "google/gemini-2.5-flash-lite" → "gemini-2.5-flash-lite", plus the
-// temperature when it isn't the default: "gemini-2.5-flash-lite-t0.3".
-function fileName(options: Options): string {
-  const model = options.model.split("/").pop() ?? options.model;
-  return options.temperature === undefined
-    ? model
-    : `${model}-t${options.temperature}`;
-}
-
 async function saveResults(
   results: RunResult[],
-  options: Options,
+  options: EvalOptions,
   startedAt: Date,
 ): Promise<string[]> {
   const files: string[] = [];
@@ -243,13 +212,13 @@ async function saveResults(
   const stamp = startedAt.toISOString().slice(0, 19).replace(/[:T]/g, "-");
 
   await mkdir(RUNS_DIR, { recursive: true });
-  const runFile = path.join(RUNS_DIR, `${stamp}-${fileName(options)}.json`);
+  const runFile = path.join(RUNS_DIR, `${stamp}-${evalFileName(options)}.json`);
   await writeFile(
     runFile,
     JSON.stringify(
       {
         model: options.model,
-        temperature: options.temperature ?? null,
+        temperature: options.temperature,
         startedAt,
         results,
       },
@@ -263,7 +232,7 @@ async function saveResults(
   // make the diff look like the other cases were deleted.
   if (!options.only) {
     await mkdir(LATEST_DIR, { recursive: true });
-    const latestFile = path.join(LATEST_DIR, `${fileName(options)}.md`);
+    const latestFile = path.join(LATEST_DIR, `${evalFileName(options)}.md`);
     await writeFile(latestFile, toMarkdown(results, options, startedAt));
     files.push(latestFile);
   }
@@ -274,7 +243,7 @@ async function saveResults(
 // checks), not timings or token counts, so the diff stays about the answers.
 function toMarkdown(
   results: RunResult[],
-  options: Options,
+  options: EvalOptions,
   startedAt: Date,
 ): string {
   const passed = results.filter((r) => r.passed).length;
@@ -282,7 +251,7 @@ function toMarkdown(
   const lines = [
     `# Eval results: ${options.model}`,
     "",
-    `Temperature: ${options.temperature ?? "default"} · Run: ${startedAt.toISOString().slice(0, 10)} · Cost: ~$${cost.toFixed(4)}`,
+    `Temperature: ${options.temperature} · Run: ${startedAt.toISOString().slice(0, 10)} · Cost: ~$${cost.toFixed(4)}`,
     "",
     `**${passed} of ${results.length} answers passed every automatic check.** Every answer still needs a person to read it against "Must do" (tone, kindness, facts).`,
     "",
