@@ -87,6 +87,18 @@ describe("CallToAction", () => {
     }
   });
 
+  // Desktop: white space under the band, so the photo stops before the
+  // Footer instead of running into it (FLU-112). 48px: 96px looked like too
+  // much (12-24). Phones keep no bottom padding: the text is last there and
+  // already has its own.
+  it("leaves white space between the photo and the Footer on desktop", () => {
+    const { container } = render(<CallToAction dict={dict} />);
+    const section = container.querySelector("section") as HTMLElement;
+    expect(section.classList.contains("md:pb-section")).toBe(true);
+    expect(section.classList.contains("md:pb-section-lg")).toBe(false);
+    expect(section.classList.contains("pb-section")).toBe(false);
+  });
+
   // At 768px two buttons don't fit side by side in half the screen, and their
   // text wrapped onto two lines. flex-wrap moves See prices underneath instead.
   it("lets See prices move under View schedule on desktop when they don't fit", () => {
@@ -105,6 +117,27 @@ describe("CallToAction", () => {
       .parentElement as HTMLElement;
     expect(box.classList.contains("aspect-[4/3]")).toBe(false);
     expect(box.querySelector(".pt-\\[75\\%\\]")).not.toBeNull();
+  });
+
+  // Desktop: a square box (padding 100% of the width). The photo is a tall
+  // 2:3 shot: a wide 4:3 box showed only a strip of it, slicing through her
+  // legs, and a 4:5 box was taller than needed (12-24). A square still fits
+  // her whole body, with a little off the top and bottom.
+  it("shows the photo as a square on desktop", () => {
+    render(<CallToAction dict={dict} />);
+    const box = screen.getByRole("img", { name: "TEST PHOTO" })
+      .parentElement as HTMLElement;
+    expect(box.querySelector(".md\\:pt-\\[100\\%\\]")).not.toBeNull();
+  });
+
+  // Her head near the top of the photo, not a strip of mirror above her
+  // (12-24): 60% down on phones (the wide 4:3 box), 70% on desktop (the
+  // square), so her whole body fits from head to mat.
+  it("crops the photo so her head is near the top", () => {
+    render(<CallToAction dict={dict} />);
+    const classes = screen.getByRole("img", { name: "TEST PHOTO" }).classList;
+    expect(classes.contains("object-[center_60%]")).toBe(true);
+    expect(classes.contains("md:object-[center_70%]")).toBe(true);
   });
 
   it("is white, so sand stays for the Footer", () => {
