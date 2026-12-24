@@ -28,8 +28,8 @@ const USAGE =
 // Every option takes a value.
 const FLAGS = ["--model", "--temperature", "--only", "--delay"];
 
-// Anything unknown, or a flag without its value (at the end, or followed by
-// another flag: "--model --delay"), stops with the usage text.
+// Anything unknown, or a flag without its value (at the end, blank, or
+// followed by another flag: "--model --delay"), stops with the usage text.
 export function readEvalOptions(args: string[]): EvalOptions {
   const options: EvalOptions = {
     model: CHAT_MODEL,
@@ -39,13 +39,15 @@ export function readEvalOptions(args: string[]): EvalOptions {
   };
   for (let i = 0; i < args.length; i += 1) {
     const flag = args[i];
-    const value = args[i + 1];
-    if (
-      FLAGS.includes(flag) &&
-      (value === undefined || value.startsWith("--"))
-    ) {
+    // Typed as possibly missing: past the end of args there's nothing.
+    const value: string | undefined = args[i + 1];
+    if (!FLAGS.includes(flag)) {
+      throw new Error(`Unknown option "${flag}". ${USAGE}`);
+    }
+    if (value === undefined || value.trim() === "" || value.startsWith("--")) {
       throw new Error(`Missing value for "${flag}". ${USAGE}`);
     }
+    // From here on, value is a real string.
     if (flag === "--model") {
       options.model = value;
     } else if (flag === "--temperature") {
@@ -67,8 +69,6 @@ export function readEvalOptions(args: string[]): EvalOptions {
         );
       }
       options.delayMs = delayMs;
-    } else {
-      throw new Error(`Unknown option "${flag}". ${USAGE}`);
     }
     i += 1;
   }
