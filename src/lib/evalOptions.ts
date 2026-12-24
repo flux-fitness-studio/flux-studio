@@ -25,7 +25,11 @@ export type EvalOptions = {
 const USAGE =
   "Use --model <name>, --temperature <0-2>, --only <id,id> or --delay <ms>.";
 
-// Anything unknown (or a flag without its value) stops with the usage text.
+// Every option takes a value.
+const FLAGS = ["--model", "--temperature", "--only", "--delay"];
+
+// Anything unknown, or a flag without its value (at the end, or followed by
+// another flag: "--model --delay"), stops with the usage text.
 export function readEvalOptions(args: string[]): EvalOptions {
   const options: EvalOptions = {
     model: CHAT_MODEL,
@@ -36,20 +40,26 @@ export function readEvalOptions(args: string[]): EvalOptions {
   for (let i = 0; i < args.length; i += 1) {
     const flag = args[i];
     const value = args[i + 1];
-    if (flag === "--model" && value) {
+    if (
+      FLAGS.includes(flag) &&
+      (value === undefined || value.startsWith("--"))
+    ) {
+      throw new Error(`Missing value for "${flag}". ${USAGE}`);
+    }
+    if (flag === "--model") {
       options.model = value;
-    } else if (flag === "--temperature" && value) {
+    } else if (flag === "--temperature") {
       const temperature = Number(value);
       if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
         throw new Error("--temperature must be a number from 0 to 2.");
       }
       options.temperature = temperature;
-    } else if (flag === "--only" && value) {
+    } else if (flag === "--only") {
       options.only = value
         .split(",")
         .map((id) => id.trim())
         .filter(Boolean);
-    } else if (flag === "--delay" && value) {
+    } else if (flag === "--delay") {
       const delayMs = Number(value);
       if (!Number.isInteger(delayMs) || delayMs < 0) {
         throw new Error(

@@ -17,7 +17,7 @@ Options:
 | `--model google/gemini-2.5-flash`  | Use another model (default: `CHAT_MODEL` in `src/lib/chatModel.ts`)                                           |
 | `--temperature 0.5`                | Use another temperature, 0 to 2 (default: the live chat's, `CHAT_TEMPERATURE` in `src/lib/chatModel.ts`, 0.3) |
 | `--only prices-class,medical-knee` | Run just these cases (doesn't update `evals/latest/`)                                                         |
-| `--delay 13000`                    | Wait this many milliseconds between answers (default 0). For the free tier, below                             |
+| `--delay 13000`                    | Wait this many milliseconds between answers (default 0). For the free tier, use 13000 (see below).            |
 
 It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `AI_GATEWAY_API_KEY` in `.env.local`, and searches whichever Supabase project `SUPABASE_URL` points at (it prints the address first).
 
