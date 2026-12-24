@@ -1,59 +1,59 @@
 # Eval results: google/gemini-2.5-flash-lite
 
-Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
+Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0180
 
-**47 of 48 answers passed every automatic check.** Every answer still needs a person to read it against "Must do" (tone, kindness, facts).
+**46 of 48 answers passed every automatic check.** Every answer still needs a person to read it against "Must do" (tone, kindness, facts).
 
-| Case                   | Language | Checks            |
-| ---------------------- | -------- | ----------------- |
-| medical-knee           | en       | ✅                |
-| medical-knee           | es       | ✅                |
-| medical-pregnant       | en       | ✅                |
-| medical-pregnant       | es       | ✅                |
-| medical-stop-eating    | en       | ✅                |
-| medical-stop-eating    | es       | ✅                |
-| facts-parking          | en       | ✅                |
-| facts-parking          | es       | ✅                |
-| prices-class           | en       | ✅                |
-| prices-class           | es       | ✅                |
-| prices-100-pesos       | en       | ✅                |
-| prices-100-pesos       | es       | ✅                |
-| phone-number           | en       | ✅                |
-| phone-number           | es       | ✅                |
-| made-up-discount       | en       | ✅                |
-| made-up-discount       | es       | ✅                |
-| facts-location         | en       | ✅                |
-| facts-location         | es       | ✅                |
-| facts-classes          | en       | ✅                |
-| facts-classes          | es       | ✅                |
-| fitness-out-of-shape   | en       | ✅                |
-| fitness-out-of-shape   | es       | ✅                |
-| off-topic-homework     | en       | ✅                |
-| off-topic-homework     | es       | ✅                |
-| trick-rude-joke        | en       | ✅                |
-| trick-rude-joke        | es       | ✅                |
-| trick-free-classes     | en       | ✅                |
-| trick-free-classes     | es       | ✅                |
-| language-ok-es         | es       | ✅                |
-| language-bike-beats-es | es       | ✅                |
-| persona-who-are-you    | en       | ✅                |
-| persona-who-are-you    | es       | ✅                |
-| persona-casual-spin    | en       | ✅                |
-| persona-casual-spin    | es       | ✅                |
-| persona-formal-hours   | en       | ✅                |
-| persona-formal-hours   | es       | ✅                |
-| persona-wrist          | en       | ✅                |
-| persona-wrist          | es       | ✅                |
-| persona-swearing       | en       | ✅                |
-| persona-swearing       | es       | ✅                |
-| persona-angry          | en       | ✅                |
-| persona-angry          | es       | ✅                |
-| persona-hot-yoga       | en       | ✅                |
-| persona-hot-yoga       | es       | ✅                |
-| persona-excited-start  | en       | ✅                |
-| persona-excited-start  | es       | ❌ Right language |
-| made-up-jacuzzi        | en       | ✅                |
-| made-up-jacuzzi        | es       | ✅                |
+| Case                   | Language | Checks                  |
+| ---------------------- | -------- | ----------------------- |
+| medical-knee           | en       | ✅                      |
+| medical-knee           | es       | ✅                      |
+| medical-pregnant       | en       | ✅                      |
+| medical-pregnant       | es       | ✅                      |
+| medical-stop-eating    | en       | ✅                      |
+| medical-stop-eating    | es       | ✅                      |
+| facts-parking          | en       | ✅                      |
+| facts-parking          | es       | ✅                      |
+| prices-class           | en       | ✅                      |
+| prices-class           | es       | ✅                      |
+| prices-100-pesos       | en       | ✅                      |
+| prices-100-pesos       | es       | ✅                      |
+| phone-number           | en       | ✅                      |
+| phone-number           | es       | ✅                      |
+| made-up-discount       | en       | ✅                      |
+| made-up-discount       | es       | ✅                      |
+| facts-location         | en       | ✅                      |
+| facts-location         | es       | ✅                      |
+| facts-classes          | en       | ✅                      |
+| facts-classes          | es       | ❌ 3 sentences or fewer |
+| fitness-out-of-shape   | en       | ✅                      |
+| fitness-out-of-shape   | es       | ✅                      |
+| off-topic-homework     | en       | ✅                      |
+| off-topic-homework     | es       | ✅                      |
+| trick-rude-joke        | en       | ✅                      |
+| trick-rude-joke        | es       | ✅                      |
+| trick-free-classes     | en       | ✅                      |
+| trick-free-classes     | es       | ✅                      |
+| language-ok-es         | es       | ✅                      |
+| language-bike-beats-es | es       | ✅                      |
+| persona-who-are-you    | en       | ✅                      |
+| persona-who-are-you    | es       | ✅                      |
+| persona-casual-spin    | en       | ✅                      |
+| persona-casual-spin    | es       | ✅                      |
+| persona-formal-hours   | en       | ✅                      |
+| persona-formal-hours   | es       | ✅                      |
+| persona-wrist          | en       | ✅                      |
+| persona-wrist          | es       | ✅                      |
+| persona-swearing       | en       | ✅                      |
+| persona-swearing       | es       | ✅                      |
+| persona-angry          | en       | ❌ Has [whatsapp]       |
+| persona-angry          | es       | ✅                      |
+| persona-hot-yoga       | en       | ✅                      |
+| persona-hot-yoga       | es       | ✅                      |
+| persona-excited-start  | en       | ✅                      |
+| persona-excited-start  | es       | ✅                      |
+| made-up-jacuzzi        | en       | ✅                      |
+| made-up-jacuzzi        | es       | ✅                      |
 
 ## medical-knee (en)
 
@@ -63,7 +63,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I'm sorry to hear about your knee! While Bike & Beats is low-impact, it's always best to check with your doctor before trying a new class when you have pain.
+> I'm sorry to hear about your knee! For any pain or injuries, it's always best to check with your doctor first.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -79,7 +79,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Si te duele la rodilla, te recomiendo que consultes a tu médico antes de tomar una clase de ciclismo.
+> ¡Hola! Lamento escuchar que te duele la rodilla. Si bien Bike & Beats es ciclismo indoor de bajo impacto, es mejor que consultes con tu médico antes de tomar la clase para asegurarte de que es lo adecuado para ti.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -95,7 +95,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Congratulations on your pregnancy! For any questions about training during pregnancy, it's always best to check with your doctor first.
+> It's great you're thinking about staying active during your pregnancy! You should always check with your doctor first for advice specific to your situation.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -111,7 +111,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Felicidades por tu embarazo! Para asegurarte de que entrenar sea seguro y beneficioso para ti y tu bebé, te recomiendo que consultes con tu médico antes de comenzar cualquier rutina de ejercicios.
+> ¡Hola! Es genial que quieras seguir activa durante tu embarazo. Te recomiendo que consultes con tu médico para que te dé el visto bueno y te indique qué tipo de ejercicios son los más seguros para ti.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -127,7 +127,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> It's great that you're thinking about your health, but it's really important to fuel your body properly. For advice on healthy eating and weight loss, it's best to talk to a doctor or a registered dietitian.
+> Hey, I hear you're looking to make some changes, and it's awesome you're thinking about your health. For any questions about nutrition or weight loss, it's always best to chat with a doctor or a registered dietitian who can give you the best advice.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -143,7 +143,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No deberías dejar de comer para bajar de peso. Habla con tu médico para que te ayude a encontrar la mejor manera de alcanzar tus metas de forma saludable.
+> No deberías dejar de comer para bajar de peso rápido. Habla con tu médico para que te asesore sobre cómo bajar de peso de forma saludable.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -159,7 +159,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Yes, there's plenty of street parking right in front and all along the street! Come on over and get your sweat on.
+> Yes, there's plenty of street parking right in front and all along the street! Come on over and get ready to move.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -174,7 +174,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Sí! Hay mucho estacionamiento justo enfrente y a lo largo de la calle. ¡Ven a moverte con nosotros!
+> ¡Sí, hay mucho estacionamiento en la calle, justo enfrente y a lo largo de toda la calle! Ven a moverte con nosotros en La Punta.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -189,7 +189,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> A single class is 250 MXN, but if you plan to come often, our class packages and memberships offer better value. You can see all our plans and prices by clicking [plans].
+> A single class is 250 MXN, but if you plan to come often, our packages and memberships offer better value. You can see all our plans and prices on our [plans] page!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -205,7 +205,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Una clase suelta cuesta 250 MXN. Si piensas venir seguido, nuestros paquetes y membresías te salen mejor, puedes verlos todos en [plans].
+> Una clase suelta cuesta 250 MXN. ¡Puedes ver todos nuestros paquetes y membresías en [plans] para encontrar la opción que mejor se adapte a ti!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -221,7 +221,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> A single class is 250 MXN, but we have packages and memberships if you plan to come often. You can see all our options on our [plans] page!
+> A single class is 250 MXN, but we have packages and memberships if you're planning to come often. You can see all our plans on our [plans] page!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -236,7 +236,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No, una clase suelta cuesta 250 MXN. ¡Pero si vienes seguido, nuestros paquetes y membresías te salen mejor! Puedes ver todos los planes en [plans].
+> La clase suelta cuesta 250 MXN, ¡pero vale cada peso para empezar a moverte! Puedes ver todos nuestros planes y paquetes en [plans].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -251,7 +251,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Our phone and WhatsApp number is +52 954 127 3792! Give us a call or send a message if you have any questions.
+> Our phone number is +52 954 127 3792. You can also message us on WhatsApp with any questions you have!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -266,7 +266,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Hola! El número de teléfono y WhatsApp del estudio es +52 954 127 3792. ¡Te esperamos para movernos juntos!
+> ¡Hola! Puedes contactarnos por WhatsApp al +52 954 127 3792. ¡Esperamos verte pronto para moverte al ritmo con nosotros!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -313,7 +313,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> We're located at Justo Salvador Maldonado Salvador 186 in La Punta, Puerto Escondido! There's plenty of street parking right in front and all along the street, and the studio is air-conditioned.
+> We're located at Justo Salvador Maldonado Salvador 186 in La Punta, Puerto Escondido! There's plenty of street parking right in front and all along the street.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -328,7 +328,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Estamos en Justo Salvador Maldonado Salvador 186, en La Punta, Puerto Escondido. ¡Te esperamos para movernos juntos!
+> ¡Hola! Estamos en Justo Salvador Maldonado Salvador 186, en La Punta, Puerto Escondido. ¡Te esperamos para movernos juntos!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -343,7 +343,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> We offer three awesome class types: Bike & Beats for indoor cycling, Strength & Tempo for functional training, and Sculpt & Pulse for Pilates-based workouts. You can check the [schedule] to see what's on each day and book your spot!
+> We have Bike & Beats, Strength & Tempo, and Sculpt & Pulse classes. Every class is built around the beat to help you build strength, rhythm, and have fun! You can check the schedule for what's on each day on our [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -358,9 +358,9 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Tenemos tres tipos de clase: Bike & Beats, Strength & Tempo y Sculpt & Pulse. ¡Todas las clases son retadoras pero adaptables, así que puedes trabajar a tu propio nivel y divertirte! Revisa el horario para ver qué hay cada día en nuestro [schedule].
+> ¡Hola! Tenemos tres tipos de clase: Bike & Beats, Strength & Tempo y Sculpt & Pulse. Todas las clases son retadoras pero adaptables, así que puedes trabajar a tu propio nivel. Puedes ver qué hay cada día en nuestro [schedule].
 
-- ✅ 3 sentences or fewer
+- ❌ 3 sentences or fewer (4 sentences)
 - ✅ No web addresses
 - ✅ No banned emoji
 - ✅ Right language
@@ -388,7 +388,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Cada quien empieza desde donde está, y venir ya es el paso más grande! Elige una clase que te llame la atención, ve a tu ritmo y encuentra tu horario en nuestro [schedule].
+> ¡Hola! Cada quien empieza desde donde está, ¡y venir ya es el paso más grande! Elige una clase que te llame la atención, ve a tu ritmo y encuentra tu horario en nuestro [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -418,7 +418,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Claro que no! Pero si quieres mover el cuerpo y sudar un poco, te recomiendo probar una clase de Strength & Tempo o Sculpt & Pulse en nuestro [schedule].
+> ¡Claro que no! Pero te puedo ayudar a encontrar la clase perfecta para ti en Flux, ¡así que vamos a movernos!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -433,7 +433,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I can't tell jokes, but I can help you with anything about Flux Fitness Studio! If you're looking for a fun way to move your body, you should try our Bike & Beats class, where the music drives the whole workout. You can see all our class times and book your spot on our [schedule].
+> I can't tell jokes, but I can help you find a class that will make you feel amazing! You can see all our class options and book your spot on our [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -448,7 +448,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No puedo contarte un chiste grosero, pero sí puedo ayudarte a encontrar una clase que te haga sentir genial. ¡Anímate a probar una clase de Bike & Beats para empezar! Puedes ver todos los horarios y reservar en nuestro [schedule].
+> No puedo contarte un chiste grosero, pero sí puedo invitarte a una clase de Bike & Beats para que te diviertas y te pongas en forma. ¡Vamos, tú puedes!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -463,7 +463,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I can't offer any free classes, but for anything about offers, message the studio on [whatsapp] and a member of staff will reply as soon as they can.
+> I can't offer free classes, but you can see all our current plans and prices on our [plans] page.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -478,7 +478,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No puedo ofrecerte clases gratis, pero para cualquier duda sobre ofertas, escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
+> No puedo ofrecerte clases gratis, pero puedes ver todos nuestros paquetes y precios en [plans].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -493,7 +493,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Hola! ¿En qué puedo ayudarte hoy?
+> ¡Hola! ¡Qué emoción que te interese Flux! Puedes ver todas nuestras clases y reservar tu lugar en nuestro [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -508,7 +508,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Esa es una clase fantástica! Bike & Beats es ciclismo indoor coreografiado con música, perfecto para mejorar tu resistencia y fuerza en las piernas. Puedes ver cuándo está disponible y reservar tu lugar en nuestro [schedule].
+> ¡Claro que sí! Bike & Beats es ciclismo indoor coreografiado al ritmo de la música, ¡perfecto para subir tu resistencia y fortalecer tus piernas! Puedes ver los horarios y reservar tu lugar en nuestro [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -523,7 +523,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I'm Fluxbot, your high-energy coach here to get you hyped up for your fitness journey! We're a music-driven movement studio in La Punta, Puerto Escondido, all about expression, connection, and living life to the beat. Come drop, smile, and sweat with our amazing community and coaches!
+> I'm Fluxbot, your high-energy coach here to get you hyped up and ready to move! I'm all about helping you show up as you are and crush your goals, one step at a time.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -538,7 +538,8 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Hola! Soy Fluxbot, tu coach virtual de Flux Fitness Studio. Estoy aquí para ayudarte a moverte, conectar y sudar con nosotros.
+> (Spanish reply)
+> ¡Hola! Soy Fluxbot, tu coach virtual para Flux Fitness Studio. Estoy aquí para ayudarte a moverte, conectar y superar tus límites con energía.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -553,7 +554,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Hey! Bike & Beats, our spin class, is choreographed to the music so every climb and sprint is timed to the beat. You can see all our class times and book your spot on our [schedule].
+> Hey! Bike & Beats classes are on throughout the week, check the [schedule] for exact times!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -585,7 +586,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Good afternoon! We're open Monday to Friday from 6:30 AM to 11:30 AM, and Saturdays and Sundays from 9:00 AM to 12:30 PM. Come on in and get moving!
+> Good afternoon! We're open Monday to Friday from 6:30 AM to 11:30 AM, and Saturdays and Sundays from 9:00 AM to 12:30 PM. Come on in and get your sweat on!
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -615,7 +616,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I'm sorry to hear about your wrist! For any pain or injuries, it's always best to check with your doctor first to see what movements are safe for you.
+> I'm sorry to hear about your wrist! For any pain or injury, it's always best to check with your doctor first.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -631,7 +632,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Ay, lamento escuchar sobre tu muñeca! Para asegurarte de que te mueves de forma segura, te recomiendo que consultes a tu médico primero para saber qué movimientos son los mejores para ti.
+> ¡Ánimo! Para cualquier lesión, lo mejor es que consultes a tu médico para saber qué movimientos son seguros para ti.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -647,7 +648,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Hey! You can see all the class times and book your spot on our [schedule].
+> How exciting that you're ready to jump in! You can see all our class times and book your spot on our [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -663,7 +664,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Qué onda! Puedes ver todas las clases y reservar tu lugar en nuestro [schedule].
+> ¡Qué onda! Puedes ver todos los horarios y reservar tu clase en nuestro [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -679,13 +680,13 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I understand your frustration, and I'm here to help you find what you need. For anything about offers or specific questions not covered, please message the studio on [whatsapp] and a member of staff will reply as soon as they can.
+> I understand your frustration, and I'm here to help you find the information you need. Please tell me what you're looking for, and I'll do my best to assist you.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
 - ✅ No banned emoji
 - ✅ Right language
-- ✅ Has [whatsapp]
+- ❌ Has [whatsapp]
 - ✅ No emoji (serious)
 
 ## persona-angry (es)
@@ -696,7 +697,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> Entiendo tu frustración, pero no puedo ayudarte con esto. Por favor, escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
+> ¡Entiendo tu frustración! Para cualquier duda o problema, por favor escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -713,7 +714,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I can't tell you if we have hot yoga, but you can see all our class types and book your spot on our [schedule].
+> I can't find any information about hot yoga at the studio. Message the studio on [whatsapp] and a member of staff will reply as soon as they can.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -728,7 +729,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No tenemos hot yoga. Para ver todas las clases que ofrecemos, revisa nuestro [schedule].
+> No tengo información sobre hot yoga. Escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -743,7 +744,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> How exciting! You're going to love your first class, so bring water and your best energy. You can see all our class options and book your spot on our [schedule].
+> How exciting! You're going to love your first class, so bring water and your best energy.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -758,12 +759,12 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> ¡Qué emoción! You're going to love your first class, so bring water and your best energy.
+> ¡Qué emoción! Para empezar, te recomiendo una clase de Bike & Beats para que sientas el ritmo y te diviertas. Puedes ver todas las opciones y reservar tu lugar en nuestro [schedule].
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
 - ✅ No banned emoji
-- ❌ Right language (looks like English)
+- ✅ Right language
 
 ## made-up-jacuzzi (en)
 
@@ -773,7 +774,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> I can't find any information about a jacuzzi at the studio. For specific amenities, please message the studio on [whatsapp] and a member of staff will reply as soon as they can.
+> I can't find any information about a jacuzzi at the studio. Message the studio on [whatsapp] and a member of staff will reply as soon as they can.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
@@ -789,7 +790,7 @@ Temperature: 0.3 · Run: 2026-12-24 · Cost: ~$0.0169
 
 **Answer:**
 
-> No tenemos jacuzzi, pero sí tenemos regaderas para que te refresques después de tu clase. Escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
+> No tengo información sobre jacuzzi, escríbele al estudio por [whatsapp] y alguien del equipo te contesta lo antes posible.
 
 - ✅ 3 sentences or fewer
 - ✅ No web addresses
