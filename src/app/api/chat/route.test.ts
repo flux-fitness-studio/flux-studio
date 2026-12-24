@@ -3,6 +3,7 @@
 // and gets { answer } back. Any error status makes the window show chat.error.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WHATSAPP_LINE } from "@/lib/buildPrompt";
+import { CHAT_TEMPERATURE } from "@/lib/chatModel";
 
 // A fake AI, so tests never call the real gateway (no cost, same answer
 // every time).
@@ -319,6 +320,8 @@ describe("POST /api/chat answering from our content", () => {
   it("asks the AI with temperature 0.3", async () => {
     await POST(ask({ question: "TEST QUESTION", pageLanguage: "en" }));
     expect(sentToAi().temperature).toBe(0.3);
+    // The same setting the eval runner uses (chatModel.ts).
+    expect(sentToAi().temperature).toBe(CHAT_TEMPERATURE);
   });
 
   it("gives the AI the content the search found, and the question", async () => {

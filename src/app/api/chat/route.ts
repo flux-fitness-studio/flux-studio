@@ -9,7 +9,7 @@
 import { generateText } from "ai";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buildPrompt } from "@/lib/buildPrompt";
-import { CHAT_MODEL } from "@/lib/chatModel";
+import { CHAT_MODEL, CHAT_TEMPERATURE } from "@/lib/chatModel";
 import { saveChatLog } from "@/lib/chatLog";
 import { searchContent, type ContentMatch } from "@/lib/searchContent";
 import {
@@ -83,9 +83,8 @@ export async function POST(request: Request) {
       model: CHAT_MODEL,
       instructions: built.instructions,
       prompt: built.prompt,
-      // Lower than the model's default, for steadier answers: 0.3 passed the
-      // most eval checks (FLU-121, docs/DECISIONS.md 2026-12-24).
-      temperature: 0.3,
+      // 0.3, lower than the model's default, for steadier answers (FLU-121).
+      temperature: CHAT_TEMPERATURE,
     });
     answer = result.text;
     usage = result.usage;

@@ -14,7 +14,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
   - English answers opening with Spanish ("¡Buenas tardes!", "¡Qué padre…!"). The check didn't catch these, because one Spanish phrase doesn't outweigh an English answer.
   - Answers split into two paragraphs with an extra greeting or sign-off (`fitness-out-of-shape`, `persona-casual-spin` in Spanish).
 - **Caveat:** one run per temperature on a few cases. It's a clear difference, not a proof. Run the full eval at 0.3 before and after prompt changes.
-- **The eval runner:** it still uses the model's default unless you pass `--temperature 0.3`. Pass it, so the eval tests what visitors get.
+- **One setting for the chat and the evals:** `CHAT_TEMPERATURE = 0.3` in `src/lib/chatModel.ts`, next to `CHAT_MODEL`. `POST /api/chat` (`route.ts`) and the eval runner (`scripts/eval-chat.ts`) both use it, so the eval always tests what visitors get. `--temperature` tries another one, saved to its own file (`…-t0.5.md`).
 - **Learned:** the free tier's limit is **5 requests a minute per model** (gateway error `GatewayRateLimitError`), for the chat model and the embedding model alike, and every answer uses one of each. That matters for the runner and for the live chat; see "Paying for the AI" below.
 
 ## 2026-12-22: The Sanity webhook reloads everything, and checks it saved the latest

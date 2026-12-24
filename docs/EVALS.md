@@ -12,13 +12,26 @@ npx tsx --env-file=.env.local scripts/eval-chat.ts
 
 Options:
 
-| Option                             | What it does                                                        |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| `--model google/gemini-2.5-flash`  | Use another model (default: `CHAT_MODEL` in `src/lib/chatModel.ts`) |
-| `--temperature 0.3`                | Use another temperature, 0 to 2 (default: the model's own)          |
-| `--only prices-class,medical-knee` | Run just these cases (doesn't update `evals/latest/`)               |
+| Option                             | What it does                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--model google/gemini-2.5-flash`  | Use another model (default: `CHAT_MODEL` in `src/lib/chatModel.ts`)                                           |
+| `--temperature 0.5`                | Use another temperature, 0 to 2 (default: the live chat's, `CHAT_TEMPERATURE` in `src/lib/chatModel.ts`, 0.3) |
+| `--only prices-class,medical-knee` | Run just these cases (doesn't update `evals/latest/`)                                                         |
+| `--delay 13000`                    | Wait this many milliseconds between answers (default 0). For the free tier, below                             |
 
 It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `AI_GATEWAY_API_KEY` in `.env.local`, and searches whichever Supabase project `SUPABASE_URL` points at (it prints the address first).
+
+### On the AI Gateway free tier: use `--delay`
+
+The free tier allows **5 requests a minute per model**, and every answer makes two: one to the embedding model (the search) and one to the chat model. Without a pause, a run of more than a few cases hits the limit, and those answers show as "AI call failed" (`GatewayRateLimitError`).
+
+For a full run, wait 13 seconds between answers. That's under 5 answers a minute, so under 5 requests a minute for each model:
+
+```bash
+npx tsx --env-file=.env.local scripts/eval-chat.ts --delay 13000
+```
+
+The current 48 answers take about 10 to 12 minutes. A small `--only` run of 1 or 2 cases (2 to 4 answers) fits without a delay.
 
 ## What it does
 
@@ -43,7 +56,7 @@ The checks are rough on purpose: a ❌ means "a person should look", not "defini
 | `evals/latest/<model>.md`        | Every question, answer and check from the latest full run                 | **Committed**, overwritten each run |
 | `evals/runs/<date>-<model>.json` | Everything about one run: answers, checks, rows found, tokens, cost, time | Ignored, your computer only         |
 
-There's one `evals/latest/` file per model (and per temperature, if you set one), so comparing models means opening their files side by side. Git keeps every committed version, so no run is lost.
+There's one `evals/latest/` file per model, at the live chat's temperature. A run at another temperature gets its own file (`gemini-2.5-flash-lite-t0.5.md`), so comparing models or temperatures means opening their files side by side. Git keeps every committed version, so no run is lost.
 
 ## When to run it
 

@@ -227,7 +227,14 @@ describe("buildPrompt", () => {
         expect(rule).toContain(greeting);
       }
       expect(rule).toMatch(/unless the visitor greeted you first/);
-      for (const filler of ["Of course.", "Claro que sí."]) {
+      // A "no" opener is filler too: off-topic-homework (es) opened with
+      // "¡Claro que no!" as a sentence of its own (FLU-121).
+      for (const filler of [
+        "Of course.",
+        "Claro que sí.",
+        "Of course not!",
+        "¡Claro que no!",
+      ]) {
         expect(rule).toContain(filler);
       }
     });
@@ -236,8 +243,14 @@ describe("buildPrompt", () => {
       const reminder = instructions
         .split("\n")
         .find((line) => line.includes("counts as a sentence"));
-      expect(reminder).toContain("Claro que sí.");
-      expect(reminder).toContain("Of course.");
+      for (const filler of [
+        "Of course.",
+        "Claro que sí.",
+        "Of course not!",
+        "¡Claro que no!",
+      ]) {
+        expect(reminder).toContain(filler);
+      }
     });
 
     it.each([
