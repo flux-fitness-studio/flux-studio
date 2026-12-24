@@ -54,7 +54,7 @@ describe("Section", () => {
     expect(section?.getAttribute("id")).toBe("classes");
   });
 
-  // FloatingButton looks for data-dark, to turn white over dark sections.
+  // The chat button (ChatLauncher) looks for data-dark, to turn white over dark sections.
   it("is marked as dark only when its background is black", () => {
     const { container: black } = render(
       <Section background="black">

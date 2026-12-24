@@ -13,6 +13,11 @@ async function loadSquarePhotoUrl() {
   return squarePhotoUrl;
 }
 
+async function loadPortraitPhotoUrl() {
+  const { portraitPhotoUrl } = await import("./image");
+  return portraitPhotoUrl;
+}
+
 beforeEach(() => {
   vi.stubEnv("SANITY_PROJECT_ID", "test-project");
   vi.stubEnv("SANITY_DATASET", "test-dataset");
@@ -50,6 +55,41 @@ describe("squarePhotoUrl", () => {
   it("lets Sanity pick the smallest file format", async () => {
     const squarePhotoUrl = await loadSquarePhotoUrl();
     const url = new URL(squarePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("auto")).toBe("format");
+  });
+});
+
+// The Classes page's photos (FLU-118): its cards and sections are 4:5 boxes.
+// A 4:5 photo fills them exactly, so object-cover has nothing left to trim
+// and the cut stays where Sanity made it, around the marked spot.
+describe("portraitPhotoUrl", () => {
+  it("links to the photo on Sanity's image server, in our project", async () => {
+    const portraitPhotoUrl = await loadPortraitPhotoUrl();
+    expect(portraitPhotoUrl(tallPhoto)).toContain(
+      "https://cdn.sanity.io/images/test-project/test-dataset/abc123-1000x2000.jpg",
+    );
+  });
+
+  it("asks for a 1200 × 1500 photo (4:5)", async () => {
+    const portraitPhotoUrl = await loadPortraitPhotoUrl();
+    const url = new URL(portraitPhotoUrl(tallPhoto));
+    expect(url.searchParams.get("w")).toBe("1200");
+    expect(url.searchParams.get("h")).toBe("1500");
+  });
+
+  // The 4:5 cut is the photo's full width (1000 × 1250). Centred on the
+  // marked spot (at 1500) it would start at 875 and run past the bottom
+  // (2125 > 2000), so it moves up to end at the bottom: it starts at 750.
+  it("cuts the 4:5 shape around the marked spot", async () => {
+    const portraitPhotoUrl = await loadPortraitPhotoUrl();
+    const url = new URL(portraitPhotoUrl(tallPhoto));
+    expect(url.searchParams.get("rect")).toBe("0,750,1000,1250");
+  });
+
+  // auto=format: browsers that support smaller formats (like WebP) get them.
+  it("lets Sanity pick the smallest file format", async () => {
+    const portraitPhotoUrl = await loadPortraitPhotoUrl();
+    const url = new URL(portraitPhotoUrl(tallPhoto));
     expect(url.searchParams.get("auto")).toBe("format");
   });
 });

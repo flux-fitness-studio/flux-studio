@@ -45,3 +45,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Eval runner: full results of every run stay on your computer (FLU-116).
+# The committed summary is evals/latest/ (docs/EVALS.md).
+/evals/runs/

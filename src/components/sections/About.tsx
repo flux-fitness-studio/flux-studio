@@ -12,7 +12,9 @@
 //   Phone: title, map, details, button.
 //   Desktop: the map on the left (wider), details and button on the right.
 //   The phone number is also the studio's WhatsApp (confirmed by the owner,
-//   12-04), so there's a "Chat with us" button too.
+//   12-04), so there's a WhatsApp button too. It always opens WhatsApp, even
+//   when the Flux chat is up (12-21): under the phone number, visitors expect
+//   a real person, and the chat button is there for Fluxbot.
 // Tests: About.test.tsx
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
@@ -21,7 +23,7 @@ import { Section } from "@/components/ui/Section";
 import type { Dictionary } from "@/lib/i18n";
 import type { AboutContent } from "@/lib/sanity/about";
 import type { StudioDetails } from "@/lib/sanity/studioDetails";
-import { studio } from "@/lib/site";
+import { studio, whatsappUrlFor } from "@/lib/site";
 
 // A Google Maps embed pinned on the studio's coordinates. No API key needed.
 const mapUrl = `https://maps.google.com/maps?q=${studio.geo.latitude},${studio.geo.longitude}&z=16&output=embed`;
@@ -65,8 +67,8 @@ function VisitUs({ dict, details }: VisitUsProps) {
   const phoneDigits = details.phone.replace(/\D/g, "");
   // A tap on a phone calls it.
   const phoneHref = `tel:+${phoneDigits}`;
-  // Opens a WhatsApp chat with the studio (wa.me wants digits, no "+").
-  const whatsappUrl = `https://wa.me/${phoneDigits}`;
+  // Opens a WhatsApp chat with the studio (shared with Fluxbot's link).
+  const whatsappUrl = whatsappUrlFor(details.phone);
   // "Puerto Escondido, Oaxaca 70934": the second line of the address.
   const { address } = details;
   const cityLine = `${address.city}, ${address.region} ${address.postalCode}`;

@@ -4,8 +4,9 @@
 //   Spanish on both languages)
 // - No tagline for now (it didn't look right). The text stays in the
 //   dictionaries as hero.tagline in case we bring it back.
-// - The main button ("Book a class") is FloatingButton, in components/layout.
-//   data-dark tells it this section is dark.
+// - No button here: the main button ("Join Flux") is in the Header.
+// - data-dark tells the chat button this section is dark.
+// - data-chat-pill keeps the chat button a pill over it (FLU-108).
 // Tests to write first: Hero.test.tsx
 
 import Image from "next/image";
@@ -30,6 +31,9 @@ export function Hero({ dict, image }: HeroProps) {
       data-dark
       // data-hero tells the Header to stay clear over the top half of this section
       data-hero
+      // data-chat-pill: the chat button stays a pill over this section and the
+      // video (FLU-108, useOverChatPill.ts)
+      data-chat-pill
       className="relative flex min-h-[calc(100lvh+120px)] bg-brand-black text-brand-white md:min-h-lvh"
     >
       {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.

@@ -1,5 +1,6 @@
 // Footer (FLU-40, FLU-72, FLU-79): fixed text from the dictionary, the
-// description from Sanity (getFooter).
+// description from Sanity (getFooter). FLU-73: the Policies and Privacy
+// links are back in the bottom line, in the page's language.
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
@@ -11,20 +12,36 @@ describe("Footer", () => {
   // The description comes from Sanity (getFooter), already in the page's
   // language.
   it("shows the description it's given", () => {
-    render(<Footer dict={es.footer} year={2026} description="TEST BLURB" />);
+    render(
+      <Footer
+        dict={es.footer}
+        locale="es"
+        year={2026}
+        description="TEST BLURB"
+      />,
+    );
     screen.getByText("TEST BLURB");
   });
 
   // No Footer entry published yet (null): the logo, with no empty paragraph.
   it("shows the logo but no description when there isn't one", () => {
-    render(<Footer dict={es.footer} year={2026} description={null} />);
+    render(
+      <Footer dict={es.footer} locale="es" year={2026} description={null} />,
+    );
     const logo = screen.getByAltText("Flux Fitness Studio");
     // The description sits right under the logo, in the same block.
     expect(logo.parentElement?.querySelector("p")).toBeNull();
   });
 
   it("links to the Fitco schedule and packages, in a new tab", () => {
-    render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
+    render(
+      <Footer
+        dict={en.footer}
+        locale="en"
+        year={2026}
+        description="TEST BLURB"
+      />,
+    );
 
     const bookLink = screen.getByRole("link", { name: en.footer.bookClass });
     expect(bookLink.getAttribute("href")).toBe(fitcoScheduleUrl);
@@ -42,7 +59,14 @@ describe("Footer", () => {
   it.each(["bookClass", "packages"] as const)(
     "gives the %s link a drawn arrow icon, not the ↗ character",
     (key) => {
-      render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
+      render(
+        <Footer
+          dict={en.footer}
+          locale="en"
+          year={2026}
+          description="TEST BLURB"
+        />,
+      );
       const link = screen.getByRole("link", { name: en.footer[key] });
       expect(link.textContent).not.toContain("↗");
       const icon = link.querySelector("svg");
@@ -53,15 +77,74 @@ describe("Footer", () => {
   );
 
   it("links to Instagram, with a label for screen readers", () => {
-    render(<Footer dict={en.footer} year={2026} description="TEST BLURB" />);
+    render(
+      <Footer
+        dict={en.footer}
+        locale="en"
+        year={2026}
+        description="TEST BLURB"
+      />,
+    );
     const instagram = screen.getByRole("link", { name: en.footer.instagram });
     expect(instagram.getAttribute("href")).toBe(studio.instagramUrl);
     expect(instagram.getAttribute("target")).toBe("_blank");
     expect(instagram.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
+  // FLU-73: both policy pages have their text (Sanity, FLU-105), so both
+  // links are back in the bottom line, in the page's language.
+  describe("policy links (FLU-73)", () => {
+    // Fake labels, so a label typed straight into the Footer can't pass.
+    const dict = {
+      ...es.footer,
+      privacy: "TEST PRIVACY",
+      terms: "TEST TERMS",
+    };
+
+    it.each([
+      ["TEST TERMS", "policies", "en"],
+      ["TEST TERMS", "policies", "es"],
+      ["TEST PRIVACY", "privacy", "en"],
+      ["TEST PRIVACY", "privacy", "es"],
+    ] as const)(
+      "links %s to /%s in %s, in the same tab",
+      (label, page, locale) => {
+        render(
+          <Footer
+            dict={dict}
+            locale={locale}
+            year={2026}
+            description="TEST BLURB"
+          />,
+        );
+        const link = screen.getByRole("link", { name: label });
+        expect(link.getAttribute("href")).toBe(`/${locale}/${page}`);
+        expect(link.getAttribute("target")).toBeNull(); // inside the site
+      },
+    );
+
+    it("puts both links in the bottom line, with the copyright", () => {
+      render(
+        <Footer dict={dict} locale="es" year={2026} description="TEST BLURB" />,
+      );
+      const copyright = screen.getByText(`© 2026 ${studio.name}`);
+      // Same bottom block (the one with the line above it).
+      for (const name of ["TEST TERMS", "TEST PRIVACY"]) {
+        const link = screen.getByRole("link", { name });
+        expect(link.closest("div"), name).toBe(copyright.closest("div"));
+      }
+    });
+  });
+
   it("shows the copyright line with the year it's given", () => {
-    render(<Footer dict={en.footer} year={2030} description="TEST BLURB" />);
+    render(
+      <Footer
+        dict={en.footer}
+        locale="en"
+        year={2030}
+        description="TEST BLURB"
+      />,
+    );
     screen.getByText(`© 2030 ${studio.name}`);
   });
 });

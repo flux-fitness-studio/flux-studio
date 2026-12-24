@@ -1,8 +1,13 @@
 // About: the title, intro and photos come from Sanity (getAbout); only the
 // photo button's label comes from the dictionary. Visit us gets the phone,
 // address and hours from Sanity too (getStudioDetails).
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+// The WhatsApp button always opens WhatsApp, even when the Flux chat is up
+// (12-21). From FLU-91 it opened the chat window instead (C4), which was
+// confusing right under the phone number, next to the chat button.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ChatLauncher } from "@/components/layout/ChatLauncher";
 import en from "@/dictionaries/en.json";
 import { studio } from "@/lib/site";
 import { About } from "./About";
@@ -98,11 +103,119 @@ describe("About", () => {
     });
 
     // The owner confirmed the phone number is also on WhatsApp (12-04).
-    it("links Chat with us to the studio's WhatsApp, in a new tab", () => {
+    it("links the WhatsApp button to the studio's WhatsApp, in a new tab", () => {
       render(<About dict={en.about} content={content} details={details} />);
       const chat = screen.getByRole("link", { name: en.about.whatsapp });
       expect(chat.getAttribute("href")).toBe("https://wa.me/521112223333");
       expect(chat.getAttribute("target")).toBe("_blank");
+    });
+
+    // Even with the Flux chat up, the WhatsApp button opens WhatsApp, not the
+    // chat window (12-21). Visitors who want Fluxbot have the chat button.
+    describe("WhatsApp button with the Flux chat on the page", () => {
+      // Fake text, so a label typed straight into a component can't pass.
+      const dict = { ...en.about, whatsapp: "TEST WHATSAPP" };
+      const chatText = {
+        launcher: "TEST LAUNCHER",
+        launcherHover: "TEST LAUNCHER HOVER",
+        title: "TEST CHAT TITLE",
+        close: "TEST CLOSE",
+        placeholder: "TEST PLACEHOLDER",
+        send: "TEST SEND",
+        thinking: "TEST THINKING",
+        error: "TEST ERROR",
+        limit: "TEST LIMIT",
+        greeting: "TEST GREETING",
+        aiNotice: "TEST AI NOTICE",
+        chips: {
+          schedule: "TEST CHIP SCHEDULE",
+          pricing: "TEST CHIP PRICING",
+          classes: "TEST CHIP CLASSES",
+        },
+        links: {
+          schedule: "TEST LINK SCHEDULE",
+          plans: "TEST LINK PLANS",
+          whatsapp: "TEST LINK WHATSAPP",
+        },
+        privacy: {
+          saved: "TEST SAVED",
+          link: "TEST PRIVACY LINK",
+        },
+      };
+
+      // Records, for each click, whether the browser would still follow the
+      // link (open WhatsApp). A listener on window runs after React's, so it
+      // sees whether anything stopped the link.
+      let followedLink: boolean[];
+      function recordClicks(event: MouseEvent) {
+        followedLink.push(!event.defaultPrevented);
+        event.preventDefault(); // jsdom can't open a new tab anyway
+      }
+      beforeEach(() => {
+        followedLink = [];
+        window.addEventListener("click", recordClicks);
+      });
+      afterEach(() => {
+        window.removeEventListener("click", recordClicks);
+      });
+
+      function whatsappButton() {
+        return screen.getByRole("link", { name: "TEST WHATSAPP" });
+      }
+
+      // The About section and the chat launcher, the way the home page has
+      // them (the launcher is in the layout, beside the page).
+      function renderWithLauncher(
+        checkHealth: (signal: AbortSignal) => Promise<boolean>,
+      ) {
+        return render(
+          <>
+            <About dict={dict} content={content} details={details} />
+            <ChatLauncher
+              text={chatText}
+              locale="en"
+              checkHealth={checkHealth}
+            />
+          </>,
+        );
+      }
+
+      // Lets the health check's answer reach React.
+      async function settle() {
+        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      }
+
+      it.each(["a click", "Enter from the keyboard"])(
+        "opens WhatsApp, not the chat window, with %s when the chat is up",
+        async (how) => {
+          renderWithLauncher(async () => true);
+          await screen.findByRole("button", { name: "TEST LAUNCHER" });
+          const user = userEvent.setup();
+
+          if (how === "a click") {
+            await user.click(whatsappButton());
+          } else {
+            whatsappButton().focus();
+            await user.keyboard("{Enter}");
+          }
+          await settle();
+
+          expect(followedLink).toEqual([true]);
+          expect(screen.queryByRole("dialog")).toBeNull();
+        },
+      );
+
+      it("opens WhatsApp when the chat is down", async () => {
+        const check = vi.fn(async () => false);
+        renderWithLauncher(check);
+        await waitFor(() => expect(check).toHaveBeenCalled());
+        await settle();
+
+        await userEvent.setup().click(whatsappButton());
+
+        expect(followedLink).toEqual([true]);
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
     });
 
     // No Studio details entry published yet (null): no half-empty Visit us.

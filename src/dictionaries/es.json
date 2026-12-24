@@ -4,12 +4,16 @@
     "description": "Indoor cycling, entrenamiento funcional y Pilates en La Punta, Puerto Escondido. Estudio con aire acondicionado, clases sueltas bienvenidas. Antes Cleta."
   },
   "header": {
-    "prices": "Precios"
+    "classes": "Clases",
+    "schedule": "Horarios",
+    "prices": "Precios",
+    "join": "Únete",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "hero": {
     "motto": ["Échale Mami", "Dale Papi"],
     "tagline": "Flux Fitness Studio en Puerto Escondido, México.",
-    "cta": "Ver clases",
     "imageAlt": "Dos personas haciendo planchas con mancuernas en Flux Fitness Studio"
   },
   "about": {
@@ -21,7 +25,7 @@
     "address": "Dirección",
     "phone": "Teléfono",
     "hours": "Horarios",
-    "whatsapp": "Chatea con nosotros",
+    "whatsapp": "WhatsApp",
     "directions": "Cómo llegar",
     "mapTitle": "Mapa de Flux Fitness Studio en La Punta, Puerto Escondido"
   },
@@ -29,6 +33,35 @@
     "label": "Clases",
     "title": "Nuestras clases",
     "intro": "Ofrecemos clases en español e inglés."
+  },
+  "classesPage": {
+    "description": "Las clases de Flux Fitness Studio en Puerto Escondido: cómo es cada una, para quién es y cómo reservar.",
+    "choose": "Elige tu clase",
+    "seeMore": "Ver más",
+    "whoFor": "Para quién es",
+    "book": "Reservar",
+    "minutes": "min",
+    "match": {
+      "title": "¿Qué clase es para ti?",
+      "rows": [
+        {
+          "goal": "¿Quieres sudar y ganar resistencia?",
+          "name": "Bike & Beats"
+        },
+        {
+          "goal": "¿Quieres ponerte más fuerte, para la vida o para surfear?",
+          "name": "Strength & Tempo"
+        },
+        {
+          "goal": "¿Quieres un core más fuerte y una mente más tranquila?",
+          "name": "Sculpt & Pulse"
+        }
+      ],
+      "pack": {
+        "text": "¿Quieres las tres? Combínalas con un paquete de clases.",
+        "link": "Ver precios"
+      }
+    }
   },
   "coaches": {
     "label": "Instructores",
@@ -40,7 +73,9 @@
   },
   "callToAction": {
     "title": "¿De visita en Puerto Escondido? Clases sueltas bienvenidas.",
-    "cta": "Ver precios"
+    "schedule": "Ver clases",
+    "cta": "Ver precios",
+    "photoAlt": "Una mujer hace un giro sentada con una mancuerna en el estudio Flux, con palmas y un espejo detrás"
   },
   "footer": {
     "book": "Reserva",
@@ -52,15 +87,43 @@
     "instagram": "Flux Fitness Studio en Instagram"
   },
   "policies": {
-    "title": "Términos y condiciones"
+    "description": "Políticas de Flux Fitness Studio: cancelaciones, llegadas tarde, reembolsos y qué traer a clase.",
+    "lastUpdated": "Última actualización"
   },
   "privacy": {
-    "title": "Políticas de privacidad"
+    "description": "Cómo maneja tu información el sitio web de Flux Fitness Studio: el chat, las cookies y tus derechos.",
+    "lastUpdated": "Última actualización"
   },
   "motion": {
     "pauseSlider": "Pausar carrusel",
     "playSlider": "Reanudar carrusel",
     "pauseVideo": "Pausar video",
     "playVideo": "Reanudar video"
+  },
+  "chat": {
+    "launcher": "Chatea con Fluxbot",
+    "launcherHover": "Pregúntame algo",
+    "title": "Chatea con Fluxbot",
+    "close": "Cerrar chat",
+    "placeholder": "Pregúntame…",
+    "send": "Enviar",
+    "thinking": "Pensando…",
+    "error": "Lo siento, algo salió mal. Inténtalo de nuevo.",
+    "limit": "Has hecho muchas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo.",
+    "greeting": "¡Hola! 👋 Pregúntame lo que quieras sobre Flux y fitness",
+    "aiNotice": "La IA puede cometer errores. Verifica la información importante.",
+    "chips": {
+      "schedule": "Horarios",
+      "pricing": "Precios"
+    },
+    "links": {
+      "schedule": "Horario",
+      "plans": "Planes",
+      "whatsapp": "WhatsApp"
+    },
+    "privacy": {
+      "saved": "Se guarda 90 días",
+      "link": "Privacidad"
+    }
   }
 }

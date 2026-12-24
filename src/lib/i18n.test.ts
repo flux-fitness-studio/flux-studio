@@ -15,10 +15,93 @@ describe("i18n", () => {
 
   it("getDictionary returns the Spanish text for es", async () => {
     const dict = await getDictionary("es");
-    expect(dict?.hero.cta).toBe("Ver clases");
+    expect(dict?.header.schedule).toBe("Horarios");
   });
 
   it("getDictionary returns null for other languages (e.g. fr)", async () => {
     expect(await getDictionary("fr")).toBeNull();
+  });
+
+  // FLU-108: the chat's quick replies are Schedule and Pricing only. The
+  // Classes one was removed before FLU-118 added the Classes page. Only the
+  // keys are checked here; the wording is the studio's.
+  it.each(["en", "es"])(
+    "the %s chat has two quick replies: schedule and pricing",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      expect(Object.keys(dict!.chat.chips)).toEqual(["schedule", "pricing"]);
+    },
+  );
+
+  // The chat launcher's hover text ("Ask me anything" / "Pregúntame algo"),
+  // shown instead of chat.launcher while the pill is hovered. Only checked to
+  // be there and different; the wording is the studio's.
+  it.each(["en", "es"])(
+    "the %s chat has a launcherHover text, different from the launcher's",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      const chat: Record<string, unknown> = dict!.chat;
+      expect(typeof chat.launcherHover).toBe("string");
+      expect((chat.launcherHover as string).trim()).not.toBe("");
+      expect(chat.launcherHover).not.toBe(chat.launcher);
+    },
+  );
+
+  // FLU-118: the Classes page's fixed text. Only checked to be there, in both
+  // languages; the wording is the studio's. The banner at the bottom reuses
+  // callToAction ("Visiting Puerto Escondido? Drop-ins welcome."), already
+  // checked by its own section.
+  describe("the Classes page (FLU-118)", () => {
+    function filled(value: unknown) {
+      return typeof value === "string" && value.trim() !== "";
+    }
+
+    it.each(["en", "es"])(
+      "the %s nav bar has a Classes label",
+      async (locale) => {
+        const dict = await getDictionary(locale);
+        expect(filled(dict!.header.classes)).toBe(true);
+      },
+    );
+
+    it.each(["en", "es"])(
+      "the %s Classes page has all its labels",
+      async (locale) => {
+        const dict = await getDictionary(locale);
+        const page = dict!.classesPage;
+        for (const key of [
+          "description", // for search results (meta description)
+          "choose", // "Choose your class"
+          "seeMore", // "See more" (ClassPicker draws the ↓)
+          "whoFor", // "Who it's for"
+          "book", // "Book …", before the class name
+          "minutes", // after durationMinutes: "45 min"
+        ] as const) {
+          expect(filled(page[key]), key).toBe(true);
+        }
+        // No arrow in the text: screen readers would read it aloud.
+        expect(page.seeMore, "seeMore").not.toMatch(/[↓↗→]/);
+        expect(filled(page.match.title), "match.title").toBe(true);
+        // The 4th row: "Want all three? Mix them with a class pack." and its
+        // "See prices" link.
+        expect(filled(page.match.pack.text), "match.pack.text").toBe(true);
+        expect(filled(page.match.pack.link), "match.pack.link").toBe(true);
+      },
+    );
+
+    // "Which class is right for you?": a row per class (3 in the mock-up),
+    // each a goal and the class it points to. Class names are never
+    // translated, so both languages point to the same classes, in the same
+    // order.
+    it("has the same 3 'Which class is right for you?' class rows in both languages", async () => {
+      const en = (await getDictionary("en"))!.classesPage.match.rows;
+      const es = (await getDictionary("es"))!.classesPage.match.rows;
+      expect(en).toHaveLength(3);
+      expect(es.map((row) => row.name)).toEqual(en.map((row) => row.name));
+      for (const row of [...en, ...es]) {
+        expect(filled(row.goal), "goal").toBe(true);
+        expect(filled(row.name), "name").toBe(true);
+      }
+    });
   });
 });

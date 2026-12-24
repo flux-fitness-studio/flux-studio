@@ -4,12 +4,15 @@
 // - 2: section titles (the default)
 // - 3: card titles
 // Size "hero" makes the Hero's title bigger on desktop.
+// Size "small" keeps the level's tag but uses the h3 size: subheadings inside
+// a text page (RichText), so they stay h2 for screen readers without
+// competing with the page title.
 // Tests to write first: Heading.test.tsx
 
 type HeadingProps = {
   children: React.ReactNode;
   level?: 1 | 2 | 3;
-  size?: "hero";
+  size?: "hero" | "small";
 };
 
 // Full class names on purpose: Tailwind only finds classes written out in full.
@@ -21,9 +24,13 @@ const sizes = {
 
 const heroSize = "font-heading text-heading-1 md:text-heading-hero-lg";
 
+function sizeClasses(level: 1 | 2 | 3, size: HeadingProps["size"]) {
+  if (size === "hero") return heroSize;
+  if (size === "small") return sizes[3];
+  return sizes[level];
+}
+
 export function Heading({ children, level = 2, size }: HeadingProps) {
   const Tag = `h${level}` as const;
-  return (
-    <Tag className={size === "hero" ? heroSize : sizes[level]}>{children}</Tag>
-  );
+  return <Tag className={sizeClasses(level, size)}>{children}</Tag>;
 }

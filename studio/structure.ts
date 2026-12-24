@@ -1,21 +1,28 @@
 // The Studio's left sidebar, grouped by landing-page section (in page order),
 // so each section's heading sits in the same folder as its content:
 //   About   → Section heading, Studio details (phone, address, hours)
-//   Classes → Section heading, Classes
+//   Classes → Landing page: classes title and intro; Classes page: title and
+//             intro; The 3 classes (each with a tab per place it shows:
+//             landing page slideshow, Classes page card and section)
 //   Coaches → Section heading, Coaches
 //   FAQ     → Questions (its heading is fixed, in the dictionaries)
 //   Footer  → Description
+//   Privacy → Privacy notice (its own page, /en/privacy)
+//   Policies → Studio policies (its own page, /en/policies)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 // The forms that have only one entry: each section's heading, the studio
-// details, and the footer.
+// details, the footer, and the Privacy, Policies and Classes pages.
 export const singleEntries = [
   "aboutSection",
   "studioDetails",
   "classesSection",
   "coachesSection",
   "footer",
+  "privacyPage",
+  "policiesPage",
+  "classesPage",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -58,8 +65,21 @@ export const structure: StructureResolver = (S) =>
         singleEntry(S, "Studio details", "studioDetails"),
       ]),
       folder(S, "Classes", [
-        sectionHeading(S, "classesSection"),
-        S.documentTypeListItem("class").title("Classes"),
+        singleEntry(
+          S,
+          "Landing page: classes title and intro",
+          "classesSection",
+        ),
+        singleEntry(S, "Classes page: title and intro", "classesPage"),
+        // Each class once, with a tab for each place it shows (class.ts), so
+        // there's only one way into a class.
+        S.listItem()
+          .title("The 3 classes")
+          .child(
+            S.documentTypeList("class")
+              .title("Classes: each has a tab per page")
+              .defaultOrdering([{ field: "order", direction: "asc" }]),
+          ),
       ]),
       folder(S, "Coaches", [
         sectionHeading(S, "coachesSection"),
@@ -67,4 +87,8 @@ export const structure: StructureResolver = (S) =>
       ]),
       folder(S, "FAQ", [S.documentTypeListItem("faq").title("Questions")]),
       folder(S, "Footer", [singleEntry(S, "Description", "footer")]),
+      folder(S, "Privacy", [singleEntry(S, "Privacy notice", "privacyPage")]),
+      folder(S, "Policies", [
+        singleEntry(S, "Studio policies", "policiesPage"),
+      ]),
     ]);

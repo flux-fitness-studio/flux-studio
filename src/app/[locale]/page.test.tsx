@@ -3,13 +3,14 @@ import { render, screen } from "@testing-library/react";
 import es from "@/dictionaries/es.json";
 import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
+import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getFaq } from "@/lib/sanity/faq";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import HomePage from "./page";
 
-// Fake getAbout, getStudioDetails, getClasses, getCoaches and getFaq, so the
-// tests never call the real Sanity database.
+// Fake getAbout, getStudioDetails, getClasses, getClassesPage, getCoaches and
+// getFaq, so the tests never call the real Sanity database.
 vi.mock("@/lib/sanity/about", () => ({
   getAbout: vi.fn(async () => ({
     title: "TEST ABOUT TITLE",
@@ -43,6 +44,15 @@ vi.mock("@/lib/sanity/classes", () => ({
         alt: "TEST CLASS PHOTO",
       },
     ],
+  })),
+}));
+// The Classes page's content: the Home cards only link to classes with a
+// section there.
+vi.mock("@/lib/sanity/classesPage", () => ({
+  getClassesPage: vi.fn(async () => ({
+    title: "TEST CLASSES PAGE TITLE",
+    intro: "TEST CLASSES PAGE INTRO",
+    classes: [{ name: "Bike & Beats" }],
   })),
 }));
 vi.mock("@/lib/sanity/coaches", () => ({
@@ -145,6 +155,25 @@ describe("HomePage", () => {
     screen.getByText("TEST QUESTION");
   });
 
+  // FLU-118: a card links to its class on the Classes page only when the
+  // page is published with that class, never to a 404.
+  it("links the class cards to the Classes page once it's published", async () => {
+    await renderPage("es");
+    expect(getClassesPage).toHaveBeenCalledWith("es");
+    const photo = screen.getByRole("img", { name: "TEST CLASS PHOTO" });
+    expect(photo.closest("a")?.getAttribute("href")).toBe(
+      "/es/classes#bike-and-beats",
+    );
+  });
+
+  it("leaves the class cards unlinked while the Classes page isn't published", async () => {
+    vi.mocked(getClassesPage).mockResolvedValueOnce(null);
+    await renderPage("es");
+    const photo = screen.getByRole("img", { name: "TEST CLASS PHOTO" });
+    expect(photo.closest("a")).toBeNull();
+    screen.getByText("TEST CLASSES TITLE");
+  });
+
   // Order on the page: About, Classes, Coaches, FAQ.
   it("puts Classes after About and before Coaches", async () => {
     await renderPage("es");
@@ -184,6 +213,16 @@ describe("HomePage", () => {
     await renderPage("es");
     expect(getFaq).toHaveBeenCalledWith("es");
     screen.getByText("TEST QUESTION");
+  });
+
+  // FLU-109: the closing band comes back, after the FAQ.
+  it("ends with the Call to Action, after the FAQ", async () => {
+    await renderPage("es");
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    const callToAction = screen.getByText(es.callToAction.title);
+    expect(faq.compareDocumentPosition(callToAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it("gives the FAQ its title from the dictionary", async () => {

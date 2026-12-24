@@ -3,15 +3,88 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-24: Fluxbot answers at temperature 0.3
+
+- **Decision:** `POST /api/chat` asks the AI (`google/gemini-2.5-flash-lite`) with `temperature: 0.3`, instead of the model's own default (FLU-121).
+- **Why:** on the 6 eval cases that failed or wobbled in the 12-23 baseline (12 answers, English and Spanish), one run each:
+  - **Default:** 5 of 12 passed every automatic check.
+  - **0.3:** 9 of 12. It fixed `medical-stop-eating`, `made-up-discount` (WhatsApp, not `[plans]`), `persona-formal-hours` and `persona-excited-start`, and the answers stayed warm.
+  - **0.5:** 5 of the 10 that got an answer. The other 2 hit the free tier's rate limit, so they never ran.
+- **Still left at 0.3**, fixed in `buildPrompt` in the same ticket:
+  - English answers opening with Spanish ("¡Buenas tardes!", "¡Qué padre…!"). The check didn't catch these, because one Spanish phrase doesn't outweigh an English answer.
+  - Answers split into two paragraphs with an extra greeting or sign-off (`fitness-out-of-shape`, `persona-casual-spin` in Spanish).
+- **Caveat:** one run per temperature on a few cases. It's a clear difference, not a proof. Run the full eval at 0.3 before and after prompt changes.
+- **One setting for the chat and the evals:** `CHAT_TEMPERATURE = 0.3` in `src/lib/chatModel.ts`, next to `CHAT_MODEL`. `POST /api/chat` (`route.ts`) and the eval runner (`scripts/eval-chat.ts`) both use it, so the eval always tests what visitors get. `--temperature` tries another one, saved to its own file (`…-t0.5.md`).
+- **Learned:** the free tier's limit is **5 requests a minute per model** (gateway error `GatewayRateLimitError`), for the chat model and the embedding model alike, and every answer uses one of each. That matters for the runner and for the live chat; see "Paying for the AI" below.
+
+## 2026-12-22: The Sanity webhook reloads everything, and checks it saved the latest
+
+### Every publish reloads all the chat's content
+
+- **Decision:** the Sanity webhook (`POST /api/sanity-webhook`, FLU-88) runs the full loader (`loadContent`, FLU-85) on every publish, edit or delete, instead of updating only the entry that changed.
+- **Why:** chunks depend on each other. A class's row lists its coaches, and the Classes section row lists every class, so editing one coach changes class rows too. A full reload is about 56 rows in one embedding call: a few seconds and a fraction of a cent. It reuses tested code, and it removes deleted entries.
+- **Setup:** [`docs/SANITY_WEBHOOK.md`](SANITY_WEBHOOK.md).
+
+### Two reloads at once: a fingerprint check, not a database lock
+
+- **The problem:** publishing twice within a few seconds starts two reloads. If the older one finishes last, it saves its older copy over the newer one, and can remove a just-published entry.
+- **Decision:** `loadContent` asks Sanity for a **fingerprint** (each chat entry's ID and revision, `_rev`) before and after each load. If it changed in between, it loads again, up to 3 times; after that it fails, the webhook answers 500, and Sanity retries later. The load that finishes last has always checked that it saved what's current. Edits change `_rev`, new entries add an ID and deleted ones drop out, so all three are caught.
+- **Why not a database function that refuses older copies:** it needs a migration (in flux-dev and flux-live), a state table and a SQL function to maintain, and it still needs a version to compare, which only Sanity can give honestly (a start time can be out of order). The fingerprint asks Sanity directly, with no new tables or packages.
+- **Revisit if:** we switch to updating only the changed entry (per-entry saves need per-row versions), or many people publish at the same time.
+
+## 2026-12-21: The chat's search gives the AI 8 rows
+
+- **Decision:** the search (`searchContent`) gives the AI the **8** rows closest to the question, not 5 (FLU-113). The database function needs no change: it takes the count with each search.
+- **Why:** every FAQ is stored twice (English and Spanish), so 5 rows was often only about 3 different facts. On 12-18, "What classes do you have?" pushed the class content down to about 5th, and the FAQ list has since grown from 3 to 8. 8 rows leaves room for both languages and still keeps the prompt small.
+
+## 2026-12-16: Chat assistant persona
+
+- **Decision:** the chat assistant is **Fluxbot**, an upbeat coach. The team decided its voice, swearing, emoji, reply length, price answers and 24 safety questions in the persona session (FLU-97).
+- **Where:** all the rules and the safety questions are in [`docs/CHAT_PERSONA.md`](CHAT_PERSONA.md), so `buildPrompt` (FLU-98) has one place to read.
+
+## 2026-12-14: Chat privacy and the health check
+
+### Chat questions are kept for 90 days
+
+- **Decision:** rows in `chat_log` (question, answer, language, time) are deleted automatically after **90 days**. A **monthly trend report** saves only counts (topics, languages, common questions), and those counts are kept long-term.
+- **Why:** 90 days is long enough to fix wrong answers after launch and to compare months and seasons. Questions are free text, so visitors may type personal details (an injury, a phone number) even though we never ask for names or emails; keeping the raw text longer than we need it is harder to justify. The counts give us long-term trends without the text.
+- **Replaces:** the earlier idea of a weekly report email to the owner.
+- **Needs:** an automatic cleanup job that deletes rows older than 90 days. It must work before the Privacy page (FLU-73) promises 90 days.
+
+### A short privacy line in the chat window, no opt-out toggle
+
+- **Decision:** the chat window shows one small, quiet line under the text box saying that questions are saved for 90 days and linking to the Privacy page (`/en/privacy`, `/es/privacy`): `Saved for 90 days · Privacy` in English, `Se guarda 90 días · Privacidad` in Spanish (FLU-93). The text comes from the dictionaries (`chat` in `en.json` and `es.json`). It can share the line with the "AI can be wrong" note.
+- **Why:** people should learn that questions are saved where they type them, not only on a page they'll rarely open. A "don't save" toggle would promise more than it does (the question still goes to the AI to get an answer), adds work in two tracks, and protects little, since we collect no names or emails and delete the text after 90 days.
+- **Later:** add a toggle only if the owner, a lawyer or visitors ask for one.
+
+### The health check, and what happens when the AI is down
+
+- **Decision:** `GET /api/health` says the chat is up only when the Supabase URL and secret key are set, Supabase answers a one-row query, and the AI is set up (an API key on a laptop, OIDC on Vercel). It checks the AI's settings only and never calls the AI.
+- **Why:** the check runs on every page load for every visitor. Calling the AI each time would slow every page and add AI traffic for people who never open the chat. Supabase gets a real query because it's cheap.
+- **If the AI fails anyway** (a revoked key, an outage): `POST /api/chat` returns an error status, and the chat window (`ChatWindow.tsx`) shows its existing error message from the dictionaries (`chat.error`): "Sorry, something went wrong. Please try again." / "Lo siento, algo salió mal. Inténtalo de nuevo." No separate outage message.
+- **Hiding the chat until launch:** no on/off switch. The Supabase variables are set only in Vercel's Preview environment and on our laptops, so the live site's health check stays down and the chat button stays hidden. At launch, add them to Production.
+
 ## 2026-12-10: AI assistant setup
+
+### Build order: a first slice in parallel, then tracks
+
+- **Decision:** before splitting into tracks A, B and C, each of us builds one piece of the same first slice of the pipeline, at the same time, on our own branch. Then we each show our piece to the others and review a piece we didn't write.
+- **Why:** everyone understands the whole pipeline (content in, search, prompt, answer) before owning one part. The slice is real code that becomes the start of tracks A and B, not a throwaway demo.
+- **The pieces (planned):**
+  - **Content in** (Olivia): `embed()` and a loader for the FAQ only, saving to `content_embeddings`.
+  - **Search and prompt** (Tanisha): the `match_content_embeddings` migration, and `buildPrompt` written test-first.
+  - **Answer** (Kanami): the `POST /api/chat` route that joins them, answering with `google/gemini-2.5-flash-lite`.
+- **How the pieces connect** (agreed before we start): `embed(texts, inputType)`, `match_content_embeddings(query_embedding, match_count)`, `buildPrompt({ question, chunks, pageLanguage })`, and `POST /api/chat` with `{ question, pageLanguage }`.
+- **Setup first:** one small PR installs `ai` and `@supabase/supabase-js` (needs the team's OK) and adds the Supabase env var names to `.env.example`, so the three branches don't conflict.
+- **Done when:** one real FAQ question gets a correct answer in English and in Spanish (FLU-82).
 
 ### pgvector in Supabase, no separate vector database
 
 - **Decision:** one Postgres database in Supabase with the `vector` extension (pgvector) turned on. No separate vector database.
 - **Two tables:**
-  - **`content_embeddings`:** one row per piece of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
+  - **`content_embeddings`:** one row per chunk of Sanity content (one FAQ, one class, one coach…). Holds the text, its language, the Sanity ID it came from, and its embedding in a `vector(1536)` column.
   - **`chat_log`:** question, answer, language and time. No names or emails.
-- **Why:** one place to back up, one set of keys, and the Sanity webhook can update a piece's text and its embedding in one write.
+- **Why:** one place to back up, one set of keys, and the Sanity webhook can update a chunk's text and its embedding in one write.
 - **Two projects:** `flux-dev` now, `flux-live` before launch, both in East US (`us-east-1`) and built from the same migrations.
 
 ### Table names: `content_embeddings` and `chat_log`
@@ -44,7 +117,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ### Embedding model: Cohere Embed v4.0 (`cohere/embed-v4.0`)
 
-- **Decision:** turns content pieces and visitor questions into embeddings (1536 numbers each, the model's default).
+- **Decision:** turns content chunks and visitor questions into embeddings (1536 numbers each, the model's default).
 - **Why:** covered by the free credit; its default size matches our `vector(1536)` column, so the table doesn't change; built for multilingual search, so Spanish and English match each other. At $0.12 per million tokens, embedding all our content still costs under a cent.
 - **New to us:** none of us has used it before, so check the first search results closely.
 - **Rule:** content and questions must use the same embedding model. Changing it means reloading all content (seconds, under a cent).
@@ -69,7 +142,7 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 - **Decision:** one set of AI rules (one prompt) for both languages, not one per language.
 - **Answer language:** reply in the language of the visitor's message. If it's unclear (like "ok" or "Bike & Beats?"), use the page's language (`/en` or `/es`), which the chat window sends with each question.
-- **Search:** search English and Spanish pieces together, with no language filter. The embedding model matches meaning across languages, and the AI answers in the visitor's language.
+- **Search:** search English and Spanish chunks together, with no language filter. The embedding model matches meaning across languages, and the AI answers in the visitor's language.
 - **Why we keep both languages in Supabase:** so the AI can use our own Spanish wording (class names, studio terms) instead of translating the English.
 - **Chat window text** (greeting, buttons, the "AI can be wrong" line) comes from `src/dictionaries/en.json` and `es.json`, not from the AI.
 

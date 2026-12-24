@@ -49,6 +49,10 @@ Phone → desktop (desktop starts at 768px wide, Tailwind's `md:`).
 | Hero  | 48px  | 96px    | `<Heading level={1} size="hero">`     |
 | h2    | 40px  | 64px    | `text-heading-2 md:text-heading-2-lg` |
 | h3    | 24px  | 32px    | `text-heading-3 md:text-heading-3-lg` |
+| Small | 24px  | 32px    | `<Heading size="small">`              |
+
+`size="small"` keeps the level's tag (h2 by default) at the h3 size: the
+subheadings on text pages like Privacy, so they don't compete with the h1.
 
 Line spacing is 1.05 for all levels (decided 2026-11-12), except the Hero on
 desktop (0.95); the same classes set it.
@@ -88,23 +92,71 @@ rules added 2026-11-28):
 - Pill shape (`rounded-full`), at least 48px tall (`min-h-12`), 24px side
   padding (`px-6`)
 - **Primary (default, on light/sand backgrounds):** black fill, white text,
-  black keyboard focus ring (`focus-visible:outline-brand-black`)
-- **Primary on dark backgrounds / photos (Hero):** soft off-white fill (white
-  at 90%, `bg-brand-white/90`, like the BLOK site), black text
-  (`text-brand-black`), sand background on hover
-  (`hover:bg-brand-sand`), white keyboard focus ring
-  (`focus-visible:outline-brand-white`, overriding the site-wide `currentColor`
-  ring so it stays visible on dark backgrounds)
+  black keyboard focus ring (`focus-visible:outline-brand-black`).
+  **Hover** (decided 2026-12-22, FLU-108): a brand-sand to brand-white layer
+  (`bg-linear-to-br from-brand-sand to-brand-white`) sweeps in diagonally
+  from the bottom left corner over 300ms (ease-out), the text and icon turn
+  black (`hover:text-brand-black`), and a thin black ring
+  (`hover:ring-1 hover:ring-brand-black`) keeps the edge visible on white.
+  It's the button's `::before`, clipped to the pill by `overflow-hidden`.
+  With reduced motion it appears at once instead of sliding. Built into
+  `Button`, so every black button has it (Join Flux on the white nav bar,
+  the WhatsApp buttons, Schedule, Send, and the black chat circle).
+- **Primary on dark backgrounds / photos (`tone="light"`; today only the
+  white chat pill):** soft off-white fill (white at 90%, `bg-brand-white/90`,
+  like the BLOK site), black text (`text-brand-black`), white keyboard focus
+  ring (`focus-visible:outline-brand-white`, overriding the site-wide
+  `currentColor` ring so it stays visible on dark backgrounds).
+  **Hover** (decided 2026-12-22, FLU-108): the same diagonal sweep as the
+  black button, in reverse colours, so both chat launcher shapes share one
+  hover. A brand-sand to brand-black layer
+  (`bg-linear-to-br from-brand-sand to-brand-black to-80%`) sweeps in from
+  the bottom left corner over 300ms (ease-out), the text and icon turn white
+  (`hover:text-brand-white`), and a thin white ring
+  (`hover:ring-1 hover:ring-brand-white`) keeps the edge visible on dark
+  photos. The black arrives at 80% of the way (`to-80%`) rather than at the
+  far corner, so the white text stays readable where it crosses the sand
+  corner: at least 5.3:1 (4.2:1 without it, under the 4.5:1 that 15px text
+  needs); the icon at least 3.4:1. Same `::before`, clipping and
+  reduced-motion rules. It replaced the plain sand hover
+  (`hover:bg-brand-sand`).
 - **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
   and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
-  hover. (No secondary button appears on dark backgrounds in the mock-up; if
-  needed later, style to be decided by the team.)
+  hover
+- **Secondary on dark backgrounds / photos** (decided 2026-12-21, FLU-110): 2px
+  white outline, white text, no fill; sand background with black text on hover,
+  white keyboard focus ring
+- **Small (`size="small"`, nav bar):** 44px tall (`min-h-11`) with 20px side
+  padding (`px-5`). Used for Join Flux: white outline over the Hero (so it
+  doesn't look like the white chat pill), then solid black with white text on
+  the white nav bar, like the chat circle (a thin black outline looked weak
+  there, 2026-12-21).
 - Cormorant Garamond bold, 15px, all caps, letter spacing 0.16em
   (`tracking-button`)
+- Pointer (hand) cursor on every button (`cursor-pointer`, added 2026-12-22,
+  FLU-108). Tailwind v4 gives a `<button>` the plain arrow by default, so
+  `Button` asks for it.
+- Every button is a hover group (`group`, added 2026-12-22, FLU-108), so what's
+  inside it can change while the button itself is hovered (`group-hover:`).
+  Used by the chat launcher: on hover, its chat bubble turns into Fluxbot's
+  robot icon (a TV-headed robot, drawn in `currentColor` only), and the pill's
+  label reads "Ask me anything" / "Pregúntame algo" (`chat.launcherHover`).
+  Only with a mouse: phones can't hover.
 - Keyboard focus: handled site-wide (see below), with primary buttons
   overriding the outline color so the ring matches the background rather than
   the button's text color
+- **Motion** (added 2026-12-14, FLU-90): changes of size and color (hover, the
+  chat launcher shrinking from a pill to a circle) fade over 200ms
+  (`transition-all duration-200`), like the Header's color change. Turned off
+  for visitors who ask their device for reduced motion
+  (`motion-reduce:transition-none`). Built into `Button`, so every button
+  follows it.
+  **Exception: the chat launcher's shrink** (pill → circle) takes 700ms
+  (`duration-700 ease-out`, so it starts moving straight away and slows into
+  the circle): 200ms with the width jumping looked abrupt in a screen
+  recording, and 500ms ease-in-out still felt quick. Its label folds away (width, fade, gap) instead of
+  vanishing, and the button's width follows it.
 
 ## Keyboard focus
 

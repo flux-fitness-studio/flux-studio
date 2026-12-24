@@ -1,10 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
-import { fitcoPackagesUrl } from "@/lib/site";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { Header } from "./Header";
 
+// The page the visitor is on. null: what usePathname gives outside Next.js,
+// the way these tests ran before the Classes link (FLU-118).
+let currentPath: string | null = null;
+vi.mock("next/navigation", () => ({ usePathname: () => currentPath }));
+
+const menuLabels = { open: "Open menu", close: "Close menu" };
+
 // Adds a fake Hero and says where it is on the screen. jsdom doesnt do
-// layout, so every real position would be 0 (same trick as FloatingButton.test.tsx)
+// layout, so every real position would be 0 (same trick as ChatLauncher.test.tsx)
 function addHero(top: number) {
   const hero = document.createElement("section");
   hero.setAttribute("data-hero", "");
@@ -24,55 +32,258 @@ function scroll() {
   });
 }
 
+function renderWithFakeLabels() {
+  return render(
+    <Header
+      locale="en"
+      classesLabel="TEST CLASSES"
+      scheduleLabel="TEST SCHEDULE"
+      pricesLabel="TEST PRICES"
+      joinLabel="TEST JOIN"
+      menuLabels={menuLabels}
+    />,
+  );
+}
+
 describe("Header", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    currentPath = null;
     document.querySelectorAll("[data-hero").forEach((el) => {
       el.remove();
     });
   });
 
   it("shows the logo linking to the home page in the current language", () => {
-    render(<Header locale="es" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="es"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     const logo = screen.getByRole("link", { name: "Flux Fitness Studio" });
     expect(logo.getAttribute("href")).toBe("/es");
   });
   it("turns white halfway down the Hero", () => {
     const place = addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     place(-400);
     scroll();
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
   it("turns clear again when scrolling back up", () => {
     const place = addHero(-400);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     place(-100);
     scroll();
     expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
   it("is white on a page without a Hero", () => {
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
-  it("links to the Fitco prices page in a new tab, next to the toggle", () => {
-    render(<Header locale="es" pricesLabel="Precios" />);
-    const prices = screen.getByRole("link", { name: "Precios" });
-    expect(prices.getAttribute("href")).toBe(fitcoPackagesUrl);
-    expect(prices.getAttribute("target")).toBe("_blank");
-    expect(prices.getAttribute("rel")).toBe("noopener noreferrer");
+  // The Fitco links (FLU-107). Fake text, so a label typed straight into the
+  // component can't pass.
+  it.each([
+    ["Schedule", "TEST SCHEDULE", fitcoScheduleUrl],
+    ["Prices", "TEST PRICES", fitcoPackagesUrl],
+    ["Join Flux", "TEST JOIN", fitcoPackagesUrl],
+  ])("%s opens its Fitco page in a new tab", (_name, label, url) => {
+    renderWithFakeLabels();
+    const link = screen.getByRole("link", { name: label });
+    expect(link.getAttribute("href")).toBe(url);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+  it("has Classes, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+    renderWithFakeLabels();
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(button);
+    // The menu's own wrapper, so the desktop row doesn't count.
+    const menu = within(button.parentElement as HTMLElement);
+    const links = menu.getAllByRole("link").map((link) => link.textContent);
+    expect(links).toEqual([
+      "TEST CLASSES",
+      "TEST SCHEDULE",
+      "TEST PRICES",
+      "EN",
+      "ES",
+    ]);
+  });
+
+  // FLU-118: a Classes link to our own Classes page, in the desktop row and
+  // in the phone menu. It's on this site, so it opens in the same tab.
+  describe("the Classes link (FLU-118)", () => {
+    function renderIn(locale: "en" | "es") {
+      return render(
+        <Header
+          locale={locale}
+          classesLabel="TEST CLASSES"
+          scheduleLabel="TEST SCHEDULE"
+          pricesLabel="TEST PRICES"
+          joinLabel="TEST JOIN"
+          menuLabels={menuLabels}
+        />,
+      );
+    }
+
+    // The desktop row's link, and the phone menu's once it's open.
+    async function bothClassesLinks() {
+      const desktop = screen.getByRole("link", { name: "TEST CLASSES" });
+      const button = screen.getByRole("button", { name: "Open menu" });
+      await userEvent.click(button);
+      const phone = within(button.parentElement as HTMLElement).getByRole(
+        "link",
+        { name: "TEST CLASSES" },
+      );
+      expect(phone).not.toBe(desktop);
+      return [desktop, phone];
+    }
+
+    it.each(["en", "es"] as const)(
+      "links to /%s/classes in the same tab, on desktop and in the phone menu",
+      async (locale) => {
+        currentPath = `/${locale}`;
+        renderIn(locale);
+        for (const link of await bothClassesLinks()) {
+          expect(link.getAttribute("href")).toBe(`/${locale}/classes`);
+          expect(link.hasAttribute("target")).toBe(false);
+        }
+      },
+    );
+
+    it("comes first, before Schedule and Prices, on desktop", () => {
+      renderIn("en");
+      const classes = screen.getByRole("link", { name: "TEST CLASSES" });
+      const schedule = screen.getByRole("link", { name: "TEST SCHEDULE" });
+      expect(
+        classes.compareDocumentPosition(schedule) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    // Active state: on the Classes page, the link says it's the current page
+    // (aria-current="page", underlined like the current language).
+    it.each(["en", "es"] as const)(
+      "marks Classes as the current page on /%s/classes, in both places",
+      async (locale) => {
+        currentPath = `/${locale}/classes`;
+        renderIn(locale);
+        for (const link of await bothClassesLinks()) {
+          expect(link.getAttribute("aria-current")).toBe("page");
+          expect(link.classList.contains("aria-[current=page]:underline")).toBe(
+            true,
+          );
+        }
+      },
+    );
+
+    it.each(["/en", "/en/policies", "/en/classes-old"])(
+      "doesn't mark Classes as the current page on %s",
+      async (path) => {
+        currentPath = path;
+        renderIn("en");
+        for (const link of await bothClassesLinks()) {
+          expect(link.hasAttribute("aria-current")).toBe(false);
+        }
+      },
+    );
+
+    // Schedule and Prices go to Fitco, so they're never the current page.
+    it("never marks Schedule or Prices as the current page", () => {
+      currentPath = "/en/classes";
+      renderIn("en");
+      for (const name of ["TEST SCHEDULE", "TEST PRICES"]) {
+        expect(
+          screen.getByRole("link", { name }).hasAttribute("aria-current"),
+        ).toBe(false);
+      }
+    });
+  });
+  // Over the Hero: a white outline, so it doesn't look like the white chat
+  // pill. On the white bar: solid black with white text, like the chat circle
+  // (FLU-110, 12-21: a thin black outline looked weak there).
+  it("outlines Join Flux in white over the Hero and fills it black after it", () => {
+    const place = addHero(0);
+    renderWithFakeLabels();
+    const join = screen.getByRole("link", { name: "TEST JOIN" });
+    expect(join.classList).toContain("border-brand-white");
+    expect(join.classList).not.toContain("bg-brand-white/90");
+    place(-400);
+    scroll();
+    expect(join.classList).toContain("bg-brand-black");
+    expect(join.classList).toContain("text-brand-white");
+    expect(join.classList).not.toContain("border-brand-black");
   });
   it("shows the language toggle", () => {
-    render(<Header locale="es" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="es"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     screen.getByRole("link", { name: "ES", current: "page" });
   });
   it("is clear at the top of the Hero", () => {
     addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     expect(screen.getByRole("banner").className).toContain("bg-transparent");
   });
   it("turns clear when the Hero appears without a scroll", async () => {
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     await act(async () => {
       addHero(0);
     });
@@ -80,7 +291,16 @@ describe("Header", () => {
   });
   it("turns white when the Hero goes away without a scroll", async () => {
     addHero(0);
-    render(<Header locale="en" pricesLabel="Prices" />);
+    render(
+      <Header
+        locale="en"
+        classesLabel="Classes"
+        scheduleLabel="Schedule"
+        pricesLabel="Prices"
+        joinLabel="Join Flux"
+        menuLabels={menuLabels}
+      />,
+    );
     await act(async () => {
       document.querySelector("[data-hero]")?.remove();
     });

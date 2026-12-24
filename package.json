@@ -14,8 +14,13 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.2",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
+    "@sanity/webhook": "^4.0.4",
+    "@supabase/supabase-js": "^2.120.0",
+    "@vercel/analytics": "^2.0.1",
+    "ai": "^7.1.5",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -24,6 +29,7 @@
     "@tailwindcss/turbopack": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -36,6 +42,7 @@
     "prettier": "3.9.10",
     "supabase": "^3.6.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.0"
@@ -44,6 +51,10 @@
     "unrs-resolver@1.12.2": true
   },
   "lint-staged": {
-    "*": "prettier --ignore-unknown --write"
+    "*.{js,jsx,ts,tsx,mjs}": [
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "!(*.{js,jsx,ts,tsx,mjs})": "prettier --ignore-unknown --write"
   }
 }

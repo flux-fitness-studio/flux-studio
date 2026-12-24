@@ -47,10 +47,18 @@ describe("Video", () => {
     expect(video?.getAttribute("src")).toBe(src);
   });
 
-  it("is marked as dark, so the floating button turns white over it", () => {
+  it("is marked as dark, so the chat button turns white over it", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const video = container.querySelector("video");
     expect(video?.closest("[data-dark]")).not.toBeNull();
+  });
+
+  // FLU-108: the chat button stays a pill over the Hero and the video, and
+  // shrinks where the video ends ("We Are Flux" follows it).
+  it("is marked so the chat button stays a pill over it", () => {
+    const { container } = render(<Video src={src} poster={poster} />);
+    const frame = container.querySelector("video")?.closest("[data-dark]");
+    expect(frame?.hasAttribute("data-chat-pill")).toBe(true);
   });
 
   it("can play by itself on phones: muted, looping and inline", () => {
