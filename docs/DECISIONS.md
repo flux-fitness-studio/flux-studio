@@ -3,6 +3,13 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-26: The chat launcher's peek on phones
+
+- **Decision:** on touch screens, the chat pill plays its hover look (robot, "Ask me anything", sand sweep) once by itself (FLU-125): **3 s** after the pill appears, for **2.5 s**, then back to the chat bubble. Button's 300 ms sweep slides it in and out, like a real hover.
+- **Once per page load**, kept in the launcher's state, not `sessionStorage`: a refresh plays it again (easy to check by hand), and there's nothing stored to clear. The launcher stays mounted between pages, so moving around the site doesn't replay it.
+- **When it's skipped:** screens that can hover (`(hover: none)` doesn't match: desktop, or a tablet with a trackpad, which get the real hover), reduced motion, and for the rest of the page load once the pill goes (the visitor scrolled past the Hero and video, or opened the chat), before or during the peek.
+- **Why these numbers:** 3 s lets the Hero land first; 2.5 s is enough to read "Ask me anything" / "Pregúntame algo". Check them on a real phone; they're easy to change (`PEEK_DELAY`, `PEEK_DURATION` in `src/components/layout/useLauncherPeek.ts`).
+
 ## 2026-12-24: Fluxbot answers at temperature 0.3
 
 - **Decision:** `POST /api/chat` asks the AI (`google/gemini-2.5-flash-lite`) with `temperature: 0.3`, instead of the model's own default (FLU-121).

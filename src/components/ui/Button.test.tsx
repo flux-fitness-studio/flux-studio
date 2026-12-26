@@ -269,6 +269,54 @@ describe("Button", () => {
     },
   );
 
+  // FLU-125: with the attribute data-peek, a primary button shows its hover
+  // look without a hover, for the chat launcher's one-time peek on phones
+  // (hover: doesn't work on touch screens). Same sweep, colours and ring.
+  const peekShared = [
+    "data-peek:before:translate-x-0",
+    "data-peek:before:translate-y-0",
+    "data-peek:ring-1",
+  ];
+  it.each([
+    [
+      "dark",
+      ["data-peek:text-brand-black", "data-peek:ring-brand-black"],
+      ["data-peek:text-brand-white", "data-peek:ring-brand-white"],
+    ],
+    [
+      "light",
+      ["data-peek:text-brand-white", "data-peek:ring-brand-white"],
+      ["data-peek:text-brand-black", "data-peek:ring-brand-black"],
+    ],
+  ] as const)(
+    "shows its hover look with data-peek, like hovering (primary, %s tone)",
+    (tone, own, otherTone) => {
+      render(
+        <Button onClick={() => {}} tone={tone} data-peek="">
+          TEST BUTTON
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "TEST BUTTON" });
+      // The attribute reaches the <button>.
+      expect(button.getAttribute("data-peek")).toBe("");
+      for (const name of [...peekShared, ...own]) {
+        expect(button.classList.contains(name), name).toBe(true);
+      }
+      for (const name of otherTone) {
+        expect(button.classList.contains(name), name).toBe(false);
+      }
+    },
+  );
+
+  it("has no data-peek attribute unless it's given one", () => {
+    render(<Button onClick={() => {}}>TEST BUTTON</Button>);
+    expect(
+      screen
+        .getByRole("button", { name: "TEST BUTTON" })
+        .hasAttribute("data-peek"),
+    ).toBe(false);
+  });
+
   // The secondary (outline) buttons keep their sand hover (BRAND.md).
   it.each([
     ["secondary", { variant: "secondary" }],

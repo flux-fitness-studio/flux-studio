@@ -4,13 +4,22 @@
 // health check says the answer engine is up. Plus C3 (FLU-90): a pill over the
 // top half of the Hero that shrinks into the circle where the Header turns
 // white, and where it sits on the screen (bottom right corner on phones since
-// "View schedule" was removed, FLU-107 and FLU-108).
+// "View schedule" was removed, FLU-107 and FLU-108). Plus FLU-125: the
+// one-time peek on touch screens (the hook itself: useLauncherPeek.test.ts).
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
+import { PEEK_DELAY, PEEK_DURATION } from "./useLauncherPeek";
 
 // A fresh copy of ChatLauncher that counts how many times the chat window's
 // code is loaded. vi.resetModules gives it new copies of its imports, and
@@ -711,6 +720,255 @@ describe("ChatLauncher", () => {
         const onHover = within(launcher).getByText("TEST LAUNCHER HOVER");
         expect(label(launcher).contains(onHover)).toBe(true);
         expectLabelFolded(launcher);
+      });
+
+      // FLU-125: phones can't hover, so on touch screens the pill plays the
+      // hover look once by itself (useLauncherPeek.ts): 3s after it shows, for
+      // 2.5s. The button gets data-peek, and every group-hover: class has a
+      // group-data-peek: twin. CSS does the rest, so these check the classes.
+      describe("the peek on touch screens (FLU-125)", () => {
+        // The device: can it hover? Reduced motion? Narrower than 48rem for
+        // the chat window too, like a phone.
+        function stubDevice({ hover = false, reducedMotion = false } = {}) {
+          vi.stubGlobal("matchMedia", (query: string) => ({
+            matches:
+              (query === "(hover: none)" && !hover) ||
+              (query === "(prefers-reduced-motion: reduce)" && reducedMotion),
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }));
+        }
+
+        // Fake timers from the start, so the 3s are counted exactly. The
+        // health check answers straight away (no findBy: it polls with real
+        // timers).
+        async function renderPillWithFakeTimers(
+          checkHealth: () => Promise<boolean> = async () => true,
+        ) {
+          vi.useFakeTimers();
+          const view = render(
+            <ChatLauncher text={text} locale="en" checkHealth={checkHealth} />,
+          );
+          await act(async () => {}); // the health check answers
+          return view;
+        }
+
+        function wait(ms: number) {
+          act(() => {
+            vi.advanceTimersByTime(ms);
+          });
+        }
+
+        function isPeeking() {
+          return getLauncher().hasAttribute("data-peek");
+        }
+
+        afterEach(() => {
+          vi.useRealTimers();
+        });
+
+        describe("on a touch screen", () => {
+          beforeEach(() => stubDevice());
+
+          it("plays once, 3s after the pill shows, for 2.5s", async () => {
+            addHomePage(0);
+            await renderPillWithFakeTimers();
+            expectPill(getLauncher());
+            expect(isPeeking()).toBe(false);
+
+            wait(PEEK_DELAY - 1);
+            expect(isPeeking()).toBe(false);
+            wait(1);
+            expect(isPeeking()).toBe(true);
+            expect(getLauncher().getAttribute("data-peek")).toBe("");
+
+            wait(PEEK_DURATION);
+            expect(isPeeking()).toBe(false);
+            wait(60_000);
+            expect(isPeeking()).toBe(false);
+          });
+
+          it("keeps its name (chat.launcher) and stays a pill during the peek", async () => {
+            addHomePage(0);
+            await renderPillWithFakeTimers();
+            wait(PEEK_DELAY);
+            expect(isPeeking()).toBe(true);
+
+            expect(getLauncher().getAttribute("aria-label")).toBe(
+              "TEST LAUNCHER",
+            );
+            // Nothing new for screen readers: the hover text stays hidden.
+            expect(
+              screen
+                .getByText("TEST LAUNCHER HOVER")
+                .getAttribute("aria-hidden"),
+            ).toBe("true");
+            expectPill(getLauncher());
+          });
+
+          // Same as hover: the robot for the bubble, "Ask me anything" for
+          // the label. Both texts share one grid cell, so the pill doesn't
+          // jump (see "hover: the robot icon").
+          it("shows the robot and the hover text, like hovering", async () => {
+            addHomePage(0);
+            await renderPillWithFakeTimers();
+            const launcher = getLauncher();
+            const pairs: [Element, string, string][] = [
+              [
+                launcher.querySelector('[data-icon="chat"]')!,
+                "group-hover:hidden",
+                "group-data-peek:hidden",
+              ],
+              [
+                launcher.querySelector('[data-icon="robot"]')!,
+                "group-hover:block",
+                "group-data-peek:block",
+              ],
+              [
+                screen.getByText("TEST LAUNCHER"),
+                "group-hover:invisible",
+                "group-data-peek:invisible",
+              ],
+              [
+                screen.getByText("TEST LAUNCHER HOVER"),
+                "group-hover:visible",
+                "group-data-peek:visible",
+              ],
+            ];
+            for (const [element, hover, peek] of pairs) {
+              expect(element.classList.contains(hover), hover).toBe(true);
+              expect(element.classList.contains(peek), peek).toBe(true);
+            }
+            // And the sweep: the white pill's hover look (Button.tsx).
+            for (const name of [
+              "data-peek:before:translate-x-0",
+              "data-peek:before:translate-y-0",
+              "data-peek:ring-1",
+              "data-peek:text-brand-white",
+              "data-peek:ring-brand-white",
+            ]) {
+              expect(launcher.classList.contains(name), name).toBe(true);
+            }
+          });
+
+          it("counts from when the launcher shows, after the health check", async () => {
+            addHomePage(0);
+            let answer!: (up: boolean) => void;
+            await renderPillWithFakeTimers(
+              () => new Promise((resolve) => (answer = resolve)),
+            );
+            wait(10_000); // the health check is slow
+            await act(async () => answer(true));
+
+            wait(PEEK_DELAY - 1);
+            expect(isPeeking()).toBe(false);
+            wait(1);
+            expect(isPeeking()).toBe(true);
+          });
+
+          it("doesn't play where the launcher is a circle", async () => {
+            addHomePage(2000); // over "We Are Flux"
+            await renderPillWithFakeTimers();
+            expectCircle(getLauncher());
+            wait(60_000);
+            expect(isPeeking()).toBe(false);
+          });
+
+          it("doesn't replay when the visitor scrolls away and back afterwards", async () => {
+            const scrollTo = addHomePage(0);
+            await renderPillWithFakeTimers();
+            wait(PEEK_DELAY + PEEK_DURATION);
+
+            scrollTo(2000);
+            scroll();
+            scrollTo(0);
+            scroll();
+            expectPill(getLauncher());
+            wait(60_000);
+            expect(isPeeking()).toBe(false);
+          });
+
+          it.each([
+            ["before it plays", PEEK_DELAY - 1],
+            ["during it", PEEK_DELAY],
+          ])(
+            "is cancelled for good when the visitor scrolls past the pill %s",
+            async (_, before) => {
+              const scrollTo = addHomePage(0);
+              await renderPillWithFakeTimers();
+              wait(before);
+
+              scrollTo(2000);
+              scroll();
+              expect(isPeeking()).toBe(false);
+
+              scrollTo(0); // back up: a pill again, but no peek
+              scroll();
+              expectPill(getLauncher());
+              wait(60_000);
+              expect(isPeeking()).toBe(false);
+            },
+          );
+
+          it.each([
+            ["before it plays", PEEK_DELAY - 1],
+            ["during it", PEEK_DELAY],
+          ])(
+            "is cancelled for good when the chat opens %s",
+            async (_, before) => {
+              addHomePage(0);
+              await renderPillWithFakeTimers();
+              wait(before);
+
+              fireEvent.click(getLauncher());
+              expect(getLauncher().getAttribute("aria-expanded")).toBe("true");
+              expect(isPeeking()).toBe(false);
+
+              fireEvent.click(getLauncher()); // closed again: a pill, no peek
+              expectPill(getLauncher());
+              wait(60_000);
+              expect(isPeeking()).toBe(false);
+            },
+          );
+
+          it.each([
+            ["before it plays", 0],
+            ["during it", PEEK_DELAY],
+          ])(
+            "clears its timer when the launcher goes away %s",
+            async (_, before) => {
+              addHomePage(0);
+              const { unmount } = await renderPillWithFakeTimers();
+              wait(before);
+              expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+              unmount();
+              expect(vi.getTimerCount()).toBe(0);
+            },
+          );
+        });
+
+        it.each([
+          ["on a screen that can hover (desktop)", { hover: true }],
+          ["with reduced motion", { reducedMotion: true }],
+        ])("never plays %s", async (_, device) => {
+          stubDevice(device);
+          addHomePage(0);
+          await renderPillWithFakeTimers();
+          wait(60_000);
+          expect(isPeeking()).toBe(false);
+          expect(getLauncher().getAttribute("aria-label")).toBe(
+            "TEST LAUNCHER",
+          );
+        });
+
+        it("never plays without matchMedia (very old browsers)", async () => {
+          addHomePage(0);
+          await renderPillWithFakeTimers();
+          wait(60_000);
+          expect(isPeeking()).toBe(false);
+        });
       });
     });
   });
