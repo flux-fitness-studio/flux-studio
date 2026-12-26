@@ -142,11 +142,12 @@ rules added 2026-11-28):
   Used by the chat launcher: on hover, its chat bubble turns into Fluxbot's
   robot icon (a TV-headed robot, drawn in `currentColor` only), and the pill's
   label reads "Ask me anything" / "Pregúntame algo" (`chat.launcherHover`).
-  Only with a mouse: phones can't hover. Instead, on touch screens the pill
-  plays that look once by itself, sweep included (the "peek", added
-  2026-12-26, FLU-125): 3s after it appears, for 2.5s, then back. Never with
-  reduced motion. `Button` shows its hover look when it has `data-peek`, and
-  what's inside follows with `group-data-peek:` (see DECISIONS.md).
+  Only with a mouse: phones can't hover. Instead, on touch screens the
+  launcher plays that look by itself, sweep included (the "peek", added
+  2026-12-26, FLU-125), on a loop: 7s normal, 3s peek, on the pill and the
+  circle alike. Paused while the chat is open; never with reduced motion.
+  `Button` shows its hover look when it has `data-peek`, and what's inside
+  follows with `group-data-peek:` (see DECISIONS.md).
 - Keyboard focus: handled site-wide (see below), with primary buttons
   overriding the outline color so the ring matches the background rather than
   the button's text color

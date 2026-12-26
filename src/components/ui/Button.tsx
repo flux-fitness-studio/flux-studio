@@ -25,7 +25,7 @@
 // icon and "Ask me anything", FLU-108).
 // data-peek (FLU-125): a primary <button> (not a link: Button with href
 // doesn't take it) with data-peek="" shows its hover look without a hover,
-// for the chat launcher's one-time peek on phones (useLauncherPeek.ts).
+// for the chat launcher's looping peek on phones (useLauncherPeek.ts).
 // What's inside follows with group-data-peek:.
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx

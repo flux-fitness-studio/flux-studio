@@ -24,12 +24,13 @@
 //   sit in the same grid cell, so the pill is always as wide as the wider
 //   one and doesn't jump on hover. The button's name (aria-label) is always
 //   chat.launcher, whatever the hover shows.
-// - The peek (FLU-125): phones can't hover, so on touch screens the pill
-//   plays the hover look once by itself, 3s after it appears, for 2.5s
+// - The peek (FLU-125): phones can't hover, so on touch screens the
+//   launcher plays the hover look by itself, on a loop: 7s normal, 3s peek,
+//   for the whole visit, on the pill and the circle alike
 //   (useLauncherPeek.ts). The button gets data-peek, and every group-hover:
-//   class has a group-data-peek: twin (Button does the same for the sweep).
-//   Skipped with reduced motion, and for good once the pill goes (scrolled
-//   past, or the chat opened).
+//   class has a group-data-peek: twin (Button does the same for the sweep),
+//   so the circle peeks just like it hovers. Paused while the chat is open;
+//   skipped with reduced motion.
 // - White over dark sections and photos, black over light ones
 //   (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
@@ -103,9 +104,10 @@ export function ChatLauncher({
   // The pill only over the Hero and the video, and never while the chat is
   // open.
   const pill = overChatPill && !open;
-  // The one-time peek on touch screens (FLU-125). Counts from when the pill
-  // really shows: the launcher stays hidden until the health check answers.
-  const peeking = useLauncherPeek(healthy && pill);
+  // The looping peek on touch screens (FLU-125), on both shapes. Counts from
+  // when the launcher really shows (it stays hidden until the health check
+  // answers), and pauses while the chat is open.
+  const peeking = useLauncherPeek(healthy && !open);
 
   // useCallback: keeps the same function between renders, so ChatWindow's
   // Escape listener isn't removed and added again every time.

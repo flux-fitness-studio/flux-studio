@@ -270,7 +270,7 @@ describe("Button", () => {
   );
 
   // FLU-125: with the attribute data-peek, a primary button shows its hover
-  // look without a hover, for the chat launcher's one-time peek on phones
+  // look without a hover, for the chat launcher's looping peek on phones
   // (hover: doesn't work on touch screens). Same sweep, colours and ring.
   const peekShared = [
     "data-peek:before:translate-x-0",

@@ -1,31 +1,30 @@
-// useLauncherPeek: the chat launcher's one-time "peek" on touch screens
+// useLauncherPeek: the chat launcher's looping "peek" on touch screens
 // (FLU-125, docs/DECISIONS.md 2026-12-26).
-// On desktop, hovering the pill shows Fluxbot's robot, "Ask me anything" and
-// the sand sweep (FLU-108). Phones can't hover (Tailwind's hover: only works
-// with (hover: hover)), so there the pill plays that look once by itself:
-// 3s after it appears, for 2.5s, then back to the bubble and its label
-// (Button's 300ms sweep slides back out).
+// On desktop, hovering the launcher shows Fluxbot's robot, "Ask me anything"
+// (on the pill) and the sand sweep (FLU-108). Phones can't hover (Tailwind's
+// hover: only works with (hover: hover)), so there the launcher plays that
+// look by itself, on a loop: 7s normal, 3s peek, 7s normal, 3s peek… for the
+// whole visit, on the pill and the circle alike (Button's 300ms sweep slides
+// in and out each time).
 // - Touch screens only: (hover: none), the exact screens where hover: is off.
 //   A tablet with a trackpad can hover, so it gets the real hover instead.
-// - Never with reduced motion. Checked again when the 3s are up, in case
-//   the visitor turned it on (or connected a mouse) while it waited.
-// - Only while it's a pill. If it stops being one (the visitor scrolled past
-//   the Hero and video, or opened the chat), before or during the peek, it's
-//   skipped for good: no peek when the pill comes back.
-// - Once per page load: kept in the launcher's state, not sessionStorage, so
-//   a refresh plays it again. The launcher stays mounted between pages, so
-//   moving around the site doesn't replay it.
+// - Never with reduced motion, or without matchMedia (very old browsers).
+//   Checked again each time a 7s wait ends, in case the visitor turned
+//   reduced motion on (or connected a mouse): the loop stops there.
+// - Paused while the chat is open (active false): the peek stops at once and
+//   the timers are cleared. When the chat closes, a fresh loop starts with
+//   7s normal.
 // - Its timers are cleared if the launcher goes away.
-// pill: is the launcher a pill right now (shown, over the Hero or video,
-// chat closed)? Returns true while the peek is showing.
+// active: is the launcher showing with the chat closed? Returns true while
+// the peek is showing.
 // Used by: ChatLauncher.tsx. Tests: useLauncherPeek.test.ts,
 // ChatLauncher.test.tsx
 import { useEffect, useState } from "react";
 
-// How long the pill shows before the peek starts, and how long it lasts, in
-// ms (DECISIONS.md 2026-12-26).
-export const PEEK_DELAY = 3000;
-export const PEEK_DURATION = 2500;
+// The loop, in ms (DECISIONS.md 2026-12-26): normal for PEEK_REST, then the
+// peek for PEEK_DURATION, again and again.
+export const PEEK_REST = 7000;
+export const PEEK_DURATION = 3000;
 
 const TOUCH_ONLY = "(hover: none)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -41,42 +40,38 @@ function canPeek(): boolean {
   );
 }
 
-// waiting: not played yet. peeking: showing now. done: played or skipped,
-// for the rest of this page load.
-type Phase = "waiting" | "peeking" | "done";
+export function useLauncherPeek(active: boolean): boolean {
+  const [peeking, setPeeking] = useState(false);
+  // Each time active changes (the chat opens or closes), the loop starts
+  // over from "normal". Reset while rendering, not in an effect (React docs:
+  // "Storing information from previous renders"), so a peek that was cut
+  // short can't reappear for a frame when the chat closes.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    setPeeking(false);
+  }
 
-export function useLauncherPeek(pill: boolean): boolean {
-  const [phase, setPhase] = useState<Phase>("waiting");
-  // Has the pill shown yet? It only counts as "gone" after it has been there:
-  // a page without the pill (Policies) shouldn't use up the peek for when
-  // the visitor moves to the home page.
-  const [pillShown, setPillShown] = useState(false);
-
-  // The pill went away after it had shown (scrolled past, or the chat
-  // opened): the peek is cancelled for good, even if the pill comes back.
-  // Recorded while rendering, not in an effect (React docs: "Storing
-  // information from previous renders"). The return line below already hides
-  // the peek in the same render the pill goes.
-  if (pill && !pillShown) setPillShown(true);
-  if (!pill && pillShown && phase !== "done") setPhase("done");
-
-  // Wait, then start the peek, if the device still allows it (otherwise it's
-  // skipped for good). Cleared if the pill goes, or on unmount.
+  // The loop: wait PEEK_REST, peek for PEEK_DURATION, repeat. One timer at a
+  // time; cleared when active changes or on unmount.
   useEffect(() => {
-    if (!pill || phase !== "waiting" || !canPeek()) return;
-    const timer = setTimeout(
-      () => setPhase(canPeek() ? "peeking" : "done"),
-      PEEK_DELAY,
-    );
+    if (!active || !canPeek()) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function rest() {
+      timer = setTimeout(() => {
+        // Reduced motion turned on (or a mouse connected) while it waited:
+        // stop the loop. It's checked again when the chat next closes.
+        if (!canPeek()) return;
+        setPeeking(true);
+        timer = setTimeout(() => {
+          setPeeking(false);
+          rest();
+        }, PEEK_DURATION);
+      }, PEEK_REST);
+    }
+    rest();
     return () => clearTimeout(timer);
-  }, [pill, phase]);
+  }, [active]);
 
-  // Then end it. Cleared if it's cut short, or on unmount.
-  useEffect(() => {
-    if (phase !== "peeking") return;
-    const timer = setTimeout(() => setPhase("done"), PEEK_DURATION);
-    return () => clearTimeout(timer);
-  }, [phase]);
-
-  return pill && phase === "peeking";
+  return active && peeking;
 }
