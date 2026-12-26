@@ -4,13 +4,22 @@
 // health check says the answer engine is up. Plus C3 (FLU-90): a pill over the
 // top half of the Hero that shrinks into the circle where the Header turns
 // white, and where it sits on the screen (bottom right corner on phones since
-// "View schedule" was removed, FLU-107 and FLU-108).
+// "View schedule" was removed, FLU-107 and FLU-108). Plus FLU-125: the
+// looping peek on touch screens (the hook itself: useLauncherPeek.test.ts).
 // The chat window's own behavior (sending, "thinking…", errors) is tested in
 // ChatWindow.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
+import { INITIAL_DELAY, PEEK_DURATION, PEEK_REST } from "./useLauncherPeek";
 
 // A fresh copy of ChatLauncher that counts how many times the chat window's
 // code is loaded. vi.resetModules gives it new copies of its imports, and
@@ -711,6 +720,308 @@ describe("ChatLauncher", () => {
         const onHover = within(launcher).getByText("TEST LAUNCHER HOVER");
         expect(label(launcher).contains(onHover)).toBe(true);
         expectLabelFolded(launcher);
+      });
+
+      // FLU-125: phones can't hover, so on touch screens the launcher plays
+      // the hover look by itself, on a loop (useLauncherPeek.ts): 3s normal
+      // at first, then 3s peek, 7s normal, 3s peek…, on the pill and the
+      // circle alike, paused while the chat is open (7s normal first when
+      // it closes). The button gets data-peek, and every group-hover: class has a
+      // group-data-peek: twin. CSS does the rest, so these check the classes.
+      describe("the peek on touch screens (FLU-125)", () => {
+        // The device: can it hover? Reduced motion? Narrower than 48rem for
+        // the chat window too, like a phone. Returns a switch for reduced
+        // motion, for turning it on midway.
+        function stubDevice({ hover = false, reducedMotion = false } = {}) {
+          const device = { reducedMotion };
+          vi.stubGlobal("matchMedia", (query: string) => ({
+            matches:
+              (query === "(hover: none)" && !hover) ||
+              (query === "(prefers-reduced-motion: reduce)" &&
+                device.reducedMotion),
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }));
+          return device;
+        }
+
+        // Fake timers from the start, so the waits are counted exactly. The
+        // health check answers straight away (no findBy: it polls with real
+        // timers).
+        async function renderWithFakeTimers(
+          checkHealth: () => Promise<boolean> = async () => true,
+        ) {
+          vi.useFakeTimers();
+          const view = render(
+            <ChatLauncher text={text} locale="en" checkHealth={checkHealth} />,
+          );
+          await act(async () => {}); // the health check answers
+          return view;
+        }
+
+        function wait(ms: number) {
+          act(() => {
+            vi.advanceTimersByTime(ms);
+          });
+        }
+
+        function isPeeking() {
+          return getLauncher().hasAttribute("data-peek");
+        }
+
+        // Checks one cycle from now: normal for `normal` ms, then the peek
+        // for 3s, then normal again.
+        function expectCycle(normal: number) {
+          wait(normal - 1);
+          expect(isPeeking(), `still normal just before ${normal}ms`).toBe(
+            false,
+          );
+          wait(1);
+          expect(isPeeking(), `peeking at ${normal}ms`).toBe(true);
+          wait(PEEK_DURATION - 1);
+          expect(isPeeking(), "still peeking just before 3s").toBe(true);
+          wait(1);
+          expect(isPeeking(), "normal again after 3s").toBe(false);
+        }
+        // The first cycle: 3s normal. Every one after it: 7s normal.
+        const expectFirstCycle = () => expectCycle(INITIAL_DELAY);
+        const expectOneCycle = () => expectCycle(PEEK_REST);
+
+        afterEach(() => {
+          vi.useRealTimers();
+        });
+
+        describe("on a touch screen", () => {
+          beforeEach(() => stubDevice());
+
+          it("loops: 3s normal, 3s peek, then 7s normal, 3s peek…", async () => {
+            addHomePage(0);
+            await renderWithFakeTimers();
+            expectPill(getLauncher());
+            expect(isPeeking()).toBe(false);
+
+            expectFirstCycle();
+            expectOneCycle(); // the second peek, after 7s
+            expectOneCycle(); // and on
+            expect(getLauncher().getAttribute("data-peek")).toBeNull();
+            wait(PEEK_REST);
+            expect(getLauncher().getAttribute("data-peek")).toBe("");
+          });
+
+          it("keeps its name (chat.launcher) during the peek, on both shapes", async () => {
+            const scrollTo = addHomePage(0);
+            await renderWithFakeTimers();
+            wait(INITIAL_DELAY);
+            expect(isPeeking()).toBe(true);
+            expectPill(getLauncher());
+            expect(getLauncher().getAttribute("aria-label")).toBe(
+              "TEST LAUNCHER",
+            );
+            // Nothing new for screen readers: the hover text stays hidden.
+            expect(
+              screen
+                .getByText("TEST LAUNCHER HOVER")
+                .getAttribute("aria-hidden"),
+            ).toBe("true");
+
+            scrollTo(2000); // over "We Are Flux": the circle
+            scroll();
+            wait(PEEK_DURATION + PEEK_REST);
+            expect(isPeeking()).toBe(true);
+            expectCircle(getLauncher());
+            expect(getLauncher().getAttribute("aria-label")).toBe(
+              "TEST LAUNCHER",
+            );
+          });
+
+          // Same as hover: the robot for the bubble, "Ask me anything" for
+          // the label. Both texts share one grid cell, so the pill doesn't
+          // jump (see "hover: the robot icon").
+          it("shows the robot and the hover text, like hovering", async () => {
+            addHomePage(0);
+            await renderWithFakeTimers();
+            const launcher = getLauncher();
+            const pairs: [Element, string, string][] = [
+              [
+                launcher.querySelector('[data-icon="chat"]')!,
+                "group-hover:hidden",
+                "group-data-peek:hidden",
+              ],
+              [
+                launcher.querySelector('[data-icon="robot"]')!,
+                "group-hover:block",
+                "group-data-peek:block",
+              ],
+              [
+                screen.getByText("TEST LAUNCHER"),
+                "group-hover:invisible",
+                "group-data-peek:invisible",
+              ],
+              [
+                screen.getByText("TEST LAUNCHER HOVER"),
+                "group-hover:visible",
+                "group-data-peek:visible",
+              ],
+            ];
+            for (const [element, hover, peek] of pairs) {
+              expect(element.classList.contains(hover), hover).toBe(true);
+              expect(element.classList.contains(peek), peek).toBe(true);
+            }
+            // And the sweep: the white pill's hover look (Button.tsx).
+            for (const name of [
+              "data-peek:before:translate-x-0",
+              "data-peek:before:translate-y-0",
+              "data-peek:ring-1",
+              "data-peek:text-brand-white",
+              "data-peek:ring-brand-white",
+            ]) {
+              expect(launcher.classList.contains(name), name).toBe(true);
+            }
+          });
+
+          // The black circle, like its desktop hover: the sand-to-white
+          // sweep, a black robot and a black ring.
+          it("plays on the black circle too, with the robot and its own sweep", async () => {
+            addHomePage(2000); // over "We Are Flux"
+            await renderWithFakeTimers();
+            const launcher = getLauncher();
+            expectCircle(launcher);
+            expectBlack(launcher);
+
+            expectFirstCycle();
+            wait(PEEK_REST);
+            expect(isPeeking()).toBe(true);
+            expectCircle(launcher); // no label unfolds
+            expect(
+              launcher
+                .querySelector('[data-icon="robot"]')!
+                .classList.contains("group-data-peek:block"),
+            ).toBe(true);
+            for (const name of [
+              "before:to-brand-white",
+              "data-peek:before:translate-x-0",
+              "data-peek:before:translate-y-0",
+              "data-peek:ring-1",
+              "data-peek:text-brand-black",
+              "data-peek:ring-brand-black",
+            ]) {
+              expect(launcher.classList.contains(name), name).toBe(true);
+            }
+          });
+
+          it("keeps looping while the visitor scrolls between the pill and the circle", async () => {
+            const scrollTo = addHomePage(0);
+            await renderWithFakeTimers();
+            expectFirstCycle();
+
+            scrollTo(2000);
+            scroll();
+            expectCircle(getLauncher());
+            expectOneCycle();
+
+            scrollTo(0);
+            scroll();
+            expectPill(getLauncher());
+            expectOneCycle();
+          });
+
+          it("counts from when the launcher shows, after the health check", async () => {
+            addHomePage(0);
+            let answer!: (up: boolean) => void;
+            await renderWithFakeTimers(
+              () => new Promise((resolve) => (answer = resolve)),
+            );
+            wait(30_000); // the health check is slow
+            await act(async () => answer(true));
+
+            expectFirstCycle(); // 3s from when it shows
+            expectOneCycle();
+          });
+
+          it.each([
+            ["during the first wait", INITIAL_DELAY - 1],
+            ["during the first peek", INITIAL_DELAY],
+            ["during a later peek", INITIAL_DELAY + PEEK_DURATION + PEEK_REST],
+          ])(
+            "pauses while the chat is open (opened %s), then starts again with 7s normal when it closes",
+            async (_, before) => {
+              addHomePage(0);
+              await renderWithFakeTimers();
+              wait(before);
+
+              fireEvent.click(getLauncher());
+              expect(getLauncher().getAttribute("aria-expanded")).toBe("true");
+              expect(isPeeking()).toBe(false);
+              wait(60_000); // no peek while it's open
+              expect(isPeeking()).toBe(false);
+
+              // Closed: the full 7s normal first, not 3s, so it doesn't peek
+              // straight away at someone who has just closed the chat.
+              fireEvent.click(getLauncher());
+              expect(isPeeking()).toBe(false);
+              wait(INITIAL_DELAY);
+              expect(isPeeking()).toBe(false);
+              expectCycle(PEEK_REST - INITIAL_DELAY); // the rest of the 7s
+              expectOneCycle();
+            },
+          );
+
+          it("stops the loop if reduced motion is turned on during a 7s wait", async () => {
+            const device = stubDevice();
+            addHomePage(0);
+            await renderWithFakeTimers();
+            expectFirstCycle();
+            wait(PEEK_REST - 1);
+
+            device.reducedMotion = true;
+            wait(1);
+            expect(isPeeking()).toBe(false);
+            wait(60_000);
+            expect(isPeeking()).toBe(false);
+          });
+
+          it.each([
+            ["while it waits", 0],
+            ["during a peek", INITIAL_DELAY],
+          ])(
+            "clears its timer when the launcher goes away %s",
+            async (_, before) => {
+              addHomePage(0);
+              const { unmount } = await renderWithFakeTimers();
+              wait(before);
+              expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+              unmount();
+              expect(vi.getTimerCount()).toBe(0);
+            },
+          );
+        });
+
+        it.each([
+          ["on a screen that can hover (desktop)", { hover: true }],
+          ["with reduced motion", { reducedMotion: true }],
+        ])("never plays %s, on either shape", async (_, device) => {
+          stubDevice(device);
+          const scrollTo = addHomePage(0);
+          await renderWithFakeTimers();
+          wait(60_000);
+          expect(isPeeking()).toBe(false);
+          scrollTo(2000);
+          scroll();
+          wait(60_000);
+          expect(isPeeking()).toBe(false);
+          expect(getLauncher().getAttribute("aria-label")).toBe(
+            "TEST LAUNCHER",
+          );
+        });
+
+        it("never plays without matchMedia (very old browsers)", async () => {
+          addHomePage(0);
+          await renderWithFakeTimers();
+          wait(60_000);
+          expect(isPeeking()).toBe(false);
+        });
       });
     });
   });

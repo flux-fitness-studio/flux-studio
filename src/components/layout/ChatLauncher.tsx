@@ -24,6 +24,14 @@
 //   sit in the same grid cell, so the pill is always as wide as the wider
 //   one and doesn't jump on hover. The button's name (aria-label) is always
 //   chat.launcher, whatever the hover shows.
+// - The peek (FLU-125): phones can't hover, so on touch screens the
+//   launcher plays the hover look by itself, on a loop: 3s normal at first,
+//   then 3s peek, 7s normal, 3s peek…, for the whole visit, on the pill and
+//   the circle alike
+//   (useLauncherPeek.ts). The button gets data-peek, and every group-hover:
+//   class has a group-data-peek: twin (Button does the same for the sweep),
+//   so the circle peeks just like it hovers. Paused while the chat is open
+//   (7s normal first when it closes); skipped with reduced motion.
 // - White over dark sections and photos, black over light ones
 //   (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time
@@ -57,6 +65,7 @@ import { OPEN_CHAT_EVENT } from "@/lib/openChat";
 import type { Dictionary } from "@/lib/i18n";
 import { useOverDark } from "./useOverDark";
 import { useOverChatPill } from "./useOverChatPill";
+import { useLauncherPeek } from "./useLauncherPeek";
 
 // dynamic(): loads ChatWindow's code only when it's first shown.
 // ssr: false: it never shows on the server (the chat starts closed).
@@ -96,6 +105,10 @@ export function ChatLauncher({
   // The pill only over the Hero and the video, and never while the chat is
   // open.
   const pill = overChatPill && !open;
+  // The looping peek on touch screens (FLU-125), on both shapes. Counts from
+  // when the launcher really shows (it stays hidden until the health check
+  // answers), and pauses while the chat is open.
+  const peeking = useLauncherPeek(healthy && !open);
 
   // useCallback: keeps the same function between renders, so ChatWindow's
   // Escape listener isn't removed and added again every time.
@@ -162,12 +175,15 @@ export function ChatLauncher({
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
           aria-haspopup="dialog"
+          // Shows the hover look without a hover (FLU-125). "" or absent,
+          // like a true/false HTML attribute.
+          data-peek={peeking ? "" : undefined}
         >
           {/* Chat bubble, in the same outline style as the site's other icons.
               currentColor: the button's text color, so it switches with the
               button (white on black, black on white). aria-hidden: the
-              aria-label already says what it does. Hidden on hover, when
-              the robot takes its place. */}
+              aria-label already says what it does. Hidden on hover and
+              during the peek, when the robot takes its place. */}
           <svg
             data-icon="chat"
             viewBox="0 0 24 24"
@@ -179,11 +195,12 @@ export function ChatLauncher({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="shrink-0 group-hover:hidden"
+            className="shrink-0 group-hover:hidden group-data-peek:hidden"
           >
             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
           </svg>
-          {/* Fluxbot's robot, shown on hover instead of the bubble: an
+          {/* Fluxbot's robot, shown on hover (and during the peek) instead
+              of the bubble: an
               original TV-headed robot (antenna "ears", a screen for a head,
               two dot eyes, a small mouth, a stand), in the same outline
               style, drawn only in currentColor (BRAND.md). */}
@@ -198,7 +215,7 @@ export function ChatLauncher({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="hidden shrink-0 group-hover:block"
+            className="hidden shrink-0 group-hover:block group-data-peek:block"
           >
             <path d="M9 2l3 3 3-3" />
             <rect x="3" y="5" width="18" height="13" rx="3" />
@@ -222,12 +239,12 @@ export function ChatLauncher({
             }`}
           >
             <span className="grid text-center">
-              <span className="col-start-1 row-start-1 group-hover:invisible">
+              <span className="col-start-1 row-start-1 group-hover:invisible group-data-peek:invisible">
                 {text.launcher}
               </span>
               <span
                 aria-hidden="true"
-                className="invisible col-start-1 row-start-1 group-hover:visible"
+                className="invisible col-start-1 row-start-1 group-hover:visible group-data-peek:visible"
               >
                 {text.launcherHover}
               </span>

@@ -11,6 +11,7 @@
 //
 // Below is the smallest layout Next.js accepts. Replace it as you build.
 
+import type { Viewport } from "next";
 import { Cormorant_Garamond, DM_Serif_Display } from "next/font/google";
 import "../globals.css";
 import { ChatLauncher } from "@/components/layout/ChatLauncher";
@@ -37,6 +38,19 @@ const bodyFont = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-cormorant-garamond",
 });
+
+// The <meta name="viewport"> tag. width and initialScale are Next.js's own
+// defaults, written out so adding interactiveWidget can't drop them.
+// interactiveWidget "resizes-content" (FLU-123): on Android Chrome, the
+// keyboard shrinks the page instead of covering it, so the chat window's
+// input stays above the keyboard. iOS ignores it; ChatWindow follows
+// window.visualViewport there (useVisualViewport.ts).
+// Docs: node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-viewport.md
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 // Tells Next.js which values [locale] can have, so it can build /en and /es.
 // Required because [locale] is the top folder of every page.

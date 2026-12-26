@@ -2,10 +2,13 @@
 // question through POST /api/chat, the "thinking…" state, and errors. Plus C4
 // (FLU-91): the greeting, the line saying it's an AI, and the quick replies
 // (two since FLU-108: Schedule and Pricing, no Classes). Plus FLU-93: the privacy line with its link to the Privacy page.
+// Plus FLU-123: on phones a floating sheet that fits above the keyboard
+// (visualViewport), no keyboard on opening, scrolling to the newest message,
+// and chat-sized text; desktop unchanged.
 // Opening it from the launcher, lazy loading and focus are tested in
 // ChatLauncher.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 
@@ -85,13 +88,37 @@ function sentBody(fetchMock: ReturnType<typeof vi.fn>, call = 0) {
 // Pretends the screen is phone-sized or desktop-sized. jsdom has no
 // matchMedia, so the chat window asks this fake instead. Phones are narrower
 // than Tailwind's md breakpoint (48rem = 768px).
-function stubScreen(size: "phone" | "desktop") {
+// touch: a touch screen (pointer: coarse), like a tablet.
+function stubScreen(size: "phone" | "desktop", { touch = false } = {}) {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(min-width: 48rem)" && size === "desktop",
+    matches:
+      (query === "(min-width: 48rem)" && size === "desktop") ||
+      (query === "(pointer: coarse)" && touch),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
+}
+
+// A fake window.visualViewport (jsdom has none): the visible part of the
+// screen. move() is what a phone does when the keyboard opens or closes.
+// pageHeight: the page's own height (documentElement.clientHeight), which
+// the keyboard doesn't change on iOS.
+function stubVisualViewport(height: number, offsetTop = 0, pageHeight = 800) {
+  const viewport = Object.assign(new EventTarget(), { height, offsetTop });
+  vi.stubGlobal("visualViewport", viewport);
+  Object.defineProperty(document.documentElement, "clientHeight", {
+    configurable: true,
+    get: () => pageHeight,
+  });
+  return {
+    move(next: { height: number; offsetTop: number }) {
+      Object.assign(viewport, next);
+      act(() => {
+        viewport.dispatchEvent(new Event("resize"));
+      });
+    },
+  };
 }
 
 // The chat window with a bit of page behind it (a link and a button), like the
@@ -133,6 +160,8 @@ describe("ChatWindow", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    // stubVisualViewport's page height.
+    delete (document.documentElement as { clientHeight?: number }).clientHeight;
   });
 
   describe("text from the dictionary", () => {
@@ -167,12 +196,18 @@ describe("ChatWindow", () => {
     // jsdom doesn't apply CSS, so a broken class name (like two stuck together,
     // "md:bottom-22.5md:h-120") still passes every other test while the real
     // browser opens the window off screen. classList checks each class on its own.
-    it("is full screen on phones, and 360px wide 16px above the launcher on desktop", async () => {
+    it("floats as a sheet on phones, and is 360px wide 16px above the launcher on desktop", async () => {
       await renderChatWindow();
       const classes = screen.getByRole("dialog").classList;
+      // Not the whole screen on phones any more (FLU-123).
+      expect(classes.contains("inset-0")).toBe(false);
       for (const name of [
         "fixed",
-        "inset-0",
+        "inset-x-3",
+        "top-14",
+        "bottom-3",
+        "rounded-2xl",
+        // Desktop, unchanged:
         "md:inset-auto",
         "md:right-6",
         // 16px above the launcher: 30px from the bottom + 56px tall + 16px = 102px
@@ -296,8 +331,8 @@ describe("ChatWindow", () => {
       ).toBe(true);
     });
 
-    // Focus goes straight to the input when the chat opens, so a screen
-    // reader would skip the line. As the dialog's description, it's read out
+    // Focus skips the line when the chat opens (to the input on desktop, to
+    // the window on phones), so a screen reader wouldn't reach it. As the dialog's description, it's read out
     // with the dialog's name when the chat opens.
     it("makes the AI notice the dialog's description, so screen readers read it on opening", async () => {
       await renderChatWindow();
@@ -459,10 +494,17 @@ describe("ChatWindow", () => {
     });
 
     // Small and quiet, with brand classes only.
-    it("is small, centred and quiet: text-xs, text-center, text-brand-black/60", async () => {
+    // 14px on phones (FLU-123: 12px Cormorant was hard to read on a phone),
+    // still 12px on desktop.
+    it("is small, centred and quiet: text-label on phones, text-xs on desktop, text-brand-black/60", async () => {
       await renderChatWindow();
       const line = privacyLine();
-      for (const name of ["text-xs", "text-center", "text-brand-black/60"]) {
+      for (const name of [
+        "text-label",
+        "md:text-xs",
+        "text-center",
+        "text-brand-black/60",
+      ]) {
         expect(line.classList.contains(name), `missing class ${name}`).toBe(
           true,
         );
@@ -666,9 +708,10 @@ describe("ChatWindow", () => {
     });
   });
 
-  // On phones the window covers the whole screen, so the page behind it must
-  // be out of reach: no Tab, no screen reader, no scrolling.
-  describe("on phones (full screen)", () => {
+  // On phones the window is a modal sheet over the dimmed page (FLU-123), so
+  // the page behind it must be out of reach: no Tab, no screen reader, no
+  // scrolling.
+  describe("on phones (modal sheet)", () => {
     beforeEach(() => stubScreen("phone"));
 
     it("is a modal dialog", async () => {
@@ -691,6 +734,22 @@ describe("ChatWindow", () => {
           expect(pageControls).not.toContain(document.activeElement);
         }
       }
+    });
+
+    // Focus starts on the window itself on phones (FLU-123). Shift+Tab from
+    // there used to leave the chat for the browser's address bar.
+    it("sends Shift+Tab straight after opening to the last control, not out of the window", async () => {
+      const { pageControls } = await renderChatWindowOverPage();
+      const user = userEvent.setup();
+      const dialog = screen.getByRole("dialog");
+      expect(document.activeElement).toBe(dialog);
+
+      await user.keyboard("{Shift>}{Tab}{/Shift}");
+      // The privacy link: the last control in the window.
+      expect(document.activeElement).toBe(
+        screen.getByRole("link", { name: "TEST PRIVACY LINK" }),
+      );
+      expect(pageControls).not.toContain(document.activeElement);
     });
 
     it("hides the page behind it from screen readers and the keyboard (inert)", async () => {
@@ -727,6 +786,276 @@ describe("ChatWindow", () => {
       expect(
         document.documentElement.classList.contains("overflow-hidden"),
       ).toBe(false);
+    });
+  });
+
+  // FLU-123 (Kanami's iPhone screenshots): on phones the window used to fill
+  // the screen, and the iOS keyboard pushed its header off the top. Now it's
+  // a floating sheet that fits the part of the screen the visitor can see.
+  describe("on phones: a floating sheet that fits above the keyboard (FLU-123)", () => {
+    beforeEach(() => stubScreen("phone"));
+
+    function sheet() {
+      return screen.getByRole("dialog");
+    }
+
+    it("floats as a rounded sheet over a dimmed page", async () => {
+      await renderChatWindow();
+      for (const name of [
+        "rounded-2xl",
+        "shadow-2xl",
+        "border-brand-black/15",
+        "overflow-hidden",
+      ]) {
+        expect(sheet().classList.contains(name), name).toBe(true);
+      }
+      const backdrop = document.querySelector("[data-chat-backdrop]");
+      expect(backdrop, "backdrop").not.toBeNull();
+      expect(backdrop!.getAttribute("aria-hidden")).toBe("true");
+      for (const name of [
+        "fixed",
+        "inset-0",
+        "bg-brand-black/40",
+        "md:hidden",
+      ]) {
+        expect(backdrop!.classList.contains(name), name).toBe(true);
+      }
+      // Under the sheet, not over it.
+      expect(
+        backdrop!.compareDocumentPosition(sheet()) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("without visualViewport, keeps its plain position: 56px from the top, 12px from the sides and bottom", async () => {
+      await renderChatWindow();
+      for (const name of ["inset-x-3", "top-14", "bottom-3"]) {
+        expect(sheet().classList.contains(name), name).toBe(true);
+      }
+      expect(sheet().classList.contains("top-(--chat-top)")).toBe(false);
+      expect(sheet().style.getPropertyValue("--chat-top")).toBe("");
+    });
+
+    it("fits inside the visible area: 56px below its top, 12px above its bottom", async () => {
+      stubVisualViewport(800);
+      await renderChatWindow();
+      expect(sheet().style.getPropertyValue("--chat-top")).toBe("56px");
+      expect(sheet().style.getPropertyValue("--chat-height")).toBe("732px"); // 800 - 56 - 12
+      for (const name of [
+        "top-(--chat-top)",
+        "h-(--chat-height)",
+        "inset-x-3",
+      ]) {
+        expect(sheet().classList.contains(name), name).toBe(true);
+      }
+      expect(sheet().classList.contains("top-14")).toBe(false);
+    });
+
+    // iOS: the keyboard shrinks the visible area and slides it down the page.
+    it("follows the keyboard: stays inside the visible area, with 8px margins", async () => {
+      const viewport = stubVisualViewport(800);
+      await renderChatWindow();
+
+      viewport.move({ height: 400, offsetTop: 300 });
+      expect(sheet().style.getPropertyValue("--chat-top")).toBe("308px");
+      expect(sheet().style.getPropertyValue("--chat-height")).toBe("384px"); // 400 - 8 - 8
+      expect(sheet().classList.contains("inset-x-2")).toBe(true);
+
+      // Keyboard closed again: back to the roomy margins.
+      viewport.move({ height: 800, offsetTop: 0 });
+      expect(sheet().style.getPropertyValue("--chat-top")).toBe("56px");
+      expect(sheet().classList.contains("inset-x-3")).toBe(true);
+    });
+
+    it("slides smoothly, except with reduced motion, and never on desktop", async () => {
+      await renderChatWindow();
+      for (const name of [
+        "transition-[top,height,left,right]",
+        "motion-reduce:transition-none",
+        "md:transition-none",
+      ]) {
+        expect(sheet().classList.contains(name), name).toBe(true);
+      }
+    });
+
+    // The keyboard would cover the greeting and quick replies straight away.
+    it("doesn't open the keyboard on opening: focus goes to the window, not the input", async () => {
+      await renderChatWindow();
+      expect(document.activeElement).toBe(sheet());
+      expect(document.activeElement).not.toBe(screen.getByRole("textbox"));
+      expect(sheet().getAttribute("tabindex")).toBe("-1");
+    });
+
+    it("uses small quick replies (44px), lighter next to the greeting", async () => {
+      await renderChatWindow();
+      const chip = screen.getByRole("button", { name: "TEST CHIP SCHEDULE" });
+      expect(chip.classList.contains("min-h-11")).toBe(true);
+    });
+  });
+
+  describe("on desktop, unchanged by FLU-123", () => {
+    beforeEach(() => stubScreen("desktop"));
+
+    it("puts the cursor in the input on opening, with a mouse", async () => {
+      await renderChatWindow();
+      expect(document.activeElement).toBe(screen.getByRole("textbox"));
+    });
+
+    it("has no dimmed page and keeps the normal quick replies (48px)", async () => {
+      stubVisualViewport(800);
+      await renderChatWindow();
+      expect(document.querySelector("[data-chat-backdrop]")).toBeNull();
+      const chip = screen.getByRole("button", { name: "TEST CHIP SCHEDULE" });
+      expect(chip.classList.contains("min-h-12")).toBe(true);
+      // visualViewport is only for phones.
+      expect(
+        screen.getByRole("dialog").style.getPropertyValue("--chat-top"),
+      ).toBe("");
+    });
+
+    // A tablet wider than 768px still has an on-screen keyboard.
+    it("doesn't open the keyboard on a touch screen either", async () => {
+      stubScreen("desktop", { touch: true });
+      await renderChatWindow();
+      expect(document.activeElement).toBe(screen.getByRole("dialog"));
+    });
+  });
+
+  describe("scrolling to the newest message (FLU-123)", () => {
+    // jsdom has no layout: give the list a height and watch scrollTop.
+    function watchScroll() {
+      const list = screen.getByRole("dialog").querySelector("[aria-live]")!;
+      const scrolledTo: number[] = [];
+      Object.defineProperty(list, "scrollHeight", {
+        configurable: true,
+        get: () => 1234,
+      });
+      Object.defineProperty(list, "scrollTop", {
+        configurable: true,
+        get: () => 0,
+        set: (value: number) => scrolledTo.push(value),
+      });
+      return { list, scrolledTo };
+    }
+
+    it("scrolls to the end for the question, 'Thinking…' and the answer", async () => {
+      let sendAnswer!: (response: unknown) => void;
+      fetchMock.mockReturnValue(
+        new Promise((resolve) => {
+          sendAnswer = resolve;
+        }),
+      );
+      await renderChatWindow();
+      const { scrolledTo } = watchScroll();
+
+      await ask("TEST QUESTION");
+      await screen.findByText("TEST THINKING");
+      const beforeAnswer = scrolledTo.length;
+      expect(beforeAnswer).toBeGreaterThan(0);
+      expect(new Set(scrolledTo)).toEqual(new Set([1234]));
+
+      sendAnswer(answerResponse("TEST ANSWER"));
+      await screen.findByText("TEST ANSWER");
+      expect(scrolledTo.length).toBeGreaterThan(beforeAnswer);
+      expect(scrolledTo.at(-1)).toBe(1234);
+    });
+
+    it("scrolls to the end when the keyboard changes the space", async () => {
+      stubScreen("phone");
+      const viewport = stubVisualViewport(800);
+      await renderChatWindow();
+      const { scrolledTo } = watchScroll();
+
+      viewport.move({ height: 400, offsetTop: 300 });
+      expect(scrolledTo.at(-1)).toBe(1234);
+    });
+
+    // The sheet's height slides for 200ms, so the list keeps changing size
+    // after the keyboard event: it stays at the end while it does.
+    it("stays at the end while the list changes size", async () => {
+      let onResize: (() => void) | undefined;
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            onResize = callback;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      await renderChatWindow();
+      const { scrolledTo } = watchScroll();
+
+      onResize!();
+      expect(scrolledTo).toEqual([1234]);
+    });
+
+    it("doesn't scroll the page behind when the list hits its end", async () => {
+      await renderChatWindow();
+      const list = screen.getByRole("dialog").querySelector("[aria-live]")!;
+      expect(list.classList.contains("overscroll-contain")).toBe(true);
+    });
+  });
+
+  describe("chat text and notices (FLU-123)", () => {
+    it("uses 17px chat text on phones and the body size on desktop", async () => {
+      await renderChatWindow();
+      const list = screen.getByRole("dialog").querySelector("[aria-live]")!;
+      for (const name of ["text-[17px]/snug", "md:text-body-lg"]) {
+        expect(list.classList.contains(name), name).toBe(true);
+      }
+    });
+
+    it("keeps line breaks in answers and questions", async () => {
+      fetchMock.mockResolvedValue(answerResponse("TEST LINE 1\nTEST LINE 2"));
+      await renderChatWindow();
+      await ask("TEST QUESTION");
+
+      const answer = await screen.findByText(/TEST LINE 1/);
+      expect(answer.textContent).toBe("TEST LINE 1\nTEST LINE 2");
+      expect(answer.classList.contains("whitespace-pre-line")).toBe(true);
+      expect(
+        screen
+          .getByText("TEST QUESTION")
+          .classList.contains("whitespace-pre-line"),
+      ).toBe(true);
+    });
+
+    it("shows 'Thinking…' as a pale bubble", async () => {
+      fetchMock.mockReturnValue(new Promise(() => {}));
+      await renderChatWindow();
+      await ask("TEST QUESTION");
+
+      const thinking = await screen.findByText("TEST THINKING");
+      expect(thinking.getAttribute("data-chat-notice")).toBe("thinking");
+      for (const name of ["rounded-2xl", "bg-brand-sand/50", "italic"]) {
+        expect(thinking.classList.contains(name), name).toBe(true);
+      }
+    });
+
+    it.each([
+      ["error", serverErrorResponse, "TEST ERROR"],
+      ["limit", limitResponse, "TEST LIMIT"],
+    ] as const)(
+      "shows the %s message as an outlined bubble",
+      async (kind, response, message) => {
+        fetchMock.mockResolvedValue(response);
+        await renderChatWindow();
+        await ask("TEST QUESTION");
+
+        const notice = await screen.findByText(message);
+        expect(notice.getAttribute("data-chat-notice")).toBe(kind);
+        for (const name of ["rounded-2xl", "border", "border-brand-sand"]) {
+          expect(notice.classList.contains(name), name).toBe(true);
+        }
+      },
+    );
+
+    it("balances the AI notice's lines when it wraps", async () => {
+      await renderChatWindow();
+      const notice = screen.getByText("TEST AI NOTICE");
+      expect(notice.classList.contains("text-balance")).toBe(true);
     });
   });
 
