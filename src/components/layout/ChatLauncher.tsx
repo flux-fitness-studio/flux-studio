@@ -25,12 +25,13 @@
 //   one and doesn't jump on hover. The button's name (aria-label) is always
 //   chat.launcher, whatever the hover shows.
 // - The peek (FLU-125): phones can't hover, so on touch screens the
-//   launcher plays the hover look by itself, on a loop: 7s normal, 3s peek,
-//   for the whole visit, on the pill and the circle alike
+//   launcher plays the hover look by itself, on a loop: 3s normal at first,
+//   then 3s peek, 7s normal, 3s peek…, for the whole visit, on the pill and
+//   the circle alike
 //   (useLauncherPeek.ts). The button gets data-peek, and every group-hover:
 //   class has a group-data-peek: twin (Button does the same for the sweep),
-//   so the circle peeks just like it hovers. Paused while the chat is open;
-//   skipped with reduced motion.
+//   so the circle peeks just like it hovers. Paused while the chat is open
+//   (7s normal first when it closes); skipped with reduced motion.
 // - White over dark sections and photos, black over light ones
 //   (useOverDark.ts)
 // - Small on purpose: the chat window's code is only downloaded the first time

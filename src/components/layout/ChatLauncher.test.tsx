@@ -19,7 +19,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatLauncher } from "./ChatLauncher";
-import { PEEK_DURATION, PEEK_REST } from "./useLauncherPeek";
+import { INITIAL_DELAY, PEEK_DURATION, PEEK_REST } from "./useLauncherPeek";
 
 // A fresh copy of ChatLauncher that counts how many times the chat window's
 // code is loaded. vi.resetModules gives it new copies of its imports, and
@@ -723,9 +723,10 @@ describe("ChatLauncher", () => {
       });
 
       // FLU-125: phones can't hover, so on touch screens the launcher plays
-      // the hover look by itself, on a loop (useLauncherPeek.ts): 7s normal,
-      // 3s peek, on the pill and the circle alike, paused while the chat is
-      // open. The button gets data-peek, and every group-hover: class has a
+      // the hover look by itself, on a loop (useLauncherPeek.ts): 3s normal
+      // at first, then 3s peek, 7s normal, 3s peek…, on the pill and the
+      // circle alike, paused while the chat is open (7s normal first when
+      // it closes). The button gets data-peek, and every group-hover: class has a
       // group-data-peek: twin. CSS does the rest, so these check the classes.
       describe("the peek on touch screens (FLU-125)", () => {
         // The device: can it hover? Reduced motion? Narrower than 48rem for
@@ -745,7 +746,7 @@ describe("ChatLauncher", () => {
           return device;
         }
 
-        // Fake timers from the start, so the 7s are counted exactly. The
+        // Fake timers from the start, so the waits are counted exactly. The
         // health check answers straight away (no findBy: it polls with real
         // timers).
         async function renderWithFakeTimers(
@@ -769,18 +770,23 @@ describe("ChatLauncher", () => {
           return getLauncher().hasAttribute("data-peek");
         }
 
-        // Checks one full cycle from now: normal for 7s, then the peek for
-        // 3s, then normal again.
-        function expectOneCycle() {
-          wait(PEEK_REST - 1);
-          expect(isPeeking(), "still normal just before 7s").toBe(false);
+        // Checks one cycle from now: normal for `normal` ms, then the peek
+        // for 3s, then normal again.
+        function expectCycle(normal: number) {
+          wait(normal - 1);
+          expect(isPeeking(), `still normal just before ${normal}ms`).toBe(
+            false,
+          );
           wait(1);
-          expect(isPeeking(), "peeking at 7s").toBe(true);
+          expect(isPeeking(), `peeking at ${normal}ms`).toBe(true);
           wait(PEEK_DURATION - 1);
           expect(isPeeking(), "still peeking just before 3s").toBe(true);
           wait(1);
           expect(isPeeking(), "normal again after 3s").toBe(false);
         }
+        // The first cycle: 3s normal. Every one after it: 7s normal.
+        const expectFirstCycle = () => expectCycle(INITIAL_DELAY);
+        const expectOneCycle = () => expectCycle(PEEK_REST);
 
         afterEach(() => {
           vi.useRealTimers();
@@ -789,14 +795,14 @@ describe("ChatLauncher", () => {
         describe("on a touch screen", () => {
           beforeEach(() => stubDevice());
 
-          it("loops: 7s normal, 3s peek, 7s normal, 3s peek…", async () => {
+          it("loops: 3s normal, 3s peek, then 7s normal, 3s peek…", async () => {
             addHomePage(0);
             await renderWithFakeTimers();
             expectPill(getLauncher());
             expect(isPeeking()).toBe(false);
 
-            expectOneCycle();
-            expectOneCycle(); // the second peek
+            expectFirstCycle();
+            expectOneCycle(); // the second peek, after 7s
             expectOneCycle(); // and on
             expect(getLauncher().getAttribute("data-peek")).toBeNull();
             wait(PEEK_REST);
@@ -806,7 +812,7 @@ describe("ChatLauncher", () => {
           it("keeps its name (chat.launcher) during the peek, on both shapes", async () => {
             const scrollTo = addHomePage(0);
             await renderWithFakeTimers();
-            wait(PEEK_REST);
+            wait(INITIAL_DELAY);
             expect(isPeeking()).toBe(true);
             expectPill(getLauncher());
             expect(getLauncher().getAttribute("aria-label")).toBe(
@@ -883,7 +889,7 @@ describe("ChatLauncher", () => {
             expectCircle(launcher);
             expectBlack(launcher);
 
-            expectOneCycle();
+            expectFirstCycle();
             wait(PEEK_REST);
             expect(isPeeking()).toBe(true);
             expectCircle(launcher); // no label unfolds
@@ -907,7 +913,7 @@ describe("ChatLauncher", () => {
           it("keeps looping while the visitor scrolls between the pill and the circle", async () => {
             const scrollTo = addHomePage(0);
             await renderWithFakeTimers();
-            expectOneCycle();
+            expectFirstCycle();
 
             scrollTo(2000);
             scroll();
@@ -929,14 +935,16 @@ describe("ChatLauncher", () => {
             wait(30_000); // the health check is slow
             await act(async () => answer(true));
 
+            expectFirstCycle(); // 3s from when it shows
             expectOneCycle();
           });
 
           it.each([
-            ["while it waits", PEEK_REST - 1],
-            ["during a peek", PEEK_REST],
+            ["during the first wait", INITIAL_DELAY - 1],
+            ["during the first peek", INITIAL_DELAY],
+            ["during a later peek", INITIAL_DELAY + PEEK_DURATION + PEEK_REST],
           ])(
-            "pauses while the chat is open (opened %s), then starts a fresh loop when it closes",
+            "pauses while the chat is open (opened %s), then starts again with 7s normal when it closes",
             async (_, before) => {
               addHomePage(0);
               await renderWithFakeTimers();
@@ -948,9 +956,13 @@ describe("ChatLauncher", () => {
               wait(60_000); // no peek while it's open
               expect(isPeeking()).toBe(false);
 
-              fireEvent.click(getLauncher()); // closed: 7s normal, then peek
+              // Closed: the full 7s normal first, not 3s, so it doesn't peek
+              // straight away at someone who has just closed the chat.
+              fireEvent.click(getLauncher());
               expect(isPeeking()).toBe(false);
-              expectOneCycle();
+              wait(INITIAL_DELAY);
+              expect(isPeeking()).toBe(false);
+              expectCycle(PEEK_REST - INITIAL_DELAY); // the rest of the 7s
               expectOneCycle();
             },
           );
@@ -959,7 +971,7 @@ describe("ChatLauncher", () => {
             const device = stubDevice();
             addHomePage(0);
             await renderWithFakeTimers();
-            expectOneCycle();
+            expectFirstCycle();
             wait(PEEK_REST - 1);
 
             device.reducedMotion = true;
@@ -971,7 +983,7 @@ describe("ChatLauncher", () => {
 
           it.each([
             ["while it waits", 0],
-            ["during a peek", PEEK_REST],
+            ["during a peek", INITIAL_DELAY],
           ])(
             "clears its timer when the launcher goes away %s",
             async (_, before) => {

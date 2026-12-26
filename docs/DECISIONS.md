@@ -5,12 +5,13 @@ Ask the team before changing a decision, then add a new entry instead of editing
 
 ## 2026-12-26: The chat launcher's peek on phones loops
 
-- **Decision (Kanami, after testing on her iPhone):** on touch screens, the chat launcher plays its hover look by itself, on a loop for the whole visit (FLU-125): **7 s** normal, then a **3 s** peek (robot, sand sweep, and "Ask me anything" on the pill), again and again. Button's 300 ms sweep slides it in and out, like a real hover.
+- **Decision (Kanami, after testing on her iPhone):** on touch screens, the chat launcher plays its hover look by itself, on a loop for the whole visit (FLU-125): **3 s** normal when it first shows, then a **3 s** peek (robot, sand sweep, and "Ask me anything" on the pill), then **7 s** normal, 3 s peek, again and again. Button's 300 ms sweep slides it in and out, like a real hover.
+- **No cap:** Kanami chose to keep the loop going for the whole visit (not stop after a few loops). Visitors with Reduce Motion never see it.
 - **Pill and circle:** it plays on both shapes, like desktop hover, so it keeps going after the visitor scrolls past the Hero and video.
-- **Paused while the chat is open.** When it closes, the loop starts again with 7 s normal.
-- **Skipped:** on screens that can hover (`(hover: none)` doesn't match: desktop, or a tablet with a trackpad, which get the real hover), and with reduced motion. Reduced motion is checked again at the end of each 7 s wait, so turning it on stops the loop.
+- **Paused while the chat is open.** When it closes, the loop starts again with the full 7 s normal (not 3 s), so it doesn't peek straight away at someone who has just closed the chat.
+- **Skipped:** on screens that can hover (`(hover: none)` doesn't match: desktop, or a tablet with a trackpad, which get the real hover), and with reduced motion. Reduced motion is checked again at the end of each wait, so turning it on stops the loop.
 - **Replaces** the first version in the same ticket (once per page load, pill only, 3 s wait, 2.5 s peek), which never reached `dev`.
-- **Easy to change:** `PEEK_REST` and `PEEK_DURATION` in `src/components/layout/useLauncherPeek.ts`.
+- **Easy to change:** `INITIAL_DELAY`, `PEEK_REST` and `PEEK_DURATION` in `src/components/layout/useLauncherPeek.ts`.
 
 ## 2026-12-24: Fluxbot answers at temperature 0.3
 
