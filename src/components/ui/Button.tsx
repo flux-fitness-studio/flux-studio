@@ -23,6 +23,10 @@
 // Every button is a hover group (group), so what's inside it can change when
 // the button itself is hovered, with group-hover: (the chat launcher's robot
 // icon and "Ask me anything", FLU-108).
+// data-peek (FLU-125): a primary <button> (not a link: Button with href
+// doesn't take it) with data-peek="" shows its hover look without a hover,
+// for the chat launcher's looping peek on phones (useLauncherPeek.ts).
+// What's inside follows with group-data-peek:.
 // Links to other websites (like Fitco) open in a new tab automatically.
 // Tests to write first: Button.test.tsx
 
@@ -49,6 +53,9 @@ interface NativeButtonProps
     SharedProps,
     Omit<ComponentPropsWithRef<"button">, keyof SharedProps | "className"> {
   href?: undefined;
+  // Shows the primary hover look without a hover (FLU-125): "" for on, left
+  // out for off, like a true/false HTML attribute.
+  "data-peek"?: "";
 }
 
 type ButtonProps = LinkButtonProps | NativeButtonProps;
@@ -75,13 +82,15 @@ export function Button(props: ButtonProps) {
   //   so nothing inside is cut off, even while the chat launcher shrinks.
   //   Its own focus outline and ring are drawn outside and aren't clipped.
   // - Reduced motion: the layer appears at once instead of sliding.
+  // - data-peek: the same look without a hover (FLU-125). Unlike hover:,
+  //   it also works on touch screens.
   const sweep =
-    "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand-sand before:-translate-x-full before:translate-y-full before:transition-transform before:duration-300 before:ease-out motion-reduce:before:transition-none hover:before:translate-x-0 hover:before:translate-y-0 hover:ring-1";
+    "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-brand-sand before:-translate-x-full before:translate-y-full before:transition-transform before:duration-300 before:ease-out motion-reduce:before:transition-none hover:before:translate-x-0 hover:before:translate-y-0 hover:ring-1 data-peek:before:translate-x-0 data-peek:before:translate-y-0 data-peek:ring-1";
 
   const primaryClasses =
     tone === "light"
-      ? `bg-brand-white/90 text-brand-black focus-visible:outline-brand-white ${sweep} before:to-brand-black before:to-80% hover:text-brand-white hover:ring-brand-white`
-      : `bg-brand-black text-brand-white focus-visible:outline-brand-black ${sweep} before:to-brand-white hover:text-brand-black hover:ring-brand-black`;
+      ? `bg-brand-white/90 text-brand-black focus-visible:outline-brand-white ${sweep} before:to-brand-black before:to-80% hover:text-brand-white hover:ring-brand-white data-peek:text-brand-white data-peek:ring-brand-white`
+      : `bg-brand-black text-brand-white focus-visible:outline-brand-black ${sweep} before:to-brand-white hover:text-brand-black hover:ring-brand-black data-peek:text-brand-black data-peek:ring-brand-black`;
 
   // Light: the text turns black on hover, because white on sand is hard to read.
   const secondaryClasses =
