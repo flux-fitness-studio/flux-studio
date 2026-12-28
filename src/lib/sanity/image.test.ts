@@ -13,6 +13,11 @@ async function loadSquarePhotoUrl() {
   return squarePhotoUrl;
 }
 
+async function loadLandscapePhotoUrl() {
+  const { landscapePhotoUrl } = await import("./image");
+  return landscapePhotoUrl;
+}
+
 async function loadPortraitPhotoUrl() {
   const { portraitPhotoUrl } = await import("./image");
   return portraitPhotoUrl;
@@ -90,6 +95,39 @@ describe("portraitPhotoUrl", () => {
   it("lets Sanity pick the smallest file format", async () => {
     const portraitPhotoUrl = await loadPortraitPhotoUrl();
     const url = new URL(portraitPhotoUrl(tallPhoto));
+    expect(url.searchParams.get("auto")).toBe("format");
+  });
+});
+
+// The coach pop-up's photo on phones (FLU-127): a 4:3 box above the text.
+// Like portraitPhotoUrl, a 4:3 photo fills it exactly, so nothing is trimmed
+// again and the cut stays around the marked spot (the coach's face).
+describe("landscapePhotoUrl", () => {
+  it("links to the photo on Sanity's image server, in our project", async () => {
+    const landscapePhotoUrl = await loadLandscapePhotoUrl();
+    expect(landscapePhotoUrl(tallPhoto)).toContain(
+      "https://cdn.sanity.io/images/test-project/test-dataset/abc123-1000x2000.jpg",
+    );
+  });
+
+  it("asks for a 1200 × 900 photo (4:3)", async () => {
+    const landscapePhotoUrl = await loadLandscapePhotoUrl();
+    const url = new URL(landscapePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("w")).toBe("1200");
+    expect(url.searchParams.get("h")).toBe("900");
+  });
+
+  // The 4:3 cut is the photo's full width (1000 × 750). Centred on the
+  // marked spot (at 1500), it runs from 1125 to 1875, inside the photo.
+  it("cuts the 4:3 shape around the marked spot", async () => {
+    const landscapePhotoUrl = await loadLandscapePhotoUrl();
+    const url = new URL(landscapePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("rect")).toBe("0,1125,1000,750");
+  });
+
+  it("lets Sanity pick the smallest file format", async () => {
+    const landscapePhotoUrl = await loadLandscapePhotoUrl();
+    const url = new URL(landscapePhotoUrl(tallPhoto));
     expect(url.searchParams.get("auto")).toBe("format");
   });
 });

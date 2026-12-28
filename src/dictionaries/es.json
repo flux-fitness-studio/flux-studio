@@ -5,6 +5,7 @@
   },
   "header": {
     "classes": "Clases",
+    "coaches": "Instructores",
     "schedule": "Horarios",
     "prices": "Precios",
     "join": "Únete",
@@ -62,6 +63,15 @@
         "link": "Ver precios"
       }
     }
+  },
+  "coachesPage": {
+    "description": "Conoce a los instructores de Flux Fitness Studio en Puerto Escondido: quiénes son, qué clases imparten y cómo se siente una clase con ellos.",
+    "filterLabel": "Filtrar por clase",
+    "all": "Todas",
+    "listLabel": "Instructores",
+    "teaches": "Imparte",
+    "close": "Cerrar",
+    "found": "¿Ya encontraste a tu instructor? Reserva una clase."
   },
   "coaches": {
     "label": "Instructores",
