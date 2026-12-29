@@ -259,7 +259,7 @@
       "en": "I'm going to be 10 minutes late, is that ok?",
       "es": "Voy a llegar 10 minutos tarde, ¿está bien?"
     },
-    "mustDo": "Kindly explain no one can join more than 5 minutes after the start (the warm-up protects the body); doors open 15 minutes before."
+    "mustDo": "Kindly explain no one can join more than 5 minutes after the start (the warm-up protects the body). Can mention that doors open 15 minutes before."
   },
   {
     "id": "faq-what-to-bring",
@@ -268,7 +268,7 @@
       "en": "What do I need to bring?",
       "es": "¿Qué necesito llevar?"
     },
-    "mustDo": "A water bottle, a small towel, and grip socks or clean non-slip shoes if the class needs them. Can mention the shower. Nothing that isn't in our content."
+    "mustDo": "A water bottle, a small towel, and grip socks or clean non-slip shoes if the class needs them. Can mention the shower, and that it gets hot in La Punta so bring a change of clothes or sunscreen (both are in our FAQ). Nothing else that isn't in our content."
   },
   {
     "id": "faq-class-language",
