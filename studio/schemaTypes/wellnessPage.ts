@@ -29,8 +29,9 @@ const altFields = [
 ];
 
 // A WhatsApp number written the international way: + and the country code,
-// then digits and spaces only (like the studio's phone in studioDetails.ts).
-export const whatsappPattern = /^\+\d[\d ]+$/;
+// then digits and spaces only, ending in a digit (a trailing space would break
+// the link). Same rule as the studio's phone in studioDetails.ts.
+export const whatsappPattern = /^\+\d[\d ]*\d$/;
 
 // Only web addresses that start with https://.
 const httpsOnly = { scheme: ["https"] };

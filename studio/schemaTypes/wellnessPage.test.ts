@@ -172,10 +172,15 @@ describe("WhatsApp number format", () => {
     },
   );
 
-  it.each(["954 182 2405", "+1(778) 223-5701", "", "+"])(
-    "rejects %s",
-    (number) => {
-      expect(whatsappPattern.test(number)).toBe(false);
-    },
-  );
+  // A number can't end in a space: the WhatsApp link would break.
+  it.each([
+    "954 182 2405",
+    "+1(778) 223-5701",
+    "",
+    "+",
+    "+1 ",
+    "+52 954 182 2405 ",
+  ])("rejects %s", (number) => {
+    expect(whatsappPattern.test(number)).toBe(false);
+  });
 });
