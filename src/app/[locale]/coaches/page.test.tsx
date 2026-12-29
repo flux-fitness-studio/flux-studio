@@ -19,6 +19,7 @@ vi.mock("@/lib/sanity/coachesPage", () => ({ getCoachesPage: vi.fn() }));
 
 function fakeCoach(n: number, classes: string[], LANG: string): CoachProfile {
   return {
+    id: `test-coach-${n}`,
     name: `TEST COACH ${n}`,
     classes,
     photo: {

@@ -114,7 +114,7 @@ export function CoachDirectory({
         className="mt-14 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-6 md:gap-y-12"
       >
         {shown.map(({ coach, index }) => (
-          <li key={coach.name}>
+          <li key={coach.id}>
             <button
               ref={(element) => {
                 cardRefs.current[index] = element;
