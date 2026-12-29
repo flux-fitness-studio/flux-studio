@@ -27,7 +27,13 @@
 //   "Strength & Tempo · Sculpt & Pulse" broke mid-name on phones). Class
 //   names are never translated, so they have translate="no" (like the motto
 //   in Hero.tsx).
-// - No role, description or button.
+// - No role, description or button: the cards aren't clickable (FLU-128,
+//   Kanami).
+//
+// "Meet the coaches" (FLU-128): a button under the Marquee to the Coaches
+// page, on the left like the title. Only when page.tsx passes `link`, which
+// it does once the Coaches page is published (getCoachesPage), so it never
+// leads to "page not found".
 //
 // The Marquee
 // - The list goes inside <Marquee ariaLabel={content.title}>. The label is
@@ -41,6 +47,7 @@
 // The coach's classes stay checkboxes in the Studio for launch (coach.ts).
 // Tests: Coaches.test.tsx
 import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
 import { Marquee } from "@/components/ui/Marquee";
 import { Section } from "@/components/ui/Section";
@@ -50,9 +57,11 @@ type CoachesProps = {
   content: CoachesContent;
   // The tiny pause button's labels (dict.motion), passed on to the Marquee.
   pauseLabels?: { pause: string; play: string };
+  // "Meet the coaches" and /en/coaches. Left out: no button.
+  link?: { href: string; label: string };
 };
 
-export function Coaches({ content, pauseLabels }: CoachesProps) {
+export function Coaches({ content, pauseLabels, link }: CoachesProps) {
   return (
     <Section id="coaches">
       <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
@@ -98,6 +107,12 @@ export function Coaches({ content, pauseLabels }: CoachesProps) {
           </ul>
         </Marquee>
       </div>
+
+      {link && (
+        <div className="mt-10 md:mt-12">
+          <Button href={link.href}>{link.label}</Button>
+        </div>
+      )}
     </Section>
   );
 }
