@@ -4,6 +4,7 @@ import { classType } from "./class";
 import { classesPageType } from "./classesPage";
 import { classesSectionType } from "./classesSection";
 import { coachType } from "./coach";
+import { coachesPageType } from "./coachesPage";
 import { coachesSectionType } from "./coachesSection";
 import { faqType } from "./faq";
 import { footerType } from "./footer";
@@ -23,4 +24,5 @@ export const schemaTypes = [
   privacyPageType,
   policiesPageType,
   classesPageType,
+  coachesPageType,
 ];

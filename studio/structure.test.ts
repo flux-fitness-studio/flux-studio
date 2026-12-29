@@ -29,6 +29,7 @@ describe("document menu actions", () => {
     "privacyPage",
     "policiesPage",
     "classesPage",
+    "coachesPage",
   ])("%s has no Duplicate but keeps the others", (schemaType) => {
     expect(actionsFor(schemaType)).toEqual(["publish", "delete"]);
   });
