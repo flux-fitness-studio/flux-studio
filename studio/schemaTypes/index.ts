@@ -11,6 +11,7 @@ import { footerType } from "./footer";
 import { policiesPageType } from "./policiesPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
+import { wellnessPageType } from "./wellnessPage";
 
 export const schemaTypes = [
   aboutSectionType,
@@ -25,4 +26,5 @@ export const schemaTypes = [
   policiesPageType,
   classesPageType,
   coachesPageType,
+  wellnessPageType,
 ];
