@@ -10,7 +10,13 @@
 // - No prices or durations: those stay on Fresha, where people book
 // - Fluxbot answers basic Feral Flow questions from this page (FLU-131)
 // Tests: wellnessPage.test.ts
-import { defineArrayMember, defineField, defineType } from "sanity";
+import {
+  defineArrayMember,
+  defineField,
+  defineType,
+  type StringRule,
+  type TextRule,
+} from "sanity";
 
 // Alt text describes a photo for screen readers and search engines.
 const altFields = [
@@ -35,6 +41,33 @@ export const whatsappPattern = /^\+\d[\d ]*\d$/;
 
 // Only web addresses that start with https://.
 const httpsOnly = { scheme: ["https"] };
+
+// Text that isn't empty or only spaces.
+const isFilled = (text: unknown) =>
+  typeof text === "string" && text.trim() !== "";
+
+// A partner's quote is optional, but in both languages or neither: with only
+// one, the other language's page would silently show no quote.
+function quoteNeedsBoth(other: "quoteEn" | "quoteEs", message: string) {
+  return (rule: TextRule) =>
+    rule.custom((value, context) => {
+      const partner = context.parent as Record<string, unknown> | undefined;
+      return isFilled(value) || !isFilled(partner?.[other]) ? true : message;
+    });
+}
+
+// Google cuts off longer page titles and descriptions with "…". A warning,
+// not an error, so the page can still be published.
+function googleLength(max: number) {
+  return (rule: StringRule | TextRule) => [
+    rule.required(),
+    rule
+      .max(max)
+      .warning(
+        `Google shows about ${max} characters; the rest is cut off with "…".`,
+      ),
+  ];
+}
 
 // Someone else's treatment shown on the page, like Synergy Nutrition.
 const partnerField = defineField({
@@ -71,15 +104,24 @@ const partnerField = defineField({
     defineField({
       name: "quoteEn",
       title: "Their quote (English)",
-      description: "Optional. Shown in italics under the paragraph.",
+      description:
+        "Optional. Shown in italics under the paragraph. If you add one, add the Spanish one too.",
       type: "text",
       rows: 4,
+      validation: quoteNeedsBoth(
+        "quoteEs",
+        "Add the English quote too, or remove the Spanish one.",
+      ),
     }),
     defineField({
       name: "quoteEs",
       title: "Their quote (Spanish)",
       type: "text",
       rows: 4,
+      validation: quoteNeedsBoth(
+        "quoteEn",
+        "Add the Spanish quote too, or remove the English one.",
+      ),
     }),
     defineField({
       name: "credit",
@@ -332,24 +374,24 @@ export const wellnessPageType = defineType({
         "The title in Google results and the browser tab. Keep it under about 60 characters.",
       type: "string",
       group: "google",
-      validation: (rule) => rule.required(),
+      validation: googleLength(60),
     }),
     defineField({
       name: "seoTitleEs",
       title: "Page title (Spanish)",
       type: "string",
       group: "google",
-      validation: (rule) => rule.required(),
+      validation: googleLength(60),
     }),
     defineField({
       name: "seoDescriptionEn",
       title: "Description (English)",
       description:
-        "The line under the title in Google results. Keep it under about 155 characters.",
+        "The line under the title in Google results. Keep it under about 160 characters.",
       type: "text",
       rows: 3,
       group: "google",
-      validation: (rule) => rule.required(),
+      validation: googleLength(160),
     }),
     defineField({
       name: "seoDescriptionEs",
@@ -357,7 +399,7 @@ export const wellnessPageType = defineType({
       type: "text",
       rows: 3,
       group: "google",
-      validation: (rule) => rule.required(),
+      validation: googleLength(160),
     }),
   ],
   // How it's named in the Studio.

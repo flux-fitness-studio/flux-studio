@@ -21,20 +21,40 @@ function getField(name: string, fields: Field[] = pageFields) {
 }
 
 // Runs a field's validation with a fake rule that writes down which rules it
-// asked for (required, regex, uri…), so a test can check them.
-function rulesOf(field: Field) {
-  const asked: string[] = [];
+// asked for (required, regex, uri…) and what it passed them, so a test can
+// check them.
+function callsOf(field: Field) {
+  const calls: { name: string; args: unknown[] }[] = [];
   const rule: unknown = new Proxy(
     {},
     {
-      get: (_target, name) => () => {
-        asked.push(String(name));
-        return rule;
-      },
+      get:
+        (_target, name) =>
+        (...args: unknown[]) => {
+          calls.push({ name: String(name), args });
+          return rule;
+        },
     },
   );
   (field.validation as ((r: unknown) => unknown) | undefined)?.(rule);
-  return asked;
+  return calls;
+}
+
+const rulesOf = (field: Field) => callsOf(field).map((call) => call.name);
+
+// The number a field's max() was given, if any.
+const maxOf = (field: Field) =>
+  callsOf(field).find((call) => call.name === "max")?.args[0];
+
+// Runs a field's custom check, as Sanity would, with the value and the object
+// it sits in.
+function customCheck(field: Field, value: unknown, parent: object) {
+  const check = callsOf(field).find((call) => call.name === "custom")
+    ?.args[0] as
+    | ((value: unknown, context: { parent: object }) => true | string)
+    | undefined;
+  if (!check) throw new Error(`${field.name} has no custom check`);
+  return check(value, { parent });
 }
 
 const isRequired = (field: Field) => rulesOf(field).includes("required");
@@ -106,6 +126,20 @@ describe("Wellness page form", () => {
     expect(rulesOf(getField("sections"))).toEqual(["required", "min"]);
   });
 
+  // Google cuts off longer ones with "…". A warning, so it can still be
+  // published.
+  it.each([
+    ["seoTitleEn", 60],
+    ["seoTitleEs", 60],
+    ["seoDescriptionEn", 160],
+    ["seoDescriptionEs", 160],
+  ])("warns when %s is over %i characters", (name, max) => {
+    const field = getField(name);
+    expect(maxOf(field)).toBe(max);
+    expect(rulesOf(field)).toContain("warning");
+    expect(isRequired(field)).toBe(true);
+  });
+
   it("only takes https links for Fresha and Instagram", () => {
     expect(rulesOf(getField("freshaUrl"))).toContain("uri");
     expect(rulesOf(getField("instagramUrl"))).toContain("uri");
@@ -161,6 +195,35 @@ describe("a treatment's partner (like Synergy Nutrition)", () => {
 
   it("checks the WhatsApp number's format", () => {
     expect(rulesOf(getField("whatsapp", partnerFields))).toContain("regex");
+  });
+
+  // Otherwise one language's page silently has no quote.
+  describe("quote: both languages or neither", () => {
+    const quoteEn = getField("quoteEn", partnerFields);
+    const quoteEs = getField("quoteEs", partnerFields);
+
+    it("is fine with both or neither", () => {
+      expect(
+        customCheck(quoteEn, "Hi", { quoteEn: "Hi", quoteEs: "Hola" }),
+      ).toBe(true);
+      expect(
+        customCheck(quoteEs, "Hola", { quoteEn: "Hi", quoteEs: "Hola" }),
+      ).toBe(true);
+      expect(customCheck(quoteEn, undefined, {})).toBe(true);
+      expect(customCheck(quoteEs, undefined, {})).toBe(true);
+    });
+
+    it("asks for the English quote when only the Spanish one is filled in", () => {
+      expect(customCheck(quoteEn, undefined, { quoteEs: "Hola" })).toMatch(
+        /English/,
+      );
+    });
+
+    it("asks for the Spanish quote when only the English one is filled in", () => {
+      expect(
+        customCheck(quoteEs, "  ", { quoteEn: "Hi", quoteEs: "  " }),
+      ).toMatch(/Spanish/);
+    });
   });
 });
 
