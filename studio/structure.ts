@@ -10,11 +10,13 @@
 //   Footer  → Description
 //   Privacy → Privacy notice (its own page, /en/privacy)
 //   Policies → Studio policies (its own page, /en/policies)
+//   Wellness → Wellness page (Feral Flow, its own page, /en/wellness)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 // The forms that have only one entry: each section's heading, the studio
-// details, the footer, and the Privacy, Policies, Classes and Coaches pages.
+// details, the footer, and the Privacy, Policies, Classes, Coaches and
+// Wellness pages.
 export const singleEntries = [
   "aboutSection",
   "studioDetails",
@@ -25,6 +27,7 @@ export const singleEntries = [
   "policiesPage",
   "classesPage",
   "coachesPage",
+  "wellnessPage",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -93,5 +96,8 @@ export const structure: StructureResolver = (S) =>
       folder(S, "Privacy", [singleEntry(S, "Privacy notice", "privacyPage")]),
       folder(S, "Policies", [
         singleEntry(S, "Studio policies", "policiesPage"),
+      ]),
+      folder(S, "Wellness", [
+        singleEntry(S, "Wellness page (Feral Flow)", "wellnessPage"),
       ]),
     ]);

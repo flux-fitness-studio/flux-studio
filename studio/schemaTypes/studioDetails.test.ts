@@ -90,6 +90,9 @@ describe("Studio details form", () => {
       expect(pattern?.test("+52 954 127 3792")).toBe(true);
       expect(pattern?.test("954 127 3792")).toBe(false);
       expect(pattern?.test("+52 954 127 3792 ext 2")).toBe(false);
+      // Ending in a space would break the call and WhatsApp links.
+      expect(pattern?.test("+52 ")).toBe(false);
+      expect(pattern?.test("+52 954 127 3792 ")).toBe(false);
     });
 
     it("tells the owner it's also the WhatsApp number", () => {
