@@ -22,6 +22,7 @@ import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
 import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
+import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { getFaq } from "@/lib/sanity/faq";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
@@ -50,13 +51,14 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!dict) notFound(); // /fr → "page not found"
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, details, classes, classesPage, coaches, faq] =
+  const [about, details, classes, classesPage, coaches, coachesPage, faq] =
     await Promise.all([
       getAbout(locale),
       getStudioDetails(locale),
       getClasses(locale),
       getClassesPage(locale),
       getCoaches(locale),
+      getCoachesPage(locale),
       getFaq(locale),
     ]);
 
@@ -64,6 +66,15 @@ export default async function HomePage({ params }: HomePageProps) {
   // cards link there. None while that page isn't published.
   const classSections =
     classesPage?.classes.map((item) => classSlug(item.name)) ?? [];
+
+  // "Explore all classes" and "Meet the coaches" (FLU-128): only once the
+  // page they open is published, so they never lead to "page not found".
+  const classesLink = classesPage
+    ? { href: `/${locale}/classes`, label: dict.classes.exploreAll }
+    : undefined;
+  const coachesLink = coachesPage
+    ? { href: `/${locale}/coaches`, label: dict.coaches.meetAll }
+    : undefined;
 
   // The tiny pause buttons' labels (FLU-71), in the page's language.
   const sliderLabels = {
@@ -103,10 +114,17 @@ export default async function HomePage({ params }: HomePageProps) {
           locale={locale}
           sectionSlugs={classSections}
           pauseLabels={sliderLabels}
+          link={classesLink}
         />
       )}
       {/* No Coaches heading published yet (null): leave the section out. */}
-      {coaches && <Coaches content={coaches} pauseLabels={sliderLabels} />}
+      {coaches && (
+        <Coaches
+          content={coaches}
+          pauseLabels={sliderLabels}
+          link={coachesLink}
+        />
+      )}
       <Faq dict={dict.faq} items={faq} />
       <CallToAction dict={dict.callToAction} />
     </main>

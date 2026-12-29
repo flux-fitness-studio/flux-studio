@@ -33,7 +33,8 @@
   "classes": {
     "label": "Clases",
     "title": "Nuestras clases",
-    "intro": "Ofrecemos clases en español e inglés."
+    "intro": "Ofrecemos clases en español e inglés.",
+    "exploreAll": "Explora todas las clases"
   },
   "classesPage": {
     "description": "Las clases de Flux Fitness Studio en Puerto Escondido: cómo es cada una, para quién es y cómo reservar.",
@@ -75,7 +76,8 @@
   },
   "coaches": {
     "label": "Instructores",
-    "title": "Conoce al equipo"
+    "title": "Conoce al equipo",
+    "meetAll": "Conoce a los instructores"
   },
   "faq": {
     "label": "Preguntas frecuentes",

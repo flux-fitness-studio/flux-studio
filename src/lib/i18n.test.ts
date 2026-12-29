@@ -104,4 +104,34 @@ describe("i18n", () => {
       }
     });
   });
+
+  // FLU-128: the Home page's "Explore all classes" and "Meet the coaches"
+  // buttons. Both languages have the same keys in these two blocks, filled
+  // in; the wording is the studio's.
+  describe("the Home page's Classes and Coaches buttons (FLU-128)", () => {
+    it("has the same keys in the classes and coaches blocks in both languages", async () => {
+      const en = (await getDictionary("en"))!;
+      const es = (await getDictionary("es"))!;
+      expect(Object.keys(es.classes).sort()).toEqual(
+        Object.keys(en.classes).sort(),
+      );
+      expect(Object.keys(es.coaches).sort()).toEqual(
+        Object.keys(en.coaches).sort(),
+      );
+    });
+
+    it.each(["en", "es"])(
+      "the %s Home page has both button labels, filled in",
+      async (locale) => {
+        const dict = (await getDictionary(locale))!;
+        for (const [key, value] of [
+          ["classes.exploreAll", dict.classes.exploreAll],
+          ["coaches.meetAll", dict.coaches.meetAll],
+        ]) {
+          expect(typeof value, key).toBe("string");
+          expect(value.trim(), key).not.toBe("");
+        }
+      },
+    );
+  });
 });
