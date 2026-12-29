@@ -111,6 +111,26 @@ describe("CoachDirectory", () => {
     expect(chip("TEST ALL").getAttribute("aria-pressed")).toBe("true");
   });
 
+  // The hover's sand fades in at the pace of Button's hover sweep (300ms,
+  // ease-out, BRAND.md), not straight away; not with reduced motion.
+  it("fades the filter buttons' colours over 300ms, except with reduced motion", () => {
+    renderDirectory();
+    for (const name of ["TEST ALL", ...classNames]) {
+      const classes = chip(name).classList;
+      for (const expected of [
+        "transition-colors",
+        "duration-300",
+        "ease-out",
+        "motion-reduce:transition-none",
+        "hover:bg-brand-sand",
+      ]) {
+        // The chosen one (All) is black and has no sand hover.
+        if (name === "TEST ALL" && expected === "hover:bg-brand-sand") continue;
+        expect(classes.contains(expected), `${name}: ${expected}`).toBe(true);
+      }
+    }
+  });
+
   it("marks the class filter buttons translate='no', but not All", () => {
     renderDirectory();
     expect(chip("TEST ALL").hasAttribute("translate")).toBe(false);

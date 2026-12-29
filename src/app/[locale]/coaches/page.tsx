@@ -10,7 +10,7 @@
 //   found", so nobody sees an empty page or placeholder text.
 // - The tab title and search details: generateMetadata (src/lib/seo.ts).
 // - The Header links here (Coaches).
-// - Not in sitemap.ts yet: it's added once FLU-126 publishes the page.
+// - Listed in sitemap.ts (since FLU-126 published the page).
 // Tests: page.test.tsx
 // Docs: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/page.md
 //       node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md
