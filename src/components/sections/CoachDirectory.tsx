@@ -36,9 +36,11 @@ type CoachDirectoryProps = {
 };
 
 // The filter buttons, like Kanami's mock-up: 44px tall, a 2px black outline,
-// black when chosen. Sand on hover, like the site's outlined buttons.
+// black when chosen. Sand on hover, like the site's outlined buttons. The
+// colours fade over 300ms (ease-out), the pace of Button's hover sweep
+// (BRAND.md), so they don't feel abrupt next to it; not with reduced motion.
 const chipClasses =
-  "min-h-11 cursor-pointer rounded-full border-2 border-brand-black px-5 font-body text-[15px] font-bold tracking-button uppercase transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-black";
+  "min-h-11 cursor-pointer rounded-full border-2 border-brand-black px-5 font-body text-[15px] font-bold tracking-button uppercase transition-colors duration-300 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-black";
 
 export function CoachDirectory({
   coaches,
@@ -112,7 +114,7 @@ export function CoachDirectory({
         className="mt-14 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-6 md:gap-y-12"
       >
         {shown.map(({ coach, index }) => (
-          <li key={coach.name}>
+          <li key={coach.id}>
             <button
               ref={(element) => {
                 cardRefs.current[index] = element;

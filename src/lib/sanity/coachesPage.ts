@@ -27,6 +27,9 @@ export type CoachesPageContent = {
 
 // One coach, in one language.
 export type CoachProfile = {
+  // Sanity's own id for the coach (_id): unique even if two coaches share a
+  // name, so the page uses it to tell the cards apart (React's key).
+  id: string;
   // As typed in the Studio. Never translated (translate="no" on the page).
   name: string;
   // The class names, as ticked in the Studio. Never translated.
@@ -47,7 +50,7 @@ const coachesPageQuery = `{
     titleEn, titleEs, introEn, introEs
   },
   "coaches": *[_type == "coach"] | order(order asc) {
-    name, classes,
+    _id, name, classes,
     bioEn, bioEs,
     funFactEn, funFactEs,
     portrait { asset, hotspot, crop, altEn, altEs }
@@ -64,6 +67,7 @@ type CoachesPageAnswer = {
   } | null;
   coaches:
     | {
+        _id: string;
         name?: string | null;
         classes?: string[] | null;
         bioEn?: string | null;
@@ -106,6 +110,7 @@ export async function getCoachesPage(
     const bio = spanish ? coach.bioEs : coach.bioEn;
     const funFact = spanish ? coach.funFactEs : coach.funFactEn;
     profiles.push({
+      id: coach._id,
       name: coach.name,
       classes: (coach.classes ?? []).filter(filled),
       photo: {

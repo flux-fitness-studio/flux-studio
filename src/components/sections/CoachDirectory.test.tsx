@@ -7,7 +7,7 @@
 // - Closing the pop-up puts focus back on the card that opened it
 // - Coach and class names have translate="no" (FLU-77)
 // Coaches and labels are fake (CONTRIBUTING.md).
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
@@ -24,6 +24,7 @@ const labels = {
 
 function fakeCoach(n: number, classes: string[]): CoachProfile {
   return {
+    id: `test-coach-${n}`,
     name: `TEST COACH ${n}`,
     classes,
     photo: {
@@ -111,6 +112,26 @@ describe("CoachDirectory", () => {
     expect(chip("TEST ALL").getAttribute("aria-pressed")).toBe("true");
   });
 
+  // The hover's sand fades in at the pace of Button's hover sweep (300ms,
+  // ease-out, BRAND.md), not straight away; not with reduced motion.
+  it("fades the filter buttons' colours over 300ms, except with reduced motion", () => {
+    renderDirectory();
+    for (const name of ["TEST ALL", ...classNames]) {
+      const classes = chip(name).classList;
+      for (const expected of [
+        "transition-colors",
+        "duration-300",
+        "ease-out",
+        "motion-reduce:transition-none",
+        "hover:bg-brand-sand",
+      ]) {
+        // The chosen one (All) is black and has no sand hover.
+        if (name === "TEST ALL" && expected === "hover:bg-brand-sand") continue;
+        expect(classes.contains(expected), `${name}: ${expected}`).toBe(true);
+      }
+    }
+  });
+
   it("marks the class filter buttons translate='no', but not All", () => {
     renderDirectory();
     expect(chip("TEST ALL").hasAttribute("translate")).toBe(false);
@@ -146,6 +167,51 @@ describe("CoachDirectory", () => {
       expect(line.classList.contains("text-[17px]")).toBe(true);
       expect(line.classList.contains("md:text-[19px]")).toBe(true);
     }
+  });
+
+  // Two coaches can share a name: each still gets their own card (the key is
+  // Sanity's id, not the name), and each card opens its own coach.
+  it("keeps two coaches with the same name apart", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const twins = [
+      { ...fakeCoach(1, ["Bike & Beats"]), name: "TEST TWIN" },
+      { ...fakeCoach(2, ["Sculpt & Pulse"]), name: "TEST TWIN" },
+    ];
+    render(
+      <CoachDirectory
+        coaches={twins}
+        classNames={classNames}
+        labels={labels}
+      />,
+    );
+    const cards = screen.getAllByRole("button", { name: /TEST TWIN/ });
+    expect(cards).toHaveLength(2);
+    // No React warning about two children with the same key.
+    expect(
+      errors.mock.calls.some((call) => String(call[0]).includes("same key")),
+    ).toBe(false);
+    errors.mockRestore();
+
+    // Filtering keeps the right one.
+    await userEvent.click(chip("Sculpt & Pulse"));
+    expect(screen.getAllByRole("button", { name: /TEST TWIN/ })).toHaveLength(
+      1,
+    );
+    within(screen.getByRole("list", { name: "TEST COACHES" })).getByRole(
+      "img",
+      {
+        name: "TEST PHOTO 2",
+      },
+    );
+
+    // Each card opens its own coach.
+    await userEvent.click(chip("TEST ALL"));
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /TEST TWIN/ })[1],
+    );
+    within(screen.getByRole("dialog", { name: "TEST TWIN" })).getByText(
+      "TEST BIO 2",
+    );
   });
 
   it("opens the coach's pop-up from their card", async () => {

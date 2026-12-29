@@ -27,6 +27,7 @@ const fetchFromSanity = vi.mocked(sanityClient.fetch);
 // One coach the way Sanity sends it, with FLU-126's field names.
 function sanityCoach(n: number, classes: string[]) {
   return {
+    _id: `test-coach-${n}`,
     name: `TEST COACH ${n}`,
     classes,
     bioEn: `TEST EN BIO ${n}`,
@@ -76,6 +77,7 @@ describe("getCoachesPage", () => {
       intro: "TEST EN INTRO",
       coaches: [
         {
+          id: "test-coach-1",
           name: "TEST COACH 1",
           classes: ["Bike & Beats"],
           photo: {
@@ -87,6 +89,7 @@ describe("getCoachesPage", () => {
           funFact: "TEST EN FUN FACT 1",
         },
         {
+          id: "test-coach-2",
           name: "TEST COACH 2",
           classes: ["Strength & Tempo", "Sculpt & Pulse"],
           photo: {
@@ -134,6 +137,21 @@ describe("getCoachesPage", () => {
     ]) {
       expect(query, field).toContain(field);
     }
+  });
+
+  // Two coaches can share a name (two Anas): Sanity's _id tells them apart.
+  it("asks Sanity for each coach's _id and gives it as id, unique even when two coaches share a name", async () => {
+    const query =
+      (await getCoachesPage("en"), fetchFromSanity.mock.calls[0][0] as string);
+    expect(query).toMatch(/_type == "coach"[^{]*\{\s*_id,/);
+    const twin = { ...sanityCoach(3, ["Bike & Beats"]), name: "TEST COACH 1" };
+    sanitySends({ ...answer(), coaches: [...answer().coaches, twin] });
+    const content = await getCoachesPage("en");
+    expect(content?.coaches.map((coach) => [coach.id, coach.name])).toEqual([
+      ["test-coach-1", "TEST COACH 1"],
+      ["test-coach-2", "TEST COACH 2"],
+      ["test-coach-3", "TEST COACH 1"],
+    ]);
   });
 
   it("uses Next.js's 'minutes' cache (reused for about 1 minute)", async () => {
@@ -198,6 +216,7 @@ describe("getCoachesPage", () => {
     // Until FLU-126 is in the Studio, coaches have no bio fields at all.
     it("still shows coaches before FLU-126 adds bios", async () => {
       const coaches = answer().coaches.map((coach) => ({
+        _id: coach._id,
         name: coach.name,
         classes: coach.classes,
         portrait: coach.portrait,

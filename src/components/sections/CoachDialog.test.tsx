@@ -22,6 +22,7 @@ const labels = {
 
 function fakeCoach(overrides: Partial<CoachProfile> = {}): CoachProfile {
   return {
+    id: "test-coach",
     name: "TEST COACH",
     classes: ["Bike & Beats", "Sculpt & Pulse"],
     photo: {
