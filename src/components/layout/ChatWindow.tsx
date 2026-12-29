@@ -63,6 +63,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
 import { linkHref, splitAnswer } from "@/lib/chatLinks";
+import { keepTabInside, makeRestOfPageInert } from "@/lib/inert";
 import { useVisualViewport } from "./useVisualViewport";
 
 interface ChatWindowProps {
@@ -117,25 +118,6 @@ function isTouchScreen(): boolean {
 // 8px each, so the messages get as much room as possible.
 const SHEET_MARGINS = { top: 56, bottom: 12 };
 const KEYBOARD_MARGINS = { top: 8, bottom: 8 };
-
-// Makes everything on the page except the chat window inert: no focus, no
-// clicks, and hidden from screen readers. Walks up from the window to <body>,
-// marking the elements beside it at each level. Returns a function that undoes
-// it (only for the elements it marked).
-function makeRestOfPageInert(dialog: HTMLElement): () => void {
-  const marked: Element[] = [];
-  let element: HTMLElement = dialog;
-  while (element.parentElement && element !== document.body) {
-    for (const sibling of Array.from(element.parentElement.children)) {
-      if (sibling !== element && !sibling.hasAttribute("inert")) {
-        sibling.setAttribute("inert", "");
-        marked.push(sibling);
-      }
-    }
-    element = element.parentElement;
-  }
-  return () => marked.forEach((sibling) => sibling.removeAttribute("inert"));
-}
 
 // The answer from POST /api/chat, if the reply is { answer: "some text" }.
 // Anything else (no answer, not text, not an object) gives undefined.
@@ -274,31 +256,11 @@ export function ChatWindow({
     };
   }, [fullScreen]);
 
-  // Phones (the sheet): Tab from the last control goes back to the first,
-  // and Shift+Tab from the first goes to the last, so focus stays inside.
-  // Focus on the window itself (where it starts on phones) counts as before
-  // the first control: Shift+Tab from there goes to the last one too, instead
-  // of leaving the chat for the browser's address bar.
-  function keepTabInside(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (!fullScreen || event.key !== "Tab") return;
-    const controls = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>(
-        "button:not([disabled]), input:not([disabled]), a[href]",
-      ),
-    );
-    const first = controls[0];
-    const last = controls[controls.length - 1];
-    if (!first || !last) return;
-    const atStart =
-      document.activeElement === first ||
-      document.activeElement === event.currentTarget;
-    if (event.shiftKey && atStart) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+  // Phones (the sheet): Tab and Shift+Tab wrap around inside the window,
+  // so focus stays inside (src/lib/inert.ts). Focus on the window itself
+  // (where it starts on phones) counts as before the first control.
+  function wrapTab(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (fullScreen) keepTabInside(event, event.currentTarget);
   }
 
   // The typed question, sent with Send or Enter.
@@ -383,7 +345,7 @@ export function ChatWindow({
         aria-modal={fullScreen || undefined}
         // Focusable from code only (phones get focus here on opening).
         tabIndex={-1}
-        onKeyDown={keepTabInside}
+        onKeyDown={wrapTab}
         className={`fixed ${sheetPosition} z-30 flex flex-col overflow-hidden rounded-2xl border border-brand-black/15 bg-brand-white text-brand-black shadow-2xl outline-none transition-[top,height,left,right] duration-200 ease-out motion-reduce:transition-none md:inset-auto md:right-6 md:bottom-25.5 md:h-120 md:max-h-[calc(100vh-8rem)] md:w-90 md:overflow-hidden md:rounded-2xl md:border md:border-brand-sand md:shadow-xl md:transition-none`}
       >
         <div className="flex items-center justify-between gap-4 bg-brand-black px-5 py-3 text-brand-white">

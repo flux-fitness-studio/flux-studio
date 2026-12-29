@@ -5,6 +5,7 @@
   },
   "header": {
     "classes": "Classes",
+    "coaches": "Coaches",
     "schedule": "Schedule",
     "prices": "Prices",
     "join": "Join Flux",
@@ -62,6 +63,15 @@
         "link": "See prices"
       }
     }
+  },
+  "coachesPage": {
+    "description": "Meet the coaches at Flux Fitness Studio in Puerto Escondido: who they are, what they teach, and what a class with them feels like.",
+    "filterLabel": "Filter by class",
+    "all": "All",
+    "listLabel": "Coaches",
+    "teaches": "Teaches",
+    "close": "Close",
+    "found": "Found your coach? Book a class with them."
   },
   "coaches": {
     "label": "Coaches",

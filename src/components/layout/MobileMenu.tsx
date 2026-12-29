@@ -1,7 +1,8 @@
 // MobileMenu: the phone menu in the Header (FLU-107). A menu button (☰) that
 // opens a small white card under it, on the right side of the screen.
-// - Only on phones: md:hidden hides it from 768px wide, where the Header shows
-//   everything in a row instead.
+// - Only below 1024px (phones and tablets): lg:hidden hides it from 1024px
+//   wide, where the Header shows everything in a row instead (768px, md:,
+//   until FLU-127 added Coaches to the row).
 // - What's inside comes from the Header, as children. To add a page to the
 //   menu later (Classes, Coaches, Wellness), add its link there.
 // - Closes with the button (× while it's open), with Escape, or when a link in
@@ -11,8 +12,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Same width as Tailwind's md.
-const DESKTOP_WIDTH = 768;
+// Same width as Tailwind's lg, where the Header's row takes over.
+const DESKTOP_WIDTH = 1024;
 
 type MobileMenuProps = {
   // What the button does, for screen readers, from the dictionary.
@@ -53,7 +54,7 @@ export function MobileMenu({ labels, children }: MobileMenuProps) {
   }
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       {/* 44px, so it's easy to tap. -mr-2.5 lines the icon up with the edge of
           the page, not the invisible 44px box around it. */}
       <button

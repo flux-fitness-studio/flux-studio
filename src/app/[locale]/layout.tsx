@@ -92,6 +92,7 @@ export default async function LocaleLayout({
         <Header
           locale={locale}
           classesLabel={dict.header.classes}
+          coachesLabel={dict.header.coaches}
           scheduleLabel={dict.header.schedule}
           pricesLabel={dict.header.prices}
           joinLabel={dict.header.join}
