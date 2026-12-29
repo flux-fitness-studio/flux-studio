@@ -1,10 +1,13 @@
-// Coach: one coach, shown in the Marquee on the landing page.
+// Coach: one coach, shown in the Marquee on the landing page and on the
+// Coaches page (/en/coaches, FLU-127), where a card opens a pop-up with the
+// bio and fun fact.
 // - The name and photo are the same in both languages, so there are no tabs
 // - The photo's description (alt text) is in English and Spanish
 // - Classes are checkboxes of the three class names (a fixed list, so the 12
 //   coaches don't need re-ticking). The classes themselves are entries in the
 //   Class form (class.ts).
-// Tests to write first: coach.test.ts
+// - Bio (required) and fun fact (optional) are in English and Spanish (FLU-126)
+// Tests: coach.test.ts
 import { defineField, defineType } from "sanity";
 
 // Must match the names in the Class entries in the Studio exactly.
@@ -27,7 +30,7 @@ export const coachType = defineType({
       name: "portrait",
       title: "Photo",
       description:
-        "Shown as a circle on the website. To choose what stays in the circle: click the crop icon, drag the circle over the face, and check the Square preview.",
+        "Shown as a circle on the landing page and as a tall 4:5 photo on the Coaches page. To choose what stays in view: click the crop icon, drag the circle over the face, and check the Square and Portrait previews.",
       type: "image",
       // hotspot: the owner can choose which part of the photo stays visible when it's cropped.
       options: { hotspot: true },
@@ -67,6 +70,36 @@ export const coachType = defineType({
       description: "1 shows first.",
       type: "number",
       validation: (rule) => rule.required().integer(),
+    }),
+    // Shown in the coach's pop-up on the Coaches page.
+    defineField({
+      name: "bioEn",
+      title: "Bio (English)",
+      description: "2–3 sentences about the coach.",
+      type: "text",
+      rows: 4,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "bioEs",
+      title: "Bio (Spanish)",
+      description: "2–3 frases sobre el coach.",
+      type: "text",
+      rows: 4,
+      validation: (rule) => rule.required(),
+    }),
+    // Optional: one line under the bio. Leave empty to show no fun fact.
+    defineField({
+      name: "funFactEn",
+      title: "Fun fact (English, optional)",
+      description: "One line, shown under the bio.",
+      type: "string",
+    }),
+    defineField({
+      name: "funFactEs",
+      title: "Fun fact (Spanish, optional)",
+      description: "Una línea, debajo de la bio.",
+      type: "string",
     }),
   ],
   // How each coach looks in the Studio's list.
