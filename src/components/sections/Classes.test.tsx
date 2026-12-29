@@ -15,6 +15,8 @@
 // - Phones: title and intro before the slideshow; desktop: slideshow on the left
 // - Each card links to its class on the Classes page (FLU-118), but only
 //   when that class has a section there (sectionSlugs)
+// - "Explore all classes" under the carousel (FLU-128), only when page.tsx
+//   passes `link`
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -109,10 +111,12 @@ describe("Classes", () => {
       ).toBeTruthy();
     }
 
-    // Desktop (two columns, unchanged): the slideshow moves to the first
-    // column, on the left, with the text on the right.
-    expect(frame.classList.contains("md:order-first")).toBe(true);
-    const grid = frame.parentElement!.classList;
+    // Desktop (two columns, unchanged): the slideshow's column (with
+    // "Explore all classes" under it, FLU-128) moves to the first column, on
+    // the left, with the text on the right.
+    const column = frame.parentElement!;
+    expect(column.classList.contains("md:order-first")).toBe(true);
+    const grid = column.parentElement!.classList;
     expect(grid.contains("grid-cols-1")).toBe(true);
     expect(grid.contains("md:grid-cols-2")).toBe(true);
   });
@@ -205,5 +209,82 @@ describe("Classes", () => {
     expect(within(marquee).getAllByRole("img")).toHaveLength(
       content.cards.length,
     );
+  });
+
+  // FLU-128: a button under the carousel to the whole Classes page. page.tsx
+  // only passes `link` once that page is published.
+  describe("Explore all classes (FLU-128)", () => {
+    const link = { href: "/es/classes", label: "TEST EXPLORE ALL" };
+
+    it("links to the Classes page, in the same tab, styled like the site's buttons", () => {
+      render(
+        <Classes
+          content={content}
+          locale="es"
+          sectionSlugs={onPage}
+          link={link}
+        />,
+      );
+      const button = screen.getByRole("link", { name: "TEST EXPLORE ALL" });
+      expect(button.getAttribute("href")).toBe("/es/classes");
+      expect(button.hasAttribute("target")).toBe(false);
+      // Button's primary look: the black pill.
+      expect(button.classList.contains("bg-brand-black")).toBe(true);
+      expect(button.classList.contains("rounded-full")).toBe(true);
+    });
+
+    it("sits under the carousel, outside it, centred in the carousel's column", () => {
+      render(
+        <Classes
+          content={content}
+          locale="en"
+          sectionSlugs={onPage}
+          link={{ href: "/en/classes", label: "TEST EXPLORE ALL" }}
+        />,
+      );
+      const frame = document.querySelector("#classes [data-dark]")!;
+      const button = screen.getByRole("link", { name: "TEST EXPLORE ALL" });
+      expect(frame.contains(button)).toBe(false);
+      expect(
+        frame.compareDocumentPosition(button) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      const column = frame.parentElement!;
+      expect(column.contains(button)).toBe(true);
+      expect(column.classList.contains("items-center")).toBe(true);
+    });
+
+    it("keeps the cards' own links to their class sections", () => {
+      render(
+        <Classes
+          content={content}
+          locale="en"
+          sectionSlugs={onPage}
+          link={{ href: "/en/classes", label: "TEST EXPLORE ALL" }}
+        />,
+      );
+      const hrefs = screen
+        .getAllByRole("link")
+        .map((item) => item.getAttribute("href"));
+      expect(hrefs).toEqual([
+        "/en/classes#bike-and-beats",
+        "/en/classes#sculpt-and-pulse",
+        "/en/classes#bike-and-beats",
+        "/en/classes#sculpt-and-pulse",
+        "/en/classes",
+      ]);
+    });
+
+    it("isn't there without a link", () => {
+      render(<Classes content={content} locale="en" sectionSlugs={onPage} />);
+      expect(
+        screen.queryByRole("link", { name: "TEST EXPLORE ALL" }),
+      ).toBeNull();
+      expect(
+        screen
+          .getAllByRole("link")
+          .every((item) => item.getAttribute("href")!.includes("#")),
+      ).toBe(true);
+    });
   });
 });

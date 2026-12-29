@@ -1,15 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import en from "@/dictionaries/en.json";
 import es from "@/dictionaries/es.json";
 import { getAbout } from "@/lib/sanity/about";
 import { getClasses } from "@/lib/sanity/classes";
 import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
+import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { getFaq } from "@/lib/sanity/faq";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import HomePage from "./page";
 
-// Fake getAbout, getStudioDetails, getClasses, getClassesPage, getCoaches and
+// Fake getAbout, getStudioDetails, getClasses, getClassesPage, getCoaches,
+// getCoachesPage and
 // getFaq, so the tests never call the real Sanity database.
 vi.mock("@/lib/sanity/about", () => ({
   getAbout: vi.fn(async () => ({
@@ -67,6 +70,15 @@ vi.mock("@/lib/sanity/coaches", () => ({
         classes: ["Bike & Beats"],
       },
     ],
+  })),
+}));
+// The Coaches page's content (FLU-127): "Meet the coaches" only shows once
+// it's published (FLU-128).
+vi.mock("@/lib/sanity/coachesPage", () => ({
+  getCoachesPage: vi.fn(async () => ({
+    title: "TEST COACHES PAGE TITLE",
+    intro: "TEST COACHES PAGE INTRO",
+    coaches: [],
   })),
 }));
 vi.mock("@/lib/sanity/faq", () => ({
@@ -228,5 +240,65 @@ describe("HomePage", () => {
   it("gives the FAQ its title from the dictionary", async () => {
     await renderPage("es");
     screen.getByRole("heading", { level: 2, name: es.faq.title });
+  });
+
+  // FLU-128: "Explore all classes" and "Meet the coaches" buttons, each only
+  // once the page it opens is published, so they never lead to "page not
+  // found".
+  describe("the Classes and Coaches page buttons (FLU-128)", () => {
+    it.each(["en", "es"] as const)(
+      "links 'Explore all classes' and 'Meet the coaches' to the /%s pages",
+      async (locale) => {
+        await renderPage(locale);
+        const dict = locale === "es" ? es : en;
+        expect(getCoachesPage).toHaveBeenCalledWith(locale);
+        expect(
+          screen
+            .getByRole("link", { name: dict.classes.exploreAll })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/classes`);
+        expect(
+          screen
+            .getByRole("link", { name: dict.coaches.meetAll })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/coaches`);
+      },
+    );
+
+    it("puts each button in its own section", async () => {
+      const { container } = await renderPage("en");
+      const classes = container.querySelector("#classes")!;
+      const coaches = container.querySelector("#coaches")!;
+      expect(
+        classes.contains(
+          screen.getByRole("link", { name: en.classes.exploreAll }),
+        ),
+      ).toBe(true);
+      expect(
+        coaches.contains(
+          screen.getByRole("link", { name: en.coaches.meetAll }),
+        ),
+      ).toBe(true);
+    });
+
+    it("leaves out 'Explore all classes' while the Classes page isn't published", async () => {
+      vi.mocked(getClassesPage).mockResolvedValueOnce(null);
+      await renderPage("en");
+      expect(
+        screen.queryByRole("link", { name: en.classes.exploreAll }),
+      ).toBeNull();
+      screen.getByRole("link", { name: en.coaches.meetAll });
+    });
+
+    it("leaves out 'Meet the coaches' while the Coaches page isn't published", async () => {
+      vi.mocked(getCoachesPage).mockResolvedValueOnce(null);
+      await renderPage("en");
+      expect(
+        screen.queryByRole("link", { name: en.coaches.meetAll }),
+      ).toBeNull();
+      screen.getByRole("link", { name: en.classes.exploreAll });
+      // The Coaches section itself still shows.
+      screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
+    });
   });
 });

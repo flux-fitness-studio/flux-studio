@@ -113,4 +113,50 @@ describe("Coaches", () => {
     expect(marquee.getAttribute("data-label")).toBe("TEST TITLE");
     expect(within(marquee).getAllByRole("listitem")).toHaveLength(2);
   });
+
+  // FLU-128 (Kanami): the cards stay as they are, not clickable, and a
+  // "Meet the coaches" button under the slider goes to the Coaches page.
+  // page.tsx only passes `link` once that page is published.
+  describe("Meet the coaches (FLU-128)", () => {
+    const link = { href: "/es/coaches", label: "TEST MEET THE COACHES" };
+
+    it("links to the Coaches page, in the same tab, styled like the site's buttons", () => {
+      render(<Coaches content={content} link={link} />);
+      const button = screen.getByRole("link", {
+        name: "TEST MEET THE COACHES",
+      });
+      expect(button.getAttribute("href")).toBe("/es/coaches");
+      expect(button.hasAttribute("target")).toBe(false);
+      expect(button.classList.contains("bg-brand-black")).toBe(true);
+      expect(button.classList.contains("rounded-full")).toBe(true);
+    });
+
+    it("sits under the slider, not inside it", () => {
+      render(<Coaches content={content} link={link} />);
+      const marquee = screen.getByTestId("marquee");
+      const button = screen.getByRole("link", {
+        name: "TEST MEET THE COACHES",
+      });
+      expect(marquee.contains(button)).toBe(false);
+      expect(
+        marquee.compareDocumentPosition(button) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("keeps the coach cards not clickable: no links or buttons in them", () => {
+      render(<Coaches content={content} link={link} />);
+      for (const card of cards()) {
+        expect(within(card).queryByRole("link")).toBeNull();
+        expect(within(card).queryByRole("button")).toBeNull();
+      }
+      // The button is the section's only link.
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("isn't there without a link", () => {
+      render(<Coaches content={content} />);
+      expect(screen.queryByRole("link")).toBeNull();
+    });
+  });
 });
