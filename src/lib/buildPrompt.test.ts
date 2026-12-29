@@ -608,4 +608,90 @@ describe("buildPrompt", () => {
       /except offers, discounts, promo codes and free classes, which get the WhatsApp line/,
     );
   });
+
+  // FLU-101 golden set: rules Olivia added after reading the answers (#107),
+  // tested here so a later edit can't drop them without a test failing
+  // (FLU-132).
+  describe("golden set rules", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "es",
+    });
+    const lines = instructions.split("\n");
+    const ruleWith = (text: string) =>
+      lines.find((line) => line.includes(text));
+
+    // "I'll be 10 minutes late" was getting "5 minutes late is fine".
+    it("keeps studio rules and numbers exact, applied to the visitor", () => {
+      const rule = ruleWith("Studio rules and numbers stay exact");
+      expect(rule, "the exact-rules rule").toBeDefined();
+      expect(rule).toMatch(/never soften, round or change a rule/);
+      expect(rule).toMatch(/apply it to their situation/);
+      // The worked example: late by more than the limit means no class.
+      expect(rule).toMatch(/10 minutes late/);
+      expect(rule).toMatch(/won't be able to join that class/);
+    });
+
+    // "Classes in Spanish and English" was becoming "all our coaches speak
+    // English".
+    it("never stretches a fact into a bigger claim", () => {
+      const rule = ruleWith("Don't stretch a fact into a bigger claim");
+      expect(rule, "the no-stretching rule").toBeDefined();
+      expect(rule).toMatch(/doesn't mean every coach speaks English/);
+      expect(rule).toMatch(/doesn't mean safe for an injury/);
+    });
+
+    it("keeps the 3-sentence limit in Spanish too", () => {
+      const rule = ruleWith("The 3-sentence limit is the same in Spanish");
+      expect(rule, "the Spanish sentence-limit rule").toBeDefined();
+      expect(rule).toMatch(/in either language/);
+    });
+
+    // From reading the golden set answers (FLU-132): extra tips, only the
+    // opening time for Sunday, "Yes" to "do the coaches
+    // speak English", "¡Hola!" in an English reply, and "¡Qué buena
+    // pregunta!" as a first sentence.
+    it("adds no tips of its own to a studio answer", () => {
+      const rule = ruleWith(
+        "For a studio question, say only what the facts say",
+      );
+      expect(rule, "the no-extra-tips rule").toBeDefined();
+      expect(rule).toMatch(/what to eat before class or how to stretch/);
+      // The what-to-bring FAQ has its own tips (sunscreen, a change of
+      // clothes), so tips from the facts stay allowed.
+      expect(rule).toMatch(/Tips that are in the facts are fine/);
+    });
+
+    it("gives opening hours in full, opening and closing", () => {
+      const rule = ruleWith("Opening hours always come in full");
+      expect(rule, "the full-hours rule").toBeDefined();
+      expect(rule).toMatch(/opens and when it closes/);
+    });
+
+    it("answers the bigger claim with the fact, not yes or no", () => {
+      const rule = ruleWith("Don't stretch a fact into a bigger claim");
+      expect(rule).toMatch(/Do the coaches speak English\?/);
+      expect(rule).toMatch(/don't answer yes or no/);
+    });
+
+    it("answers a mixed-language message in its main language", () => {
+      const rule = ruleWith("A message that mixes languages");
+      expect(rule, "the mixed-language rule").toBeDefined();
+      expect(rule).toMatch(/the one most of the message is in/);
+      expect(rule).toMatch(/starts with "Hi!", never the Spanish "¡Hola!"/);
+    });
+
+    it("rules out 'Great question!' openers in both languages", () => {
+      const rule = ruleWith("Never add a filler sentence");
+      expect(rule).toContain('"Great question!"');
+      expect(rule).toContain('"¡Qué buena pregunta!"');
+    });
+
+    it("bans bold and asterisks in both languages", () => {
+      const rule = ruleWith("Plain text only");
+      expect(rule).toMatch(/bold, asterisks \(\*\*\)/);
+      expect(rule).toMatch(/in English or Spanish/);
+    });
+  });
 });
