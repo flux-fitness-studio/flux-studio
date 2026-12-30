@@ -72,17 +72,18 @@ function googleLength(max: number) {
 // Someone else's treatment shown on the page, like Synergy Nutrition.
 const partnerField = defineField({
   name: "partner",
-  title: "Partner",
+  title: "Partner (their buttons)",
   description:
-    "Only for a treatment run by someone else, like Synergy Nutrition. Its buttons then go to the partner's WhatsApp and Instagram instead of Fresha. Leave it empty for Feral Flow's own treatments.",
+    "Only for a treatment run by someone else, like Synergy Nutrition. Its buttons then go to the partner's WhatsApp and Instagram (below) instead of Fresha. Leave it empty for Feral Flow's own treatments.",
   type: "object",
-  options: { collapsible: true, collapsed: true },
+  // Open, so the owner sees where the partner's buttons go.
+  options: { collapsible: true, collapsed: false },
   fields: [
     defineField({
       name: "name",
       title: "Name",
       description:
-        'Like "Synergy Nutrition". Not translated. Shown on the buttons, like "WhatsApp Synergy Nutrition".',
+        'Like "Synergy Nutrition". Not translated. It names the partner here in the Studio; the page shows the small label below instead. (The words "WhatsApp Synergy" and "Instagram" are set in the website itself.)',
       type: "string",
       validation: (rule) => rule.required(),
     }),
@@ -133,7 +134,8 @@ const partnerField = defineField({
     defineField({
       name: "whatsapp",
       title: "WhatsApp",
-      description: "Written the international way, like +1 778 223 5701.",
+      description:
+        'Where the "WhatsApp Synergy" button goes. Just the number, written the international way, like +1 778 223 5701.',
       type: "string",
       validation: (rule) =>
         rule
@@ -144,7 +146,7 @@ const partnerField = defineField({
       name: "instagramUrl",
       title: "Instagram",
       description:
-        "Optional. The full address, like https://www.instagram.com/synergy_nutrition.",
+        'Where the "Instagram" button goes. The full address, like https://www.instagram.com/synergy_nutrition. Optional: leave it empty and the button disappears.',
       type: "url",
       validation: (rule) => rule.uri(httpsOnly),
     }),
@@ -160,7 +162,7 @@ export const wellnessPageType = defineType({
     { name: "top", title: "Top of the page", default: true },
     { name: "strip", title: "Feral Flow strip" },
     { name: "treatments", title: "Treatments" },
-    { name: "closing", title: "Closing and links" },
+    { name: "closing", title: "Closing and buttons" },
     { name: "google", title: "Google search" },
   ],
   fields: [
@@ -348,7 +350,8 @@ export const wellnessPageType = defineType({
     defineField({
       name: "whatsapp",
       title: "Feral Flow WhatsApp",
-      description: "Written the international way, like +52 954 182 2405.",
+      description:
+        'Where every "WhatsApp Feral Flow" button goes. Just the number, written the international way, like +52 954 182 2405.',
       type: "string",
       group: "closing",
       validation: (rule) =>
@@ -363,6 +366,9 @@ export const wellnessPageType = defineType({
         "Optional. The full address, like https://www.instagram.com/feralflow.holistic.",
       type: "url",
       group: "closing",
+      // No button on the page uses it, so it's hidden from the form. Hidden,
+      // not deleted: the value already saved stays in Sanity.
+      hidden: true,
       validation: (rule) => rule.uri(httpsOnly),
     }),
 
