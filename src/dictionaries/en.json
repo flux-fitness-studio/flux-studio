@@ -8,6 +8,7 @@
     "coaches": "Coaches",
     "schedule": "Schedule",
     "prices": "Prices",
+    "wellness": "Wellness",
     "join": "Join Flux",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
@@ -69,6 +70,17 @@
     "teaches": "Teaches",
     "close": "Close",
     "found": "Found your coach? Book a class with them."
+  },
+  "wellnessPage": {
+    "eyebrow": "Wellness at Flux · Feral Flow Holistic",
+    "location": "Inside Flux Studio, La Punta",
+    "book": "Book a treatment",
+    "bookFacial": "Book a facial",
+    "bookBrows": "Book brows or waxing",
+    "whatsappFeralFlow": "WhatsApp Feral Flow",
+    "whatsappSynergy": "WhatsApp Synergy",
+    "instagram": "Instagram",
+    "logoAlt": "Feral Flow Holistic"
   },
   "coaches": {
     "meetAll": "See all coaches",
