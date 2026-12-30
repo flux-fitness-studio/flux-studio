@@ -1,5 +1,5 @@
-// HeadCoachBadge: the "Head coach" label on the head coach's card and
-// pop-up. Fake text only (CONTRIBUTING.md).
+// HeadCoachBadge: the "Head coach" label on the head coach's cards.
+// Fake text only (CONTRIBUTING.md).
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HeadCoachBadge } from "./HeadCoachBadge";
