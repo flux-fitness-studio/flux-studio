@@ -51,16 +51,6 @@ export async function generateMetadata({
     path: "/coaches",
     title: `${content.title} | ${studio.name}`,
     description: dict.coachesPage.description,
-    // Shared links show the first coach (FLU-137), or the Home page's hero
-    // if no coach is ready.
-    ...(content.shareImage
-      ? {
-          image: {
-            url: content.shareImage.src,
-            alt: content.shareImage.alt,
-          },
-        }
-      : {}),
   });
 }
 

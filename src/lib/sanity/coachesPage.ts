@@ -7,9 +7,6 @@
 // - Two photo links per coach, both cut around the hotspot: 4:5 for the
 //   cards and the pop-up on desktop (portraitPhotoUrl), 4:3 for the pop-up
 //   on phones (landscapePhotoUrl), so neither gets trimmed a second time.
-// - shareImage: the first coach's photo (the head coach when there is one)
-//   at 1200 × 630, the picture when the link is shared (FLU-137). None if
-//   no coach is ready, so the link shows the Home page's hero instead.
 // - Returns null until the coachesPage entry is published, so the page is
 //   "not found" instead of empty (like the Classes page). Until FLU-126 is
 //   in the Studio, Sanity has no coachesPage, so the page stays "not found".
@@ -22,19 +19,12 @@
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
 import { coachOrder } from "./coachOrder";
-import {
-  landscapePhotoUrl,
-  portraitPhotoUrl,
-  sharePhotoUrl,
-  type SanityPhoto,
-} from "./image";
+import { landscapePhotoUrl, portraitPhotoUrl, type SanityPhoto } from "./image";
 
 export type CoachesPageContent = {
   title: string;
   intro: string;
   coaches: CoachProfile[];
-  // The first coach's photo at 1200 × 630, for shared links (FLU-137).
-  shareImage?: { src: string; alt: string };
 };
 
 // One coach, in one language.
@@ -119,13 +109,11 @@ export async function getCoachesPage(
   if (!filled(title) || !filled(intro)) return null;
 
   const profiles: CoachProfile[] = [];
-  let shareImage: CoachesPageContent["shareImage"];
   for (const coach of coaches ?? []) {
     const portrait = coach.portrait;
     const alt = spanish ? portrait?.altEs : portrait?.altEn;
     // Not fully filled in yet: leave it out.
     if (!filled(coach.name) || !portrait?.asset || !filled(alt)) continue;
-    shareImage ??= { src: sharePhotoUrl(portrait), alt };
     const bio = spanish ? coach.bioEs : coach.bioEn;
     const funFact = spanish ? coach.funFactEs : coach.funFactEn;
     profiles.push({
@@ -143,10 +131,5 @@ export async function getCoachesPage(
     });
   }
 
-  return {
-    title,
-    intro,
-    coaches: profiles,
-    ...(shareImage ? { shareImage } : {}),
-  };
+  return { title, intro, coaches: profiles };
 }

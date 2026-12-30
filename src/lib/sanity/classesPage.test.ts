@@ -18,6 +18,9 @@ vi.mock("./image", async (importOriginal) => ({
   portraitPhotoUrl: vi.fn(
     (photo: { asset: { _ref: string } }) => `link to ${photo.asset._ref}`,
   ),
+  sharePhotoUrl: vi.fn(
+    (photo: { asset: { _ref: string } }) => `share ${photo.asset._ref}`,
+  ),
 }));
 
 const fetchFromSanity = vi.mocked(sanityClient.fetch);
@@ -109,6 +112,33 @@ describe("getClassesPage", () => {
       expect(page!.classes[0].sectionPhoto.src).not.toBe("");
     },
   );
+
+  // FLU-137: a shared link shows the first class's section photo, with its
+  // alt text in this language.
+  it.each(["en", "es"] as const)(
+    "shares the first class's section photo in %s",
+    async (locale) => {
+      expect((await getClassesPage(locale))!.shareImage).toEqual({
+        src: "share image-section1-1200x800-jpg",
+        alt: `TEST ${locale.toUpperCase()} ALT section1`,
+      });
+    },
+  );
+
+  it("shares the first class that's fully filled in", async () => {
+    fetchFromSanity.mockResolvedValue({
+      ...answer,
+      classes: [{ ...answer.classes[0], cardTextEn: null }, answer.classes[1]],
+    } as never);
+    expect((await getClassesPage("en"))!.shareImage?.src).toBe(
+      "share image-section2-1200x800-jpg",
+    );
+  });
+
+  it("has no share photo when no class is ready", async () => {
+    fetchFromSanity.mockResolvedValue({ ...answer, classes: [] } as never);
+    expect((await getClassesPage("en"))!.shareImage).toBeUndefined();
+  });
 
   // durationMinutes is optional: the page shows "45 min" only when it's set.
   it("passes the length on when it's set, and leaves it out when it isn't", async () => {

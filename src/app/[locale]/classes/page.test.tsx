@@ -56,6 +56,10 @@ function fakeContent(locale: string): ClassesPageContent {
       fakeClass("Strength & Tempo", 2, LANG, 50),
       fakeClass("Sculpt & Pulse", 3, LANG),
     ],
+    shareImage: {
+      src: "https://cdn.sanity.io/images/p/d/share-1.jpg",
+      alt: `TEST ${LANG} SECTION PHOTO 1`,
+    },
   };
 }
 
@@ -262,6 +266,32 @@ describe("ClassesPage", () => {
 
   // The browser tab and search results, built like the Policies page's.
   describe("generateMetadata", () => {
+    // FLU-137: a shared link shows a class, not the Home page's hero.
+    it.each(["en", "es"] as const)(
+      "shares the first class's %s photo with its alt text",
+      async (locale) => {
+        const metadata = await generateMetadata(params(locale));
+        expect(metadata.openGraph?.images).toEqual([
+          expect.objectContaining({
+            url: "https://cdn.sanity.io/images/p/d/share-1.jpg",
+            alt: `TEST ${locale.toUpperCase()} SECTION PHOTO 1`,
+          }),
+        ]);
+      },
+    );
+
+    it("shares the Home page's picture when no class is ready", async () => {
+      vi.mocked(getClassesPage).mockImplementation(async (locale) => ({
+        ...fakeContent(locale),
+        classes: [],
+        shareImage: undefined,
+      }));
+      const metadata = await generateMetadata(params("en"));
+      expect(metadata.openGraph?.images).toEqual([
+        expect.objectContaining({ url: `${siteUrl}/images/og-image.jpg` }),
+      ]);
+    });
+
     it.each(["en", "es"] as const)(
       "gives the %s page its title with the studio's name, and its description",
       async (locale) => {
