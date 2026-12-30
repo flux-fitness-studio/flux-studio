@@ -135,14 +135,16 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
                 {labels.teaches}
               </p>
-              {/* Plain text, one per line like on the card: outlined pills
-                  looked like the site's buttons (changed 12-30). */}
-              <ul className="flex flex-col gap-1">
+              {/* Sand tags with small corners (12-30): outlined pills looked
+                  like the site's buttons and the class filters above, and
+                  plain text ran into the bio. A sand fill and no outline
+                  isn't a button style on the site. */}
+              <ul className="flex flex-wrap gap-2">
                 {coach.classes.map((name) => (
                   <li
                     key={name}
                     translate="no"
-                    className="text-[18px] leading-[1.3]"
+                    className="rounded bg-brand-sand px-2.5 py-1 text-[18px] leading-[1.3] text-brand-black"
                   >
                     {name}
                   </li>

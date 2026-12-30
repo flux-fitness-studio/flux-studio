@@ -138,12 +138,13 @@ describe("CoachDialog", () => {
     expect(schedule.getAttribute("target")).toBe("_blank");
   });
 
-  // Outlined pills looked like the site's buttons, so the classes are plain
-  // text, one per line like on the card (12-30).
-  it("shows the classes as plain text, not pills", () => {
+  // Outlined pills looked like the site's buttons and the class filters, so
+  // the classes are sand tags with small corners and no outline (12-30).
+  it("shows the classes as sand tags, not pills", () => {
     renderDialog();
     for (const item of screen.getAllByRole("listitem")) {
       const classes = [...item.classList];
+      expect(classes, item.textContent!).toContain("bg-brand-sand");
       expect(classes, item.textContent!).not.toContain("rounded-full");
       expect(classes.filter((name) => name.startsWith("border"))).toEqual([]);
     }
