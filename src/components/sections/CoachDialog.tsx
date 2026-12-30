@@ -15,8 +15,8 @@
 //   back on the card that opened it.
 // - Coach and class names have translate="no" (FLU-77: "Blanca" isn't
 //   "White").
-// - The head coach has a "Head coach" label under their name
-//   (HeadCoachBadge), like on their card.
+// - The head coach has a "Head coach" label (HeadCoachBadge) above their
+//   name: under it, it stacked on "Teaches" (on the card it's under).
 // Tests: CoachDialog.test.tsx
 
 import Image from "next/image";
@@ -121,15 +121,20 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
         </div>
 
         <div className="flex flex-col gap-5 px-6 py-7 md:px-11 md:pt-12 md:pb-10">
-          {/* pr-12: room for the × button. 40px on phones and desktop. */}
-          <h2
-            id={nameId}
-            translate="no"
-            className="pr-12 font-heading text-heading-2"
-          >
-            {coach.name}
-          </h2>
-          {coach.headCoach && <HeadCoachBadge label={labels.headCoach} />}
+          {/* The head coach's label sits above the name, close to it (gap-2),
+              so it doesn't stack on "Teaches" below. */}
+          <div className="flex flex-col gap-2 pr-12">
+            {coach.headCoach && <HeadCoachBadge label={labels.headCoach} />}
+            {/* pr-12 (on the div): room for the × button. 40px on phones and
+                desktop. */}
+            <h2
+              id={nameId}
+              translate="no"
+              className="font-heading text-heading-2"
+            >
+              {coach.name}
+            </h2>
+          </div>
           {coach.classes.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">

@@ -217,4 +217,14 @@ describe("CoachDialog", () => {
     renderDialog(fakeCoach({ headCoach: false }));
     expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
   });
+
+  // Above the name, not under it: under it, it stacked on "Teaches" (12-30).
+  it("puts the Head coach label above the coach's name", () => {
+    renderDialog(fakeCoach({ headCoach: true }));
+    const label = screen.getByText("TEST HEAD COACH");
+    const name = screen.getByRole("heading", { name: "TEST COACH" });
+    expect(
+      label.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

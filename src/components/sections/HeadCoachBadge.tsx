@@ -3,11 +3,11 @@
 // places a coach shows: the Home page's coach cards (Coaches.tsx), the
 // Coaches page's cards (CoachDirectory.tsx) and the pop-up (CoachDialog.tsx),
 // so it looks the same everywhere and changes in one place.
-// - An italic line in sentence case, in the soft black of the fun fact and
-//   the cards' class names: it reads as their role, like a job title. Not a
-//   pill (on this site a rounded pill means a button) and not the all-caps
-//   label style, which looked like a second "Teaches" heading in the pop-up
-//   (both changed 12-30).
+// - Plain black text in the site's small all-caps label style (like
+//   "Teaches"), with no pill: on this site a rounded pill means a button,
+//   and this isn't one. Under the name on the cards; above the name in the
+//   pop-up, so it doesn't stack on "Teaches" (12-30; an italic line was
+//   tried and looked muddled).
 // - The words come from the dictionary (coaches.headCoach), so they're in the
 //   page's language.
 // Tests: HeadCoachBadge.test.tsx
@@ -18,7 +18,7 @@ type HeadCoachBadgeProps = {
 
 export function HeadCoachBadge({ label }: HeadCoachBadgeProps) {
   return (
-    <span className="block text-[17px] text-brand-black/72 italic md:text-[19px]">
+    <span className="block text-label font-bold tracking-label text-brand-black uppercase md:text-label-lg">
       {label}
     </span>
   );
