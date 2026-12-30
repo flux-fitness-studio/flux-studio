@@ -65,8 +65,13 @@ export default async function ClassesPage({ params }: ClassesPageProps) {
   const text = dict.classesPage;
   // The class sections on this page: ClassMatch only shows rows for these.
   const sectionSlugs = content.classes.map((item) => classSlug(item.name));
-  // A sand line across the page, between sections (like the mock-up).
-  const line = <div aria-hidden="true" className="h-px bg-brand-sand" />;
+  // A sand line between sections, inside the 1200px column (the same gutters
+  // and max-w-content as Section), like the top line.
+  const line = (
+    <div aria-hidden="true" className="px-gutter md:px-gutter-lg">
+      <div className="mx-auto h-px max-w-content bg-brand-sand" />
+    </div>
+  );
   return (
     // pt-16 md:pt-20: the fixed Header's height, so the title never sits
     // under it (like TextPage).

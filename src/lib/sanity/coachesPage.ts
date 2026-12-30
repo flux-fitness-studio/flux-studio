@@ -1,8 +1,9 @@
 // getCoachesPage: the Coaches page's content from Sanity (FLU-127), in one
 // language. The page passes it to CoachDirectory.
 // - The page's title (h1) and intro: the coachesPage entry (FLU-126)
-// - Every coach, in the Studio's Order: name, classes, photo, and the bio
-//   and fun fact FLU-126 adds
+// - Every coach, the head coach first, then the Studio's Order
+//   (coachOrder.ts): name, classes, photo, the bio and fun fact FLU-126
+//   adds, and whether they're the head coach
 // - Two photo links per coach, both cut around the hotspot: 4:5 for the
 //   cards and the pop-up on desktop (portraitPhotoUrl), 4:3 for the pop-up
 //   on phones (landscapePhotoUrl), so neither gets trimmed a second time.
@@ -17,6 +18,7 @@
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
+import { coachOrder } from "./coachOrder";
 import { landscapePhotoUrl, portraitPhotoUrl, type SanityPhoto } from "./image";
 
 export type CoachesPageContent = {
@@ -38,19 +40,23 @@ export type CoachProfile = {
   photo: { portrait: string; landscape: string; alt: string };
   bio?: string;
   funFact?: string;
+  // The Studio's Head coach switch: a "Head coach" label on their card and
+  // pop-up.
+  headCoach: boolean;
 };
 
 // The question to Sanity, in GROQ. One question that asks for two things:
 //   "page": *[_id == "coachesPage"][0]  the one Coaches page entry, or null
 //                                       if it isn't published
 //   "coaches": *[_type == "coach"]       every published coach
-//              | order(order asc)        sorted by the Order field
+//              | coachOrder              head coach, then Order
+//                                        (coachOrder.ts)
 const coachesPageQuery = `{
   "page": *[_id == "coachesPage"][0] {
     titleEn, titleEs, introEn, introEs
   },
-  "coaches": *[_type == "coach"] | order(order asc) {
-    _id, name, classes,
+  "coaches": *[_type == "coach"] | ${coachOrder} {
+    _id, name, classes, headCoach,
     bioEn, bioEs,
     funFactEn, funFactEs,
     portrait { asset, hotspot, crop, altEn, altEs }
@@ -70,6 +76,7 @@ type CoachesPageAnswer = {
         _id: string;
         name?: string | null;
         classes?: string[] | null;
+        headCoach?: boolean | null;
         bioEn?: string | null;
         bioEs?: string | null;
         funFactEn?: string | null;
@@ -120,6 +127,7 @@ export async function getCoachesPage(
       },
       ...(filled(bio) ? { bio } : {}),
       ...(filled(funFact) ? { funFact } : {}),
+      headCoach: coach.headCoach === true,
     });
   }
 

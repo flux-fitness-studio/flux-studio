@@ -15,6 +15,8 @@
 //   back on the card that opened it.
 // - Coach and class names have translate="no" (FLU-77: "Blanca" isn't
 //   "White").
+// - No "Head coach" label here, only on their card (CoachDirectory): every
+//   place tried in the pop-up looked muddled next to "Teaches" (12-30).
 // Tests: CoachDialog.test.tsx
 
 import Image from "next/image";
@@ -27,7 +29,11 @@ import { fitcoScheduleUrl } from "@/lib/site";
 type CoachDialogProps = {
   coach: CoachProfile;
   // From the dictionary: "Teaches", the × button's name, "View schedule".
-  labels: { teaches: string; close: string; schedule: string };
+  labels: {
+    teaches: string;
+    close: string;
+    schedule: string;
+  };
   // Keep the same function between renders (useCallback), or the Escape
   // listener is added again every time.
   onClose: () => void;
@@ -125,12 +131,16 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
                 {labels.teaches}
               </p>
+              {/* Sand tags with small corners (12-30): outlined pills looked
+                  like the site's buttons and the class filters above, and
+                  plain text ran into the bio. A sand fill and no outline
+                  isn't a button style on the site. */}
               <ul className="flex flex-wrap gap-2">
                 {coach.classes.map((name) => (
                   <li
                     key={name}
                     translate="no"
-                    className="rounded-full border border-brand-black px-4 py-1.5 text-[18px] leading-[1.3]"
+                    className="rounded bg-brand-sand px-2.5 py-1 text-[18px] leading-[1.3] text-brand-black"
                   >
                     {name}
                   </li>

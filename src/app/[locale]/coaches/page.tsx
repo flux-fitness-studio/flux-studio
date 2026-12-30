@@ -88,6 +88,7 @@ export default async function CoachesPage({ params }: CoachesPageProps) {
               teaches: text.teaches,
               close: text.close,
               schedule: dict.callToAction.schedule,
+              headCoach: dict.coaches.headCoach,
             }}
           />
           {/* Under the grid: a sand line, then the nudge to book. */}

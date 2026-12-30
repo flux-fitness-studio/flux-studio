@@ -123,6 +123,7 @@ export default async function HomePage({ params }: HomePageProps) {
           content={coaches}
           pauseLabels={sliderLabels}
           link={coachesLink}
+          headCoachLabel={dict.coaches.headCoach}
         />
       )}
       <Faq dict={dict.faq} items={faq} />

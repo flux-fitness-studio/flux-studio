@@ -3,14 +3,15 @@
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
+import { coachOrder } from "./coachOrder";
 import { squarePhotoUrl, type SanityPhoto } from "./image";
 
 // What the Coaches section needs.
 export type CoachesContent = {
   title: string;
   intro: string;
-  // The coaches in the Order set in the Studio (1 first). Each src is a
-  // square photo link (image.ts); the card makes it round.
+  // The head coach first, then the Order set in the Studio (1 first). Each
+  // src is a square photo link (image.ts); the card makes it round.
   coaches: Coach[];
 };
 
@@ -20,6 +21,8 @@ export type Coach = {
   alt: string;
   // The class names, as ticked in the Studio. Never translated.
   classes: string[];
+  // The Studio's Head coach switch: their card gets a "Head coach" label.
+  headCoach: boolean;
 };
 
 // The question to Sanity, in GROQ. One question that asks for two things:
@@ -28,14 +31,15 @@ export type Coach = {
 //                                             id), or null if it isn't
 //                                             published
 //   "coaches": *[_type == "coach"]            every published coach
-//              | order(order asc)             sorted by the Order field
+//              | coachOrder                   head coach, then Order
+//                                             (coachOrder.ts)
 //   { ... }                                   only these fields
 const coachesQuery = `{
   "section": *[_id == "coachesSection"][0] {
     titleEn, introEn, titleEs, introEs
   },
-  "coaches": *[_type == "coach"] | order(order asc) {
-    name, classes,
+  "coaches": *[_type == "coach"] | ${coachOrder} {
+    name, classes, headCoach,
     portrait { asset, hotspot, crop, altEn, altEs }
   }
 }`;
@@ -51,6 +55,8 @@ type CoachesAnswer = {
   coaches: {
     name: string;
     classes: string[];
+    // null for a coach saved before the switch existed.
+    headCoach?: boolean | null;
     portrait: SanityPhoto & { altEn: string; altEs: string };
   }[];
 };
@@ -77,6 +83,7 @@ export async function getCoaches(
       src: squarePhotoUrl(coach.portrait),
       alt: spanish ? coach.portrait.altEs : coach.portrait.altEn,
       classes: coach.classes,
+      headCoach: coach.headCoach === true,
     })),
   };
 }

@@ -27,6 +27,7 @@ function fakeCoach(n: number, classes: string[], LANG: string): CoachProfile {
       landscape: `https://cdn.sanity.io/images/p/d/landscape-${n}.jpg`,
       alt: `TEST ${LANG} PHOTO ${n}`,
     },
+    headCoach: false,
   };
 }
 

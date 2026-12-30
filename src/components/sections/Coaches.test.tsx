@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import en from "@/dictionaries/en.json";
 import { Coaches } from "./Coaches";
 
 // A stand-in Marquee (the real one has its own tests). The real one repeats
@@ -34,12 +33,14 @@ const content = {
       src: "https://cdn.sanity.io/images/p/d/ana.jpg",
       alt: "ANA PORTRAIT",
       classes: ["Bike & Beats", "Sculpt & Pulse"],
+      headCoach: true,
     },
     {
       name: "Leo",
       src: "https://cdn.sanity.io/images/p/d/leo.jpg",
       alt: "LEO PORTRAIT",
       classes: ["Strength & Tempo"],
+      headCoach: false,
     },
   ],
 };
@@ -56,7 +57,7 @@ describe("Coaches", () => {
     render(<Coaches content={content} />);
     screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
     screen.getByText("TEST INTRO");
-    expect(screen.queryByText(en.coaches.label)).toBeNull();
+    expect(screen.queryByText("Coaches")).toBeNull();
   });
 
   // The owner writes the intro in Sanity with blank lines between paragraphs.
@@ -85,6 +86,18 @@ describe("Coaches", () => {
       expect(line.closest('[translate="no"]')).not.toBeNull();
     }
     within(cards()[1]).getByText("Strength & Tempo");
+  });
+
+  // FLU-77: a browser translating the page turned "Blanca" into "White".
+  // Coach names are never translated, like the class names under them and
+  // the names on the Coaches page (CoachDirectory, CoachDialog).
+  it('keeps each coach\'s name in its card title, with translate="no"', () => {
+    render(<Coaches content={content} />);
+    for (const [index, name] of ["Ana", "Leo"].entries()) {
+      within(cards()[index]).getByRole("heading", { level: 3, name });
+      const nameText = within(cards()[index]).getByText(name);
+      expect(nameText.closest('[translate="no"]'), name).not.toBeNull();
+    }
   });
 
   it("gives each portrait its alt text", () => {
@@ -157,6 +170,21 @@ describe("Coaches", () => {
     it("isn't there without a link", () => {
       render(<Coaches content={content} />);
       expect(screen.queryByRole("link")).toBeNull();
+    });
+  });
+
+  // The Studio's Head coach switch (Ana in the fake content): a "Head coach"
+  // label under their name, on their card only.
+  describe("the head coach", () => {
+    it("has the Head coach label on their card, and no one else does", () => {
+      render(<Coaches content={content} headCoachLabel="TEST HEAD COACH" />);
+      within(cards()[0]).getByText("TEST HEAD COACH");
+      expect(within(cards()[1]).queryByText("TEST HEAD COACH")).toBeNull();
+    });
+
+    it("shows no Head coach label without one", () => {
+      render(<Coaches content={content} />);
+      expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
     });
   });
 });

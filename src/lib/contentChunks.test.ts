@@ -128,6 +128,23 @@ describe("coachToChunks", () => {
     const [en] = coachToChunks({ ...sofi, classes: null as never });
     expect(en.content).toBe("Sofi is a coach at Flux Fitness Studio.");
   });
+
+  // The Studio's Head coach switch: "Who's the head coach?" finds them.
+  it("says the head coach is the head coach, in each language", () => {
+    const [en, es] = coachToChunks({ ...sofi, headCoach: true });
+    expect(en.content).toBe(
+      "Sofi is the head coach at Flux Fitness Studio. Classes: Bike & Beats, Strength & Tempo.",
+    );
+    expect(es.content).toBe(
+      "Sofi es el head coach en Flux Fitness Studio. Clases: Bike & Beats, Strength & Tempo.",
+    );
+  });
+
+  // Off, or saved before the switch existed (null): an ordinary coach.
+  it.each([false, null])("calls a coach with headCoach %s a coach", (value) => {
+    const [en] = coachToChunks({ ...sofi, headCoach: value });
+    expect(en.content).toMatch(/^Sofi is a coach at/);
+  });
 });
 
 describe("sectionToChunks", () => {

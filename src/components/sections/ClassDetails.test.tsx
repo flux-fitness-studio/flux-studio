@@ -183,4 +183,30 @@ describe("ClassDetails", () => {
     expect(photoBoxes[1].contains("md:order-last")).toBe(true);
     expect(photoBoxes[2].contains("md:order-last")).toBe(false);
   });
+
+  // FLU-133: the sand line above each class stays inside the 1200px column,
+  // like the page's top line (not edge to edge). jsdom has no layout, so
+  // this checks the classes that decide it: Section's gutters on the
+  // wrapper, max-w-content and mx-auto on the line.
+  it("keeps the sand line above each class inside the 1200px column", () => {
+    renderDetails();
+    for (const slug of slugs) {
+      const wrapper = sectionOf(slug).firstElementChild as HTMLElement;
+      expect(wrapper.getAttribute("aria-hidden"), `${slug} hidden`).toBe(
+        "true",
+      );
+      for (const name of ["px-gutter", "md:px-gutter-lg"]) {
+        expect(wrapper.classList.contains(name), `${slug}: ${name}`).toBe(true);
+      }
+      const line = wrapper.firstElementChild as HTMLElement;
+      for (const name of [
+        "h-px",
+        "bg-brand-sand",
+        "max-w-content",
+        "mx-auto",
+      ]) {
+        expect(line.classList.contains(name), `${slug}: ${name}`).toBe(true);
+      }
+    }
+  });
 });
