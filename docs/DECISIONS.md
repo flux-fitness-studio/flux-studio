@@ -3,6 +3,13 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-30: The Wellness treatments get motion
+
+- **Decision (Kanami, reviewing PR #112):** build the "Wellness with motion" board after all. The FLU-130 ticket said not to build it; this replaces that note.
+- **What:** on the treatment sections only (not the hero), the photo zooms to 103% on hover over 700ms, and the photo then the text fade up 16px over 600ms (150ms apart), once, as they're scrolled to. Details in BRAND.md (Buttons → Motion).
+- **Always visible first:** the page arrives with everything shown, and parts are only hidden (to fade in) when JavaScript runs, IntersectionObserver exists, reduced motion is off, and the part is still below the screen. So nothing is lost without JavaScript and nothing flashes away while someone is looking at it.
+- **Same review:** the hero's location became an underlined link to the studio on Google Maps (with a pin) instead of a pill; no sand line above the first treatment (it sits right under the sand strip); WhatsApp Synergy is the filled button and Instagram the outlined one; "Synergy" on its own is now kept untranslated (`keepNames`).
+
 ## 2026-12-30: The Wellness page's nav spacing, tab title and shortcuts
 
 Decided for the Wellness page (FLU-130).

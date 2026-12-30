@@ -1,7 +1,9 @@
 // WellnessTreatments: a section per treatment (FLU-130): photos alternating
 // sides (photo first on phones), a Book button to Fresha with the mock-up's
 // labels, and the partner's section with its own label, quote, credit and
-// contacts. Fake treatments (CONTRIBUTING.md).
+// contacts. Motion (approved 12-30): the photos zoom on hover, and each
+// treatment fades up as it's scrolled to (RevealOnScroll, tested in
+// useRevealOnScroll.test.tsx). Fake treatments (CONTRIBUTING.md).
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { Treatment } from "@/lib/sanity/wellnessPage";
@@ -13,7 +15,7 @@ const labels = {
   book: "TEST BOOK A TREATMENT",
   bookFacial: "TEST BOOK A FACIAL",
   bookBrows: "TEST BOOK BROWS",
-  whatsappSynergy: "TEST WHATSAPP SYNERGY",
+  whatsappSynergy: "TEST WhatsApp Synergy",
   instagram: "TEST INSTAGRAM",
 };
 
@@ -81,14 +83,58 @@ describe("WellnessTreatments", () => {
     first.getByRole("img", { name: "TEST PHOTO 1" });
   });
 
-  it("puts a sand line inside the 1200px column above each treatment", () => {
+  // Between treatments only: the first sits right under the sand strip.
+  it("puts a sand line inside the 1200px column between treatments, none above the first", () => {
     renderTreatments();
-    for (const section of sections()) {
+    const [first, ...rest] = sections();
+    expect(first.previousElementSibling).toBeNull();
+    for (const section of rest) {
       const line = section.previousElementSibling!;
       expect(line.getAttribute("aria-hidden")).toBe("true");
       const inner = line.firstElementChild!.classList;
       expect(inner.contains("bg-brand-sand")).toBe(true);
       expect(inner.contains("max-w-content")).toBe(true);
+    }
+    expect(document.querySelectorAll(".bg-brand-sand.h-px")).toHaveLength(3);
+  });
+
+  it("zooms each treatment photo on hover, inside a still arch", () => {
+    renderTreatments();
+    for (const photo of screen.getAllByRole("img")) {
+      expect(photo.classList.contains("group-hover/arch:scale-[1.03]")).toBe(
+        true,
+      );
+      const arch = photo.parentElement!.classList;
+      expect(arch.contains("group/arch")).toBe(true);
+      // The arch itself never moves: no hover lift or shadow on it.
+      expect([...arch].some((name) => /hover:|shadow/.test(name))).toBe(false);
+    }
+  });
+
+  // Photo first, then the text a moment later; nothing hidden with reduced
+  // motion (RevealOnScroll's classes).
+  it("fades each treatment up as it's scrolled to: the photo, then the text", () => {
+    renderTreatments();
+    for (const section of sections()) {
+      const grid = section.querySelector("[data-reveal]")!;
+      // Visible on the first render (the server's page, no JavaScript).
+      expect(grid.getAttribute("data-reveal")).toBe("shown");
+      expect(grid.classList.contains("group/reveal")).toBe(true);
+      const [photoColumn, textColumn] = [...grid.children];
+      for (const column of [photoColumn, textColumn]) {
+        for (const name of [
+          "group-data-[reveal=hidden]/reveal:opacity-0",
+          "group-data-[reveal=hidden]/reveal:translate-y-4",
+          "duration-600",
+          "ease-out",
+          "motion-reduce:transition-none",
+          "motion-reduce:group-data-[reveal=hidden]/reveal:opacity-100",
+        ]) {
+          expect(column.classList.contains(name), name).toBe(true);
+        }
+      }
+      expect(photoColumn.classList.contains("delay-150")).toBe(false);
+      expect(textColumn.classList.contains("delay-150")).toBe(true);
     }
   });
 
@@ -176,11 +222,11 @@ describe("WellnessTreatments", () => {
       expect(name.textContent).toBe("Shawna Barker");
     });
 
-    it("has WhatsApp Synergy and Instagram, outlined, to the partner's own contacts, and no Book button", () => {
+    it("has WhatsApp Synergy (filled) and Instagram (outlined), to the partner's own contacts, and no Book button", () => {
       const section = within(partnerSection());
       const links = section.getAllByRole("link");
       expect(links.map((link) => link.textContent)).toEqual([
-        "TEST WHATSAPP SYNERGY",
+        "TEST WhatsApp Synergy",
         "TEST INSTAGRAM",
       ]);
       expect(links.map((link) => link.getAttribute("href"))).toEqual([
@@ -189,9 +235,26 @@ describe("WellnessTreatments", () => {
       ]);
       for (const link of links) {
         expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.classList.contains("border-2")).toBe(true);
         expect(link.getAttribute("href")).not.toBe(freshaUrl);
       }
+      const [whatsapp, instagram] = links;
+      expect(whatsapp.classList.contains("bg-brand-black")).toBe(true);
+      expect(whatsapp.classList.contains("border-2")).toBe(false);
+      expect(instagram.classList.contains("border-2")).toBe(true);
+      expect(instagram.classList.contains("bg-brand-black")).toBe(false);
+    });
+
+    // translate="no" on "Synergy", in one <span>: as separate flex items in
+    // Button, the space before "Synergy" would be dropped.
+    it("marks Synergy translate='no' on the WhatsApp button, keeping the label in one piece", () => {
+      const whatsapp = within(partnerSection()).getByRole("link", {
+        name: "TEST WhatsApp Synergy",
+      });
+      expect(whatsapp.childNodes).toHaveLength(1);
+      expect(whatsapp.firstChild!.nodeName).toBe("SPAN");
+      expect(whatsapp.querySelector("[translate=no]")!.textContent).toBe(
+        "Synergy",
+      );
     });
 
     it("leaves out the quote, credit and Instagram when there are none", () => {
@@ -208,7 +271,7 @@ describe("WellnessTreatments", () => {
       expect(document.querySelector("figure")).toBeNull();
       expect(
         screen.getAllByRole("link").map((link) => link.textContent),
-      ).toEqual(["TEST WHATSAPP SYNERGY"]);
+      ).toEqual(["TEST WhatsApp Synergy"]);
     });
   });
 

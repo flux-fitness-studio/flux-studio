@@ -1,8 +1,9 @@
 // WellnessHero: the top of the Wellness page (FLU-130): label, h1, intro,
-// location badge, Book a treatment and WhatsApp Feral Flow, and the arched
+// location link (Google Maps), Book a treatment and WhatsApp Feral Flow, and the arched
 // photo. Fake text and links (CONTRIBUTING.md).
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { studio } from "@/lib/site";
 import { WellnessHero } from "./WellnessHero";
 
 function renderHero() {
@@ -33,6 +34,20 @@ describe("WellnessHero", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     screen.getByText(/TEST INTRO/);
     screen.getByText("TEST LOCATION");
+  });
+
+  // Kanami's PR #112 review: a link to the studio on Google Maps, not a pill.
+  it("links the location to Google Maps in a new tab, underlined with a pin", () => {
+    renderHero();
+    const link = screen.getByRole("link", { name: "TEST LOCATION" });
+    expect(link.getAttribute("href")).toBe(studio.googleMapsUrl);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.classList.contains("underline")).toBe(true);
+    expect(link.classList.contains("rounded-full")).toBe(false);
+    expect(link.classList.contains("border")).toBe(false);
+    const pin = link.querySelector("svg")!;
+    expect(pin.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("puts the text before the photo (phones), in the order of the mock-up", () => {
@@ -91,6 +106,11 @@ describe("WellnessHero", () => {
         "rounded-[50%_50%_16px_16px/40%_40%_16px_16px]",
       ),
     ).toBe(true);
+    // No hover zoom on the hero (treatment photos only).
+    expect([...photo.classList].some((name) => name.includes("scale"))).toBe(
+      false,
+    );
+    expect(photo.parentElement!.classList.contains("group/arch")).toBe(false);
     const grid = photo.closest(".grid")!.classList;
     expect(grid.contains("grid-cols-1")).toBe(true);
     expect(grid.contains("md:grid-cols-2")).toBe(true);

@@ -39,4 +39,36 @@ describe("ArchPhoto", () => {
       screen.getByRole("img", { name: "TEST EAGER" }).getAttribute("loading"),
     ).toBe("eager");
   });
+
+  // Treatment photos (Kanami's PR #112 review): the photo grows inside the
+  // arch on hover; the arch itself stays still.
+  it("zooms the photo 3% over 700ms on hover with zoomOnHover", () => {
+    render(<ArchPhoto src={src} alt="TEST PHOTO" sizes="100vw" zoomOnHover />);
+    const photo = screen.getByRole("img").classList;
+    for (const name of [
+      "transition-transform",
+      "duration-700",
+      "ease-out",
+      "group-hover/arch:scale-[1.03]",
+      "motion-reduce:transition-none",
+      "motion-reduce:group-hover/arch:scale-100",
+    ]) {
+      expect(photo.contains(name), name).toBe(true);
+    }
+    const frame = screen.getByRole("img").parentElement!.classList;
+    expect(frame.contains("group/arch")).toBe(true);
+    expect(frame.contains("overflow-hidden")).toBe(true);
+    expect(
+      [...frame].some((name) => /hover:|shadow|translate|scale/.test(name)),
+    ).toBe(false);
+  });
+
+  it("doesn't zoom without zoomOnHover", () => {
+    render(<ArchPhoto src={src} alt="TEST PHOTO" sizes="100vw" />);
+    const photo = screen.getByRole("img");
+    expect([...photo.classList].some((name) => name.includes("scale"))).toBe(
+      false,
+    );
+    expect(photo.parentElement!.classList.contains("group/arch")).toBe(false);
+  });
 });

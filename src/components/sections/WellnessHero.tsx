@@ -1,7 +1,8 @@
 // WellnessHero: the top of the Wellness page (FLU-130 mock-up), on white.
 // - The small label "Wellness at Flux · Feral Flow Holistic", the page's
-//   heading (the only h1), the intro, and the "Inside Flux Studio, La Punta"
-//   badge
+//   heading (the only h1), the intro, and "Inside Flux Studio, La Punta": an
+//   underlined link with a map pin to the studio on Google Maps
+//   (studio.googleMapsUrl, site.ts), in a new tab (FLU-130 review, Kanami)
 // - Book a treatment (Fresha, filled) and WhatsApp Feral Flow (outlined);
 //   both open in a new tab (Button does that for outside links)
 // - The photo: 4:5 with an arched top (ArchPhoto), on the right on desktop,
@@ -19,6 +20,7 @@ import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
 import { keepNames } from "@/lib/keepNames";
 import type { WellnessPhoto } from "@/lib/sanity/wellnessPage";
+import { studio } from "@/lib/site";
 
 type Link = { href: string; label: string };
 
@@ -55,9 +57,31 @@ export function WellnessHero({
           <Heading level={1}>{keepNames(title)}</Heading>
           {/* whitespace-pre-line: keeps the line breaks typed in Sanity. */}
           <p className="whitespace-pre-line">{keepNames(intro)}</p>
-          <p className="rounded-full border border-brand-black px-4 py-1.5 text-[17px] leading-[1.3] md:text-[18px]">
+          {/* min-h-11: a 44px tap target. The pin is decoration: the text
+              says where it goes. */}
+          <a
+            href={studio.googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 text-[17px] leading-[1.3] underline decoration-1 underline-offset-4 hover:decoration-2 md:text-[18px]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
             {location}
-          </p>
+          </a>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button href={book.href}>{book.label}</Button>
             <Button href={whatsapp.href} variant="secondary">

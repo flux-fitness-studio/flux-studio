@@ -170,6 +170,22 @@ rules added 2026-11-28):
   the circle): 200ms with the width jumping looked abrupt in a screen
   recording, and 500ms ease-in-out still felt quick. Its label folds away (width, fade, gap) instead of
   vanishing, and the button's width follows it.
+  **Exception: the Wellness treatments** (added 2026-12-30, FLU-130,
+  Kanami's "Wellness with motion" board, see DECISIONS.md). Not the hero,
+  only the treatment sections:
+  - **Photo zoom on hover:** the photo grows to 103% inside its arch over
+    700ms (`ArchPhoto` with `zoomOnHover`:
+    `group-hover/arch:scale-[1.03] duration-700 ease-out`). The arch itself
+    stays still: no lift, no shadow. Only with a mouse (Tailwind's `hover`
+    needs a device that can hover); none with reduced motion.
+  - **Fade up on scroll:** each treatment's photo, then its text 150ms later
+    (`delay-150`), rises 16px (`translate-y-4`) and fades in over 600ms
+    (`duration-600 ease-out`), once, as it's scrolled to. Use
+    `RevealOnScroll` with `revealClasses` / `revealLaterClasses`
+    (`src/components/ui/RevealOnScroll.tsx` and `revealClasses.ts`).
+    Everything is visible without JavaScript, in browsers without
+    IntersectionObserver, and for a part already on screen when the page
+    opens; with reduced motion nothing is hidden or moves.
 
 ## Keyboard focus
 

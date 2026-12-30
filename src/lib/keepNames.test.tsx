@@ -57,7 +57,7 @@ describe("keepNames", () => {
   // Whole words only: a name inside a longer word is left alone, so a
   // translated page never gets half a word.
   it.each([
-    "TEST Synergy Nutritionist",
+    "TEST Synergyx",
     "TEST Feral Flowers",
     "TEST HennaBrowsX",
     "TEST XHennaBrows",
@@ -85,6 +85,20 @@ describe("keepNames", () => {
       expect(p.textContent).toBe(text);
     },
   );
+
+  // "Synergy" (short for Synergy Nutrition, FLU-130) is a whole word here,
+  // but "Nutrition" isn't: it's never cut out of "Nutritionist".
+  it("keeps 'Synergy' but never splits 'Nutritionist'", () => {
+    const p = shown("TEST Synergy Nutritionist");
+    expect(kept(p)).toEqual(["Synergy"]);
+    expect(p.textContent).toBe("TEST Synergy Nutritionist");
+  });
+
+  it("keeps 'Synergy Nutrition' together instead of only 'Synergy'", () => {
+    expect(kept(shown("TEST Synergy Nutrition TEST"))).toEqual([
+      "Synergy Nutrition",
+    ]);
+  });
 
   // "Feral Flow Holisticx" isn't the long name, but "Feral Flow" in it is a
   // whole word on its own.

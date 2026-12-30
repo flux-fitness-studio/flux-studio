@@ -1,9 +1,16 @@
 // WellnessTreatments: the Wellness page's treatment sections, one per
 // treatment in Sanity, in the Studio's order (FLU-130 mock-up).
-// - A sand line above each, inside the 1200px column (like ClassDetails)
+// - A sand line between treatments, inside the 1200px column (like
+//   ClassDetails). None above the first: it sits right under the sand strip
+//   (FLU-130 review, Kanami).
 // - Phones: the photo, then the text. Desktop: side by side, the photo
 //   switching sides from one treatment to the next (left, right, left…).
 //   Photos are 4:5 with an arched top (ArchPhoto).
+// - Motion (Kanami's "Wellness with motion" board, approved 12-30; BRAND.md):
+//   each photo zooms slightly while hovered (ArchPhoto zoomOnHover), and each
+//   treatment fades up 16px as it's scrolled into view, once, the photo
+//   first and the text 150ms after (RevealOnScroll). Everything is visible
+//   without JavaScript, and nothing moves with reduced motion.
 // - Each has its heading (an h2) and paragraph, and a Book button to Fresha
 //   (filled, new tab). The mock-up's labels: "Book a facial" for Holistic
 //   Facials, "Book brows or waxing" for Waxing, Threading and Eyebrows, and
@@ -12,13 +19,20 @@
 // - A partner's treatment (Synergy Nutrition): the small label above the
 //   heading, their quote in italics with a thin sand line on its left, the
 //   name (in capitals) and credentials (as typed) under it, and two outlined buttons to the
-//   partner's own WhatsApp and Instagram, never Feral Flow's or Flux's
+//   partner's own WhatsApp (filled, the main action) and Instagram
+//   (outlined), never Feral Flow's or Flux's. "Synergy" on the WhatsApp
+//   button has translate="no" too
 // - Brand and people's names have translate="no" (keepNames)
 // Tests: WellnessTreatments.test.tsx
 
 import { ArchPhoto } from "@/components/ui/ArchPhoto";
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
+import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import {
+  revealClasses,
+  revealLaterClasses,
+} from "@/components/ui/revealClasses";
 import { Section } from "@/components/ui/Section";
 import { keepNames } from "@/lib/keepNames";
 import type { Treatment } from "@/lib/sanity/wellnessPage";
@@ -69,21 +83,30 @@ export function WellnessTreatments({
         const bookKey = bookLabelKeys[treatment.englishTitle];
         return (
           <div key={treatment.key}>
-            <div aria-hidden="true" className="px-gutter md:px-gutter-lg">
-              <div className="mx-auto h-px max-w-content bg-brand-sand" />
-            </div>
+            {index > 0 && (
+              <div aria-hidden="true" className="px-gutter md:px-gutter-lg">
+                <div className="mx-auto h-px max-w-content bg-brand-sand" />
+              </div>
+            )}
             <Section>
-              <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
+              <RevealOnScroll className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
                 {/* Every other treatment has its photo on the right on
                     desktop. */}
-                <div className={index % 2 === 1 ? "md:order-last" : ""}>
+                <div
+                  className={`${revealClasses} ${
+                    index % 2 === 1 ? "md:order-last" : ""
+                  }`}
+                >
                   <ArchPhoto
                     src={treatment.photo.src}
                     alt={treatment.photo.alt}
                     sizes="(min-width: 1200px) 600px, (min-width: 768px) 50vw, 100vw"
+                    zoomOnHover
                   />
                 </div>
-                <div className="flex flex-col items-start gap-4 md:gap-6">
+                <div
+                  className={`flex flex-col items-start gap-4 md:gap-6 ${revealLaterClasses}`}
+                >
                   {partner && (
                     <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
                       {keepNames(partner.label)}
@@ -112,8 +135,11 @@ export function WellnessTreatments({
                   )}
                   {partner ? (
                     <div className="mt-2 flex flex-wrap gap-3">
-                      <Button href={partner.whatsappUrl} variant="secondary">
-                        {labels.whatsappSynergy}
+                      {/* One <span>: Button is inline-flex, and as separate
+                          flex items the space before "Synergy" would be
+                          dropped (like WellnessHero's WhatsApp button). */}
+                      <Button href={partner.whatsappUrl}>
+                        <span>{keepNames(labels.whatsappSynergy)}</span>
                       </Button>
                       {partner.instagramUrl && (
                         <Button href={partner.instagramUrl} variant="secondary">
@@ -129,7 +155,7 @@ export function WellnessTreatments({
                     </div>
                   )}
                 </div>
-              </div>
+              </RevealOnScroll>
             </Section>
           </div>
         );

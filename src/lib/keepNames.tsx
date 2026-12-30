@@ -8,8 +8,8 @@
 // - Exact spelling only (capitals too): a name typed differently is left as
 //   plain text, never cut in half
 // - Whole words only: no letter or digit (in any language) right before or
-//   after it, so "Synergy Nutritionist" and "Feral Flowers" stay plain text
-//   instead of being split mid-word. Punctuation next to a name is fine
+//   after it, so "Feral Flowers" stays plain text and "Synergy
+//   Nutritionist" keeps only "Synergy", instead of being split mid-word. Punctuation next to a name is fine
 //   ("Feral Flow's", "HennaBrows.")
 // - Everything else stays plain text, with its line breaks
 // Tests: keepNames.test.tsx
@@ -22,6 +22,10 @@ export const keptNames = [
   "Feral Flow",
   "HennaBrows",
   "Synergy Nutrition",
+  // Short for Synergy Nutrition, on its WhatsApp button (FLU-130). Whole
+  // words only and with a capital S, but a sentence starting with the word
+  // "Synergy" would be kept too.
+  "Synergy",
   "Shawna Barker",
 ];
 

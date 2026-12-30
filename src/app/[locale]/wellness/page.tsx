@@ -6,8 +6,8 @@
 //      La Punta", Book a treatment and WhatsApp Feral Flow, the photo
 //      (WellnessHero)
 //   2. The Feral Flow strip: her logo and quote on sand (FeralFlowStrip)
-//   3. A section per treatment, photos on alternating sides, each after a
-//      sand line (WellnessTreatments)
+//   3. A section per treatment, photos on alternating sides, with a sand
+//      line between them (none under the strip) (WellnessTreatments)
 //   4. The closing: a sand line, then a heading, a line, and Book a
 //      treatment and WhatsApp Feral Flow, centred
 // Everything comes from the wellnessPage entry in Sanity (FLU-129); the
@@ -19,8 +19,9 @@
 // - The tab title and description are the Google fields typed in Sanity, as
 //   they are (no "| Flux Fitness Studio": they're written for Google, about
 //   60 characters already)
-// - Not built (not approved): the mock-up's 12-30 "Wellness with motion"
-//   ideas (sections fading up, photos zooming on hover)
+// - Motion (Kanami's "Wellness with motion" board, approved 12-30): the
+//   treatments fade up as they're scrolled to, and their photos zoom
+//   slightly on hover (WellnessTreatments). Not the hero or the closing.
 // Tests: page.test.tsx
 // Docs: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/page.md
 //       node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md
@@ -97,8 +98,8 @@ export default async function WellnessPage({ params }: WellnessPageProps) {
           instagram: text.instagram,
         }}
       />
-      {/* A sand line inside the 1200px column, like the ones above each
-          treatment. */}
+      {/* A sand line inside the 1200px column, like the ones between
+          treatments. */}
       <div aria-hidden="true" className="px-gutter md:px-gutter-lg">
         <div className="mx-auto h-px max-w-content bg-brand-sand" />
       </div>

@@ -80,7 +80,7 @@ vi.mock("@/lib/i18n", async (importOriginal) => {
           // The real casing: the page shows it in capitals with CSS. Written
           // like this, keepNames finds "Feral Flow" in it, as on the real page.
           whatsappFeralFlow: `TEST ${LANG} WhatsApp Feral Flow`,
-          whatsappSynergy: `TEST ${LANG} WHATSAPP SYNERGY`,
+          whatsappSynergy: `TEST ${LANG} WhatsApp Synergy`,
           instagram: `TEST ${LANG} INSTAGRAM`,
           logoAlt: `TEST ${LANG} LOGO`,
         },
@@ -152,7 +152,7 @@ describe("WellnessPage", () => {
     screen.getByText("TEST EN PARTNER LABEL");
     expect(
       screen
-        .getByRole("link", { name: "TEST EN WHATSAPP SYNERGY" })
+        .getByRole("link", { name: "TEST EN WhatsApp Synergy" })
         .getAttribute("href"),
     ).toBe("https://wa.me/11112223333");
   });
