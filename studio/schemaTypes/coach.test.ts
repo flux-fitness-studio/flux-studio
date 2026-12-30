@@ -172,9 +172,21 @@ describe("onlyOneHeadCoach", () => {
   it("leaves this coach's own draft and published copy out of the check", async () => {
     const { context, fetch } = contextWith([], "drafts.coach-ana");
     await onlyOneHeadCoach(true, context);
-    expect(fetch).toHaveBeenCalledWith(expect.any(String), {
-      id: "coach-ana",
-      draftId: "drafts.coach-ana",
+    expect(fetch).toHaveBeenCalledWith(
+      expect.any(String),
+      { id: "coach-ana", draftId: "drafts.coach-ana" },
+      expect.anything(),
+    );
+  });
+
+  // Since API version 2025-02-19 the client sees only published entries by
+  // default. "raw" includes drafts, so another coach's unpublished draft
+  // with the switch on is caught too (Copilot on #111).
+  it("asks Sanity for drafts as well as published coaches", async () => {
+    const { context, fetch } = contextWith([]);
+    await onlyOneHeadCoach(true, context);
+    expect(fetch).toHaveBeenCalledWith(expect.any(String), expect.anything(), {
+      perspective: "raw",
     });
   });
 });

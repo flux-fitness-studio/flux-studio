@@ -34,9 +34,13 @@ export async function onlyOneHeadCoach(
   const id = publishedId(context.document._id);
   const client = context.getClient({ apiVersion: "2025-08-15" });
   // Every other coach with the switch on, draft or published, by name.
+  // perspective "raw": since API version 2025-02-19 the client only sees
+  // published entries by default, so without it an unpublished draft with
+  // the switch on would be missed.
   const others = await client.fetch<string[]>(
     `*[_type == "coach" && headCoach == true && !(_id in [$id, $draftId])].name`,
     { id, draftId: `drafts.${id}` },
+    { perspective: "raw" },
   );
   const names = [...new Set(others)];
   if (names.length === 0) return true;
