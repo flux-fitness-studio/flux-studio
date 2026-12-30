@@ -3,7 +3,7 @@
 // - Escape, × and a click on the dimmed page close it
 // - The page behind is inert and can't scroll while it's open; Tab stays
 //   inside
-// - Photo (4:3 on phones, 4:5 on desktop), "Teaches" with class pills, bio,
+// - Photo (4:3 on phones, 4:5 on desktop), "Teaches" with the classes, bio,
 //   fun fact (each only if there is one), View schedule (Fitco, new tab)
 // - Coach and class names have translate="no" (FLU-77)
 // Coaches and labels are fake (CONTRIBUTING.md).
@@ -121,11 +121,11 @@ describe("CoachDialog", () => {
     expect(document.activeElement).toBe(close);
   });
 
-  it("shows 'Teaches' with a pill per class, bio, fun fact and View schedule", () => {
+  it("shows 'Teaches' with each class, bio, fun fact and View schedule", () => {
     renderDialog();
     screen.getByText("TEST TEACHES");
-    const pills = screen.getAllByRole("listitem");
-    expect(pills.map((pill) => pill.textContent)).toEqual([
+    const classes = screen.getAllByRole("listitem");
+    expect(classes.map((item) => item.textContent)).toEqual([
       "Bike & Beats",
       "Sculpt & Pulse",
     ]);
@@ -136,6 +136,17 @@ describe("CoachDialog", () => {
     const schedule = screen.getByRole("link", { name: "TEST SCHEDULE" });
     expect(schedule.getAttribute("href")).toBe(fitcoScheduleUrl);
     expect(schedule.getAttribute("target")).toBe("_blank");
+  });
+
+  // Outlined pills looked like the site's buttons, so the classes are plain
+  // text, one per line like on the card (12-30).
+  it("shows the classes as plain text, not pills", () => {
+    renderDialog();
+    for (const item of screen.getAllByRole("listitem")) {
+      const classes = [...item.classList];
+      expect(classes, item.textContent!).not.toContain("rounded-full");
+      expect(classes.filter((name) => name.startsWith("border"))).toEqual([]);
+    }
   });
 
   it("uses the mock-up's text sizes for the bio and fun fact", () => {
@@ -182,23 +193,23 @@ describe("CoachDialog", () => {
     expect(layer.contains("md:items-center")).toBe(true);
   });
 
-  it("marks the coach's name and the class pills translate='no'", () => {
+  it("marks the coach's name and the classes translate='no'", () => {
     renderDialog();
     expect(
       screen
         .getByRole("heading", { level: 2, name: "TEST COACH" })
         .getAttribute("translate"),
     ).toBe("no");
-    for (const pill of screen.getAllByRole("listitem")) {
-      expect(pill.getAttribute("translate")).toBe("no");
+    for (const item of screen.getAllByRole("listitem")) {
+      expect(item.getAttribute("translate")).toBe("no");
     }
     expect(screen.getByText("TEST TEACHES").hasAttribute("translate")).toBe(
       false,
     );
   });
 
-  // The Studio's Head coach switch: the pill under the name, only for them.
-  it("shows the Head coach pill for the head coach only", () => {
+  // The Studio's Head coach switch: the label under the name, only for them.
+  it("shows the Head coach label for the head coach only", () => {
     renderDialog(fakeCoach({ headCoach: true }));
     screen.getByText("TEST HEAD COACH");
     cleanup();

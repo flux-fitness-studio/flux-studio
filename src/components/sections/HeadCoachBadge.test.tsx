@@ -1,4 +1,4 @@
-// HeadCoachBadge: the black "Head coach" pill on the head coach's card and
+// HeadCoachBadge: the "Head coach" label on the head coach's card and
 // pop-up. Fake text only (CONTRIBUTING.md).
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -10,17 +10,22 @@ describe("HeadCoachBadge", () => {
     screen.getByText("TEST HEAD COACH");
   });
 
-  // Black with white text, in the site's small all-caps label style.
-  it("is a black pill with white, all-caps text", () => {
+  // Plain black text in the site's small all-caps label style.
+  it("is black, all-caps text", () => {
     render(<HeadCoachBadge label="TEST HEAD COACH" />);
     const badge = screen.getByText("TEST HEAD COACH");
-    for (const name of [
-      "rounded-full",
-      "bg-brand-black",
-      "text-brand-white",
-      "uppercase",
-    ]) {
+    for (const name of ["text-brand-black", "uppercase", "font-bold"]) {
       expect(badge.classList.contains(name), name).toBe(true);
     }
+  });
+
+  // A rounded pill means a button on this site (Join Flux, View schedule),
+  // and this isn't one, so no pill shape, fill or outline.
+  it("doesn't look like a button: no pill, fill or outline", () => {
+    render(<HeadCoachBadge label="TEST HEAD COACH" />);
+    const classes = [...screen.getByText("TEST HEAD COACH").classList];
+    expect(classes).not.toContain("rounded-full");
+    expect(classes.filter((name) => name.startsWith("bg-"))).toEqual([]);
+    expect(classes.filter((name) => name.startsWith("border"))).toEqual([]);
   });
 });

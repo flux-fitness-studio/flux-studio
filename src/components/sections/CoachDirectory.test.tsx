@@ -243,9 +243,9 @@ describe("CoachDirectory", () => {
     expect(document.activeElement).toBe(card);
   });
 
-  // The Studio's Head coach switch: a "Head coach" pill on their card and in
+  // The Studio's Head coach switch: a "Head coach" label on their card and in
   // their pop-up, not on anyone else's.
-  it("shows the Head coach pill on the head coach's card and pop-up only", async () => {
+  it("shows the Head coach label on the head coach's card and pop-up only", async () => {
     render(
       <CoachDirectory
         coaches={[{ ...coaches[0], headCoach: true }, ...coaches.slice(1)]}

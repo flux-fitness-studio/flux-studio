@@ -174,15 +174,15 @@ describe("Coaches", () => {
   });
 
   // The Studio's Head coach switch (Ana in the fake content): a "Head coach"
-  // pill under their name, on their card only.
+  // label under their name, on their card only.
   describe("the head coach", () => {
-    it("has the Head coach pill on their card, and no one else does", () => {
+    it("has the Head coach label on their card, and no one else does", () => {
       render(<Coaches content={content} headCoachLabel="TEST HEAD COACH" />);
       within(cards()[0]).getByText("TEST HEAD COACH");
       expect(within(cards()[1]).queryByText("TEST HEAD COACH")).toBeNull();
     });
 
-    it("shows no pill without a label", () => {
+    it("shows no Head coach label without one", () => {
       render(<Coaches content={content} />);
       expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
     });

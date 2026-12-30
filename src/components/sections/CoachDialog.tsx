@@ -15,7 +15,7 @@
 //   back on the card that opened it.
 // - Coach and class names have translate="no" (FLU-77: "Blanca" isn't
 //   "White").
-// - The head coach has a black "Head coach" pill under their name
+// - The head coach has a "Head coach" label under their name
 //   (HeadCoachBadge), like on their card.
 // Tests: CoachDialog.test.tsx
 
@@ -135,12 +135,14 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
                 {labels.teaches}
               </p>
-              <ul className="flex flex-wrap gap-2">
+              {/* Plain text, one per line like on the card: outlined pills
+                  looked like the site's buttons (changed 12-30). */}
+              <ul className="flex flex-col gap-1">
                 {coach.classes.map((name) => (
                   <li
                     key={name}
                     translate="no"
-                    className="rounded-full border border-brand-black px-4 py-1.5 text-[18px] leading-[1.3]"
+                    className="text-[18px] leading-[1.3]"
                   >
                     {name}
                   </li>

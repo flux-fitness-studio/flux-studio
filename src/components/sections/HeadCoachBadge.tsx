@@ -1,8 +1,11 @@
-// HeadCoachBadge: the small black "Head coach" pill, for the coach whose
-// Head coach switch is on in the Studio (coach.ts). The same pill in all
-// three places a coach shows: the Home page's coach cards (Coaches.tsx), the
+// HeadCoachBadge: the small "Head coach" label, for the coach whose Head
+// coach switch is on in the Studio (coach.ts). The same label in all three
+// places a coach shows: the Home page's coach cards (Coaches.tsx), the
 // Coaches page's cards (CoachDirectory.tsx) and the pop-up (CoachDialog.tsx),
 // so it looks the same everywhere and changes in one place.
+// - Plain black text in the site's small all-caps label style (like
+//   "Teaches"), with no pill: on this site a rounded pill means a button,
+//   and this isn't one (changed 12-30, it looked like View schedule).
 // - The words come from the dictionary (coaches.headCoach), so they're in the
 //   page's language.
 // Tests: HeadCoachBadge.test.tsx
@@ -13,7 +16,7 @@ type HeadCoachBadgeProps = {
 
 export function HeadCoachBadge({ label }: HeadCoachBadgeProps) {
   return (
-    <span className="inline-block w-fit rounded-full bg-brand-black px-3 py-1 text-label font-bold tracking-label text-brand-white uppercase md:text-label-lg">
+    <span className="block text-label font-bold tracking-label text-brand-black uppercase md:text-label-lg">
       {label}
     </span>
   );
