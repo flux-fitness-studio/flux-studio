@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import en from "@/dictionaries/en.json";
 import { Coaches } from "./Coaches";
 
 // A stand-in Marquee (the real one has its own tests). The real one repeats
@@ -56,7 +55,7 @@ describe("Coaches", () => {
     render(<Coaches content={content} />);
     screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
     screen.getByText("TEST INTRO");
-    expect(screen.queryByText(en.coaches.label)).toBeNull();
+    expect(screen.queryByText("Coaches")).toBeNull();
   });
 
   // The owner writes the intro in Sanity with blank lines between paragraphs.

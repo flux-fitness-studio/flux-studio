@@ -18,8 +18,6 @@
     "imageAlt": "Two people doing dumbbell planks at Flux Fitness Studio"
   },
   "about": {
-    "label": "About us",
-    "title": "Movement is more than exercise.",
     "nextPhoto": "Show the next photo",
     "visitLabel": "Visit us",
     "visitTitle": "Find the studio",
@@ -32,8 +30,6 @@
   },
   "classes": {
     "label": "Classes",
-    "title": "Our classes",
-    "intro": "We offer classes in Spanish and English.",
     "exploreAll": "Explore all classes"
   },
   "classesPage": {
@@ -75,9 +71,7 @@
     "found": "Found your coach? Book a class with them."
   },
   "coaches": {
-    "label": "Coaches",
-    "title": "Meet the team",
-    "meetAll": "Meet the coaches"
+    "meetAll": "See all coaches"
   },
   "faq": {
     "label": "FAQ",

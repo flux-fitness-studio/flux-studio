@@ -47,7 +47,7 @@ describe("About", () => {
   // Section intros are Title + Intro only (decided 12-03).
   it("doesn't show the small 'About us' label", () => {
     render(<About dict={en.about} content={content} details={details} />);
-    expect(screen.queryByText(en.about.label)).toBeNull();
+    expect(screen.queryByText("About us")).toBeNull();
   });
 
   it("shows the first photo, with a button to see the next one", () => {
