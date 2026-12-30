@@ -23,7 +23,8 @@ describe("sitemap", () => {
   // FLU-118: the Classes page, /en/classes and /es/classes.
   // FLU-127: the Coaches page, /en/coaches and /es/coaches (its content
   // published in Sanity, FLU-126).
-  it.each(["/privacy", "/policies", "/classes", "/coaches"])(
+  // FLU-130: the Wellness page (its content published in Sanity, FLU-129).
+  it.each(["/privacy", "/policies", "/classes", "/coaches", "/wellness"])(
     "lists %s in both languages, each pointing to the other",
     (path) => {
       for (const entry of bothLanguages(path)) {
@@ -32,13 +33,14 @@ describe("sitemap", () => {
     },
   );
 
-  it("lists only those pages: home, Privacy, Policies, Classes and Coaches", () => {
+  it("lists only those pages: home, Privacy, Policies, Classes, Coaches and Wellness", () => {
     expect(sitemap()).toEqual([
       ...bothLanguages(""),
       ...bothLanguages("/privacy"),
       ...bothLanguages("/policies"),
       ...bothLanguages("/classes"),
       ...bothLanguages("/coaches"),
+      ...bothLanguages("/wellness"),
     ]);
   });
 });

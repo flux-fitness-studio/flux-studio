@@ -8,6 +8,7 @@
     "coaches": "Instructores",
     "schedule": "Horarios",
     "prices": "Precios",
+    "wellness": "Bienestar",
     "join": "Únete",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú"
@@ -69,6 +70,17 @@
     "teaches": "Imparte",
     "close": "Cerrar",
     "found": "¿Ya sabes con quién quieres entrenar? Reserva una clase."
+  },
+  "wellnessPage": {
+    "eyebrow": "Bienestar en Flux · Feral Flow Holistic",
+    "location": "Dentro de Flux Studio, La Punta",
+    "book": "Reserva un tratamiento",
+    "bookFacial": "Reserva un facial",
+    "bookBrows": "Reserva cejas o depilación",
+    "whatsappFeralFlow": "WhatsApp Feral Flow",
+    "whatsappSynergy": "WhatsApp Synergy",
+    "instagram": "Instagram",
+    "logoAlt": "Feral Flow Holistic"
   },
   "coaches": {
     "meetAll": "Ver a todos los instructores",

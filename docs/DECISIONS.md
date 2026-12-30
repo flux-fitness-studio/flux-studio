@@ -3,6 +3,14 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2026-12-30: The Wellness page's nav spacing, tab title and shortcuts
+
+Decided for the Wellness page (FLU-130).
+
+- **Nav spacing below 1280px:** with Wellness as the fifth link, the Spanish row ("Clases · Instructores · Horarios · Precios · Bienestar") only had 17px left next to the logo at 1024px. From 1024px to 1279px, the links, Join Flux and EN/ES now sit **24px** apart (`gap-6`), and from 1280px **32px** as before (`xl:gap-8`). Measured in Chrome at 1024px: 33px between the logo and the first link in Spanish, 69px in English. The full row still starts at 1024px (`lg:`). Showing it only from 1280px was the other option.
+- **Tab title:** the Wellness page uses the Google title typed in Sanity (`seoTitleEn` / `seoTitleEs`) **as it is**, without " | Flux Fitness Studio" like the other pages. It's written for Google and already about 60 characters.
+- **Shortcuts are temporary:** `/feral-flow` and `/en/feral-flow` go to `/en/wellness`, and `/es/feral-flow` to `/es/wellness`, with **307** redirects (`permanent: false` in `next.config.ts`). Browsers don't remember a 307, so the address Charlotte shares can point somewhere else later without visitors getting stuck on the old one.
+
 ## 2026-12-26: The chat launcher's peek on phones loops
 
 - **Decision (Kanami, after testing on her iPhone):** on touch screens, the chat launcher plays its hover look by itself, on a loop for the whole visit (FLU-125): **3 s** normal when it first shows, then a **3 s** peek (robot, sand sweep, and "Ask me anything" on the pill), then **7 s** normal, 3 s peek, again and again. Button's 300 ms sweep slides it in and out, like a real hover.

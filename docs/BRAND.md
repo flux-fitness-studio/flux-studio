@@ -26,6 +26,13 @@ The site uses only black, white, and sand (`#C6BDB3`), decided 2026-11-02.
 The accent colors are left out on purpose. The Tailwind classes for the three
 site colors are in `CONTRIBUTING.md` (Brand section).
 
+**Sand section backgrounds** are kept for the Footer, with one exception on
+purpose (added 2026-12-30, FLU-130): the **Feral Flow strip** on the Wellness
+page (`FeralFlowStrip.tsx`), a full-width `bg-brand-sand` band with Feral
+Flow's black logo and her quote in large italics, centred. It's the one place
+her own brand shows; the rest of the Wellness page is Flux black and white.
+Sand also appears in smaller places (divider lines, tags, `Button`'s hover).
+
 ## Fonts
 
 Decided 2026-11-11, from the mock-up. Both are free on Google Fonts and loaded
@@ -178,6 +185,11 @@ color would be invisible against the page: black for the default tone, white for
 
 - Corners: pills `rounded-full`, small `rounded-lg` (8px), cards `rounded-2xl`
   (16px)
+- Arch-top photos (added 2026-12-30, FLU-130, the Wellness page): 4:5
+  (`aspect-4/5`) with an arched top and 16px bottom corners,
+  `rounded-[50%_50%_16px_16px/40%_40%_16px_16px]` (CSS:
+  `border-radius: 50% 50% 16px 16px / 40% 40% 16px 16px`). Use `ArchPhoto`
+  (`src/components/ui/ArchPhoto.tsx`) rather than repeating the class.
 - Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity). The Hero
   uses 55%.
 - Divider lines: 1px sand, `border-brand-sand`

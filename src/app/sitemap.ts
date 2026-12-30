@@ -3,7 +3,8 @@
 // page.
 // - The home page, then Privacy and Policies (FLU-73), whose text is written
 //   in Sanity (FLU-105), Classes (FLU-118, its content from FLU-119) and
-//   Coaches (FLU-127, its content from FLU-126).
+//   Coaches (FLU-127, its content from FLU-126) and Wellness (FLU-130, its
+//   content from FLU-129).
 //   Add a new page's path to `paths` once it has its text.
 // Tests: sitemap.test.ts
 // Docs: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/01-metadata/sitemap.md
@@ -11,7 +12,14 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 
 // After the language: "" is the home page (/en), "/privacy" is /en/privacy.
-const paths = ["", "/privacy", "/policies", "/classes", "/coaches"];
+const paths = [
+  "",
+  "/privacy",
+  "/policies",
+  "/classes",
+  "/coaches",
+  "/wellness",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) => {

@@ -6,14 +6,19 @@
 // - Coaches: our own Coaches page (/en/coaches, FLU-127), the same way
 // - Schedule: Fitco's class schedule, in a new tab (FLU-107)
 // - Prices: Fitco's plans page, in a new tab (FLU-74)
+// - Wellness: our own Wellness page (/en/wellness, FLU-130), the last link,
+//   only once it's published in Sanity (wellnessLabel; layout.tsx leaves it
+//   out before that), so it never leads to "page not found"
 // - Join Flux: the main button, on phones too. It opens the plans page, like
 //   Prices: one is for visitors ready to start, the other for "how much?"
 // - Language toggle (EN/ES)
 // - Below 1024px (phones and tablets), everything but the logo and Join Flux
 //   is inside the menu (MobileMenu.tsx), because the whole row doesn't fit.
 //   From 1024px (lg:), the row shows instead. It was 768px (md:) until
-//   FLU-127: with Coaches, and Wellness to come, the row is too long for a
-//   768px tablet.
+//   FLU-127: with Coaches and Wellness, the row is too long for a 768px
+//   tablet. From 1024px to 1279px the links, Join Flux and EN/ES sit a little
+//   closer (24px apart, 32px from 1280px), so the Spanish row ("Bienestar")
+//   still clears the logo at 1024px (FLU-130).
 // - No sign-in: Fitco handles accounts.
 // - Stays at the top while scrolling (fixed).
 // - Clear (white logo and toggle) over the top half of the Hero, then white.
@@ -41,6 +46,8 @@ type HeaderProps = {
   coachesLabel: string; // "Coaches" / "Instructores", from the dictionary
   scheduleLabel: string; // "Schedule" / "Horarios", from the dictionary
   pricesLabel: string; // "Prices" / "Precios", from the dictionary
+  // "Wellness" / "Bienestar", only once the Wellness page is published.
+  wellnessLabel?: string;
   joinLabel: string; // "Join Flux" / "Únete", from the dictionary
   menuLabels: { open: string; close: string }; // the phone menu's button
 };
@@ -51,6 +58,7 @@ export function Header({
   coachesLabel,
   scheduleLabel,
   pricesLabel,
+  wellnessLabel,
   joinLabel,
   menuLabels,
 }: HeaderProps) {
@@ -98,6 +106,7 @@ export function Header({
       >
         {pricesLabel}
       </a>
+      {wellnessLabel && pageLink("/wellness", wellnessLabel)}
     </>
   );
   return (
@@ -113,9 +122,11 @@ export function Header({
           height={28}
         />
       </HomeLink>
-      <div className="flex items-center gap-4 md:gap-8">
+      <div className="flex items-center gap-4 md:gap-8 lg:gap-6 xl:gap-8">
         {/* From 1024px only: below that, these links are in the menu. */}
-        <div className="hidden items-center gap-8 lg:flex">{links}</div>
+        <div className="hidden items-center gap-6 lg:flex xl:gap-8">
+          {links}
+        </div>
         {/* Over the Hero: a white outline, so it doesn't look like the white
             chat pill. On the white bar: solid black with white text, like the
             chat circle (FLU-110).

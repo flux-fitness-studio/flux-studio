@@ -134,4 +134,58 @@ describe("i18n", () => {
       },
     );
   });
+
+  // FLU-130: the Wellness page's fixed text and the nav label. The same keys
+  // in both languages, all filled in; the wording is the studio's.
+  describe("the Wellness page (FLU-130)", () => {
+    it("has the same Wellness page keys in both languages", async () => {
+      const en = (await getDictionary("en"))!;
+      const es = (await getDictionary("es"))!;
+      expect(Object.keys(es.wellnessPage).sort()).toEqual(
+        Object.keys(en.wellnessPage).sort(),
+      );
+    });
+
+    it.each(["en", "es"])(
+      "the %s dictionary has the Wellness nav label and every page label, filled in",
+      async (locale) => {
+        const dict = (await getDictionary(locale))!;
+        const labels: Record<string, string> = {
+          "header.wellness": dict.header.wellness,
+          ...Object.fromEntries(
+            Object.entries(dict.wellnessPage).map(([key, value]) => [
+              `wellnessPage.${key}`,
+              value,
+            ]),
+          ),
+        };
+        for (const key of [
+          "wellnessPage.eyebrow",
+          "wellnessPage.location",
+          "wellnessPage.book",
+          "wellnessPage.bookFacial",
+          "wellnessPage.bookBrows",
+          "wellnessPage.whatsappFeralFlow",
+          "wellnessPage.whatsappSynergy",
+          "wellnessPage.instagram",
+          "wellnessPage.logoAlt",
+        ]) {
+          expect(typeof labels[key], key).toBe("string");
+          expect(labels[key].trim(), key).not.toBe("");
+        }
+        expect(dict.header.wellness.trim()).not.toBe("");
+      },
+    );
+
+    // Brand names stay as they are in both languages.
+    it.each(["en", "es"])(
+      "keeps Feral Flow and Synergy's names in the %s labels",
+      async (locale) => {
+        const text = (await getDictionary(locale))!.wellnessPage;
+        expect(text.eyebrow).toContain("Feral Flow Holistic");
+        expect(text.whatsappFeralFlow).toContain("Feral Flow");
+        expect(text.whatsappSynergy).toContain("Synergy");
+      },
+    );
+  });
 });
