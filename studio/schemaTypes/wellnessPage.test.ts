@@ -3,10 +3,13 @@ import { whatsappPattern, wellnessPageType } from "./wellnessPage";
 
 type Field = {
   name: string;
+  title?: string;
+  description?: string;
+  hidden?: boolean;
   type?: string;
   group?: string;
   validation?: unknown;
-  options?: { hotspot?: boolean };
+  options?: { hotspot?: boolean; collapsible?: boolean; collapsed?: boolean };
   fields?: Field[];
   of?: Field[];
 };
@@ -143,6 +146,46 @@ describe("Wellness page form", () => {
   it("only takes https links for Fresha and Instagram", () => {
     expect(rulesOf(getField("freshaUrl"))).toContain("uri");
     expect(rulesOf(getField("instagramUrl"))).toContain("uri");
+  });
+});
+
+// The owner looks for where each button's link goes: every field behind a
+// button says so, and the partner's buttons aren't hidden in a folded box.
+describe("finding the buttons' links", () => {
+  it("names the last tab after its buttons", () => {
+    const closing = wellnessPageType.groups?.find((g) => g.name === "closing");
+    expect(closing?.title).toBe("Closing and buttons");
+  });
+
+  it.each(["freshaUrl", "whatsapp"])(
+    "says which buttons %s is the link for",
+    (name) => {
+      expect(getField(name).description).toMatch(/button/i);
+    },
+  );
+
+  // Nothing on the page shows Feral Flow's own Instagram: hidden, not
+  // deleted, so the value saved in Sanity stays.
+  it("hides Feral Flow's Instagram, which no button uses", () => {
+    expect(getField("instagramUrl").hidden).toBe(true);
+  });
+
+  it("shows the partner box open, named for its buttons", () => {
+    const partner = getField("partner", treatmentFields);
+    expect(partner.title).toBe("Partner (their buttons)");
+    expect(partner.options?.collapsed).toBe(false);
+  });
+
+  it.each(["whatsapp", "instagramUrl"])(
+    "says the partner's %s is a button's link",
+    (name) => {
+      expect(getField(name, partnerFields).description).toMatch(/button/i);
+    },
+  );
+
+  // The button words come from the site ("WhatsApp Synergy"), not the name.
+  it("doesn't say the partner's name shows on the buttons", () => {
+    expect(getField("name", partnerFields).description).not.toMatch(/button/i);
   });
 });
 
