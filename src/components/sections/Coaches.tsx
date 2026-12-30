@@ -22,7 +22,9 @@
 //   rounded-full overflow-hidden`), with next/image inside using `fill` and
 //   `object-cover`. src is already cut around the face the owner chose in the
 //   Studio (squarePhotoUrl in image.ts).
-// - The name, as a card title (<Heading level={3}>).
+// - The name, as a card title (<Heading level={3}>). Names are never
+//   translated, so the name has translate="no" (FLU-77: a browser turned
+//   "Blanca" into "White"), like on the Coaches page.
 // - The classes they teach under the name, one per line (a long pair like
 //   "Strength & Tempo · Sculpt & Pulse" broke mid-name on phones). Class
 //   names are never translated, so they have translate="no" (like the motto
@@ -90,7 +92,9 @@ export function Coaches({ content, pauseLabels, link }: CoachesProps) {
                       className="object-cover"
                     />
                   </div>
-                  <Heading level={3}>{coach.name}</Heading>
+                  <Heading level={3}>
+                    <span translate="no">{coach.name}</span>
+                  </Heading>
                   <p
                     translate="no"
                     className="text-label md:text-label-lg tracking-label uppercase"

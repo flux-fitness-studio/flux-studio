@@ -86,6 +86,18 @@ describe("Coaches", () => {
     within(cards()[1]).getByText("Strength & Tempo");
   });
 
+  // FLU-77: a browser translating the page turned "Blanca" into "White".
+  // Coach names are never translated, like the class names under them and
+  // the names on the Coaches page (CoachDirectory, CoachDialog).
+  it('keeps each coach\'s name in its card title, with translate="no"', () => {
+    render(<Coaches content={content} />);
+    for (const [index, name] of ["Ana", "Leo"].entries()) {
+      within(cards()[index]).getByRole("heading", { level: 3, name });
+      const nameText = within(cards()[index]).getByText(name);
+      expect(nameText.closest('[translate="no"]'), name).not.toBeNull();
+    }
+  });
+
   it("gives each portrait its alt text", () => {
     render(<Coaches content={content} />);
     expect(within(cards()[0]).getByRole("img").getAttribute("alt")).toBe(
