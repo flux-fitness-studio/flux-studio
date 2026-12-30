@@ -6,6 +6,9 @@
 //   description is the one Fluxbot already uses.
 // - Both photos come as 4:5 links (portraitPhotoUrl), the shape of the
 //   page's cards and sections, cut around the hotspot.
+// - shareImage: the first ready class's section photo at 1200 × 630
+//   (sharePhotoUrl), the picture when the link is shared (FLU-137). None if
+//   no class is ready, so the link shows the Home page's hero instead.
 // - Returns null until the classesPage entry is published, so the page is
 //   "not found" instead of empty (like Policies and Privacy).
 // - A class that isn't fully filled in yet (no card text, no photo…) is left
@@ -17,12 +20,15 @@
 // Docs: node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md
 import { cacheLife } from "next/cache";
 import { sanityClient } from "./client";
-import { portraitPhotoUrl, type SanityPhoto } from "./image";
+import { portraitPhotoUrl, sharePhotoUrl, type SanityPhoto } from "./image";
 
 export type ClassesPageContent = {
   title: string;
   intro: string;
   classes: ClassDetail[];
+  // The first class's section photo at 1200 × 630, for shared links
+  // (FLU-137).
+  shareImage?: { src: string; alt: string };
 };
 
 // One class, in one language. Same names as FLU-119's fields, without En/Es.
@@ -117,6 +123,7 @@ export async function getClassesPage(
   if (!filled(title) || !filled(intro)) return null;
 
   const details: ClassDetail[] = [];
+  let shareImage: ClassesPageContent["shareImage"];
   for (const item of classes ?? []) {
     const category = spanish ? item.categoryEs : item.categoryEn;
     const cardText = spanish ? item.cardTextEs : item.cardTextEn;
@@ -136,6 +143,11 @@ export async function getClassesPage(
     ) {
       continue;
     }
+    // Checked above: the section photo has a file and alt text.
+    shareImage ??= {
+      src: sharePhotoUrl(item.sectionPhoto!),
+      alt: sectionPhoto.alt,
+    };
     const minutes = item.durationMinutes;
     details.push({
       name: item.name,
@@ -152,5 +164,10 @@ export async function getClassesPage(
     });
   }
 
-  return { title, intro, classes: details };
+  return {
+    title,
+    intro,
+    classes: details,
+    ...(shareImage ? { shareImage } : {}),
+  };
 }

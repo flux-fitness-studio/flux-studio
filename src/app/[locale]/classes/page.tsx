@@ -57,6 +57,16 @@ export async function generateMetadata({
     path: "/classes",
     title: `${content.title} | ${studio.name}`,
     description: dict.classesPage.description,
+    // Shared links show the first class (FLU-137), or the Home page's hero
+    // if no class is ready.
+    ...(content.shareImage
+      ? {
+          image: {
+            url: content.shareImage.src,
+            alt: content.shareImage.alt,
+          },
+        }
+      : {}),
   });
 }
 
