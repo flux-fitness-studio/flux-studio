@@ -243,9 +243,9 @@ describe("CoachDirectory", () => {
     expect(document.activeElement).toBe(card);
   });
 
-  // The Studio's Head coach switch: a "Head coach" label on their card and in
-  // their pop-up, not on anyone else's.
-  it("shows the Head coach label on the head coach's card and pop-up only", async () => {
+  // The Studio's Head coach switch: a "Head coach" label on their card only,
+  // not on anyone else's, and not in the pop-up (12-30).
+  it("shows the Head coach label on the head coach's card only, not in the pop-up", async () => {
     render(
       <CoachDirectory
         coaches={[{ ...coaches[0], headCoach: true }, ...coaches.slice(1)]}
@@ -257,6 +257,8 @@ describe("CoachDirectory", () => {
     within(headCard).getByText("TEST HEAD COACH");
     expect(screen.getAllByText("TEST HEAD COACH")).toHaveLength(1);
     await userEvent.click(headCard);
-    within(screen.getByRole("dialog")).getByText("TEST HEAD COACH");
+    expect(
+      within(screen.getByRole("dialog")).queryByText("TEST HEAD COACH"),
+    ).toBeNull();
   });
 });

@@ -14,7 +14,7 @@
 // - Coach and class names have translate="no" (FLU-77).
 // - The head coach (the Studio's Head coach switch) comes first
 //   (getCoachesPage sorts them) and has a "Head coach" label under
-//   their name, on the card and in the pop-up (HeadCoachBadge).
+//   their name on the card (HeadCoachBadge), not in the pop-up.
 // "use client" because it remembers the chosen filter and the open coach.
 // Tests: CoachDirectory.test.tsx
 
@@ -36,7 +36,7 @@ type CoachDirectoryProps = {
     teaches: string;
     close: string;
     schedule: string;
-    headCoach: string; // "Head coach", on the head coach's card and pop-up
+    headCoach: string; // "Head coach", on the head coach's card
   };
 };
 
@@ -174,7 +174,6 @@ export function CoachDirectory({
             teaches: labels.teaches,
             close: labels.close,
             schedule: labels.schedule,
-            headCoach: labels.headCoach,
           }}
           onClose={close}
         />

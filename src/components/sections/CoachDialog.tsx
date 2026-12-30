@@ -15,8 +15,8 @@
 //   back on the card that opened it.
 // - Coach and class names have translate="no" (FLU-77: "Blanca" isn't
 //   "White").
-// - The head coach has a "Head coach" label (HeadCoachBadge) above their
-//   name: under it, it stacked on "Teaches" (on the card it's under).
+// - No "Head coach" label here, only on their card (CoachDirectory): every
+//   place tried in the pop-up looked muddled next to "Teaches" (12-30).
 // Tests: CoachDialog.test.tsx
 
 import Image from "next/image";
@@ -25,17 +25,14 @@ import { Button } from "@/components/ui/Button";
 import { keepTabInside, makeRestOfPageInert } from "@/lib/inert";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
 import { fitcoScheduleUrl } from "@/lib/site";
-import { HeadCoachBadge } from "./HeadCoachBadge";
 
 type CoachDialogProps = {
   coach: CoachProfile;
-  // From the dictionary: "Teaches", the × button's name, "View schedule",
-  // "Head coach".
+  // From the dictionary: "Teaches", the × button's name, "View schedule".
   labels: {
     teaches: string;
     close: string;
     schedule: string;
-    headCoach: string;
   };
   // Keep the same function between renders (useCallback), or the Escape
   // listener is added again every time.
@@ -121,20 +118,14 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
         </div>
 
         <div className="flex flex-col gap-5 px-6 py-7 md:px-11 md:pt-12 md:pb-10">
-          {/* The head coach's label sits above the name, close to it (gap-2),
-              so it doesn't stack on "Teaches" below. */}
-          <div className="flex flex-col gap-2 pr-12">
-            {coach.headCoach && <HeadCoachBadge label={labels.headCoach} />}
-            {/* pr-12 (on the div): room for the × button. 40px on phones and
-                desktop. */}
-            <h2
-              id={nameId}
-              translate="no"
-              className="font-heading text-heading-2"
-            >
-              {coach.name}
-            </h2>
-          </div>
+          {/* pr-12: room for the × button. 40px on phones and desktop. */}
+          <h2
+            id={nameId}
+            translate="no"
+            className="pr-12 font-heading text-heading-2"
+          >
+            {coach.name}
+          </h2>
           {coach.classes.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">

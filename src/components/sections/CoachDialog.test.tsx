@@ -18,7 +18,6 @@ const labels = {
   teaches: "TEST TEACHES",
   close: "TEST CLOSE",
   schedule: "TEST SCHEDULE",
-  headCoach: "TEST HEAD COACH",
 };
 
 function fakeCoach(overrides: Partial<CoachProfile> = {}): CoachProfile {
@@ -209,22 +208,10 @@ describe("CoachDialog", () => {
     );
   });
 
-  // The Studio's Head coach switch: the label under the name, only for them.
-  it("shows the Head coach label for the head coach only", () => {
+  // The Head coach label is on their card only, not here: every place tried
+  // in the pop-up looked muddled next to "Teaches" (12-30).
+  it("shows no Head coach label, even for the head coach", () => {
     renderDialog(fakeCoach({ headCoach: true }));
-    screen.getByText("TEST HEAD COACH");
-    cleanup();
-    renderDialog(fakeCoach({ headCoach: false }));
-    expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
-  });
-
-  // Above the name, not under it: under it, it stacked on "Teaches" (12-30).
-  it("puts the Head coach label above the coach's name", () => {
-    renderDialog(fakeCoach({ headCoach: true }));
-    const label = screen.getByText("TEST HEAD COACH");
-    const name = screen.getByRole("heading", { name: "TEST COACH" });
-    expect(
-      label.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByText(/head coach/i)).toBeNull();
   });
 });
