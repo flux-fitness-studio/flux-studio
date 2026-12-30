@@ -6,7 +6,8 @@
 //   treatments, the closing heading and line, the booking and contact links,
 //   and the Google title and description
 // - Photos come as 4:5 links (portraitPhotoUrl), the page's arch-top shape,
-//   cut around the hotspot
+//   cut around the hotspot. The hero photo also comes as 1200 × 630
+//   (shareImage, sharePhotoUrl): the picture when the link is shared (FLU-137)
 // - WhatsApp numbers come as wa.me links (whatsappUrlFor, site.ts)
 // - Returns null until the entry is published and filled in this language,
 //   so the page is "not found" and the Header has no Wellness link, instead
@@ -21,12 +22,14 @@
 import { cacheLife } from "next/cache";
 import { whatsappUrlFor } from "@/lib/site";
 import { sanityClient } from "./client";
-import { portraitPhotoUrl, type SanityPhoto } from "./image";
+import { portraitPhotoUrl, sharePhotoUrl, type SanityPhoto } from "./image";
 
 export type WellnessPageContent = {
   title: string;
   intro: string;
   heroPhoto: WellnessPhoto;
+  // The hero photo at 1200 × 630, for shared links (FLU-137).
+  shareImage: WellnessPhoto;
   // The Feral Flow strip's quote.
   quote: string;
   treatments: Treatment[];
@@ -232,6 +235,11 @@ export async function getWellnessPage(
     title,
     intro,
     heroPhoto,
+    // Checked above: heroPhoto has a file and alt text.
+    shareImage: {
+      src: sharePhotoUrl(page.heroPhoto!),
+      alt: heroPhoto.alt,
+    },
     quote,
     treatments,
     closingTitle,

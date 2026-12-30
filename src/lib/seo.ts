@@ -3,7 +3,9 @@
 // - pageMetadata: title, description, links between /en and /es (hreflang),
 //   and the preview shown when someone shares the link (Open Graph). For the
 //   home page by default; other pages (like /privacy, FLU-73) pass their own
-//   path, title and description.
+//   path, title and description, and can pass their own picture for shared
+//   links (FLU-137: Wellness, Coaches). Without one, a shared link shows the
+//   Home page's hero (public/images/og-image.jpg).
 // - studioJsonLd: facts about the studio (address, phone, hours) in the
 //   schema.org format (JSON-LD), so Google and AI answers can quote them. The
 //   phone, address and hours come from Sanity (getStudioDetails), the same
@@ -34,6 +36,9 @@ type OtherPage = {
   path: string; // after the language, e.g. "/privacy"
   title: string;
   description: string;
+  // The picture for shared links: 1200 × 630 (sharePhotoUrl, image.ts),
+  // with its alt text in the page's language.
+  image?: { url: string; alt: string };
 };
 
 // page: leave it out for the home page (dict.meta's title and description).
@@ -42,7 +47,7 @@ export function pageMetadata(
   dict: Dictionary,
   page: OtherPage = { path: "", ...dict.meta },
 ): Metadata {
-  const { path, title, description } = page;
+  const { path, title, description, image } = page;
   const url = `${siteUrl}/${locale}${path}`;
   return {
     title,
@@ -60,10 +65,10 @@ export function pageMetadata(
       type: "website",
       images: [
         {
-          url: `${siteUrl}/images/og-image.jpg`,
+          url: image?.url ?? `${siteUrl}/images/og-image.jpg`,
           width: 1200,
           height: 630,
-          alt: dict.hero.imageAlt,
+          alt: image?.alt ?? dict.hero.imageAlt,
         },
       ],
     },
