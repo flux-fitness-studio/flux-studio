@@ -65,6 +65,8 @@ export async function generateMetadata({
     path: "/wellness",
     title: content.seoTitle,
     description: content.seoDescription,
+    // Shared links show the hero photo (FLU-137).
+    image: { url: content.shareImage.src, alt: content.shareImage.alt },
   });
 }
 

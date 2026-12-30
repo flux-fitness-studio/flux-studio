@@ -184,6 +184,15 @@ describe("CoachesPage", () => {
   });
 
   describe("generateMetadata", () => {
+    // FLU-137: no group photo yet, so a shared link keeps the Home page's
+    // hero (only Wellness and Classes have their own).
+    it("shares the Home page's picture", async () => {
+      const metadata = await generateMetadata(params("en"));
+      expect(metadata.openGraph?.images).toEqual([
+        expect.objectContaining({ url: `${siteUrl}/images/og-image.jpg` }),
+      ]);
+    });
+
     it.each(["en", "es"] as const)(
       "gives the %s page its title with the studio's name, and its description",
       async (locale) => {

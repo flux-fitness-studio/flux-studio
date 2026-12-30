@@ -18,6 +18,11 @@ async function loadLandscapePhotoUrl() {
   return landscapePhotoUrl;
 }
 
+async function loadSharePhotoUrl() {
+  const { sharePhotoUrl } = await import("./image");
+  return sharePhotoUrl;
+}
+
 async function loadPortraitPhotoUrl() {
   const { portraitPhotoUrl } = await import("./image");
   return portraitPhotoUrl;
@@ -129,5 +134,31 @@ describe("landscapePhotoUrl", () => {
     const landscapePhotoUrl = await loadLandscapePhotoUrl();
     const url = new URL(landscapePhotoUrl(tallPhoto));
     expect(url.searchParams.get("auto")).toBe("format");
+  });
+});
+
+// The picture shown when someone shares a page's link (FLU-137).
+describe("sharePhotoUrl", () => {
+  it("asks for 1200 × 630, the size link previews use", async () => {
+    const sharePhotoUrl = await loadSharePhotoUrl();
+    const url = new URL(sharePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("w")).toBe("1200");
+    expect(url.searchParams.get("h")).toBe("630");
+  });
+
+  // 1000 wide, so 525 high (1200 × 630 scaled down), moved down so the
+  // marked spot (at 1500) is in its middle: it starts 1238 from the top.
+  it("cuts it around the marked spot", async () => {
+    const sharePhotoUrl = await loadSharePhotoUrl();
+    const url = new URL(sharePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("rect")).toBe("0,1238,1000,525");
+  });
+
+  // Always a JPEG: WhatsApp and Facebook don't all show WebP previews.
+  it("is always a JPEG, never a format picked per browser", async () => {
+    const sharePhotoUrl = await loadSharePhotoUrl();
+    const url = new URL(sharePhotoUrl(tallPhoto));
+    expect(url.searchParams.get("fm")).toBe("jpg");
+    expect(url.searchParams.get("auto")).toBeNull();
   });
 });

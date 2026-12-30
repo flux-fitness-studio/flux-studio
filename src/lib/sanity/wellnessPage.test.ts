@@ -16,6 +16,9 @@ vi.mock("./image", async (importOriginal) => ({
   portraitPhotoUrl: vi.fn(
     (photo: { asset: { _ref: string } }) => `4:5 ${photo.asset._ref}`,
   ),
+  sharePhotoUrl: vi.fn(
+    (photo: { asset: { _ref: string } }) => `share ${photo.asset._ref}`,
+  ),
 }));
 
 const fetchFromSanity = vi.mocked(sanityClient.fetch);
@@ -93,6 +96,10 @@ describe("getWellnessPage", () => {
         src: "4:5 image-hero-1200x1600-jpg",
         alt: "TEST EN ALT hero",
       },
+      shareImage: {
+        src: "share image-hero-1200x1600-jpg",
+        alt: "TEST EN ALT hero",
+      },
       quote: "TEST EN QUOTE",
       treatments: [
         {
@@ -141,6 +148,7 @@ describe("getWellnessPage", () => {
       title: "TEST ES TITLE",
       intro: "TEST ES INTRO",
       heroPhoto: { alt: "TEST ES ALT hero" },
+      shareImage: { alt: "TEST ES ALT hero" },
       quote: "TEST ES QUOTE",
       closingTitle: "TEST ES CLOSING TITLE",
       closingText: "TEST ES CLOSING TEXT",

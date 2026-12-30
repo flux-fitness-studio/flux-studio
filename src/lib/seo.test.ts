@@ -94,6 +94,32 @@ describe("pageMetadata for another page", () => {
       locale: "en_US",
     });
   });
+
+  // FLU-137: a page with its own picture shares that one, at 1200 × 630.
+  it("shares the page's own picture and its alt text, when it has one", () => {
+    const metadata = pageMetadata("en", en, {
+      ...page,
+      image: { url: "https://cdn.sanity.io/test.jpg", alt: "TEST ALT" },
+    });
+    expect(metadata.openGraph?.images).toEqual([
+      {
+        url: "https://cdn.sanity.io/test.jpg",
+        width: 1200,
+        height: 630,
+        alt: "TEST ALT",
+      },
+    ]);
+  });
+
+  it("shares the home page's picture when it has none of its own", () => {
+    const metadata = pageMetadata("en", en, page);
+    expect(metadata.openGraph?.images).toEqual([
+      expect.objectContaining({
+        url: `${siteUrl}/images/og-image.jpg`,
+        alt: en.hero.imageAlt,
+      }),
+    ]);
+  });
 });
 
 describe("studioJsonLd", () => {

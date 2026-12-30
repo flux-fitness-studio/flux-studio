@@ -29,6 +29,7 @@ function fakeContent(locale: string): WellnessPageContent {
     title: `TEST ${LANG} TITLE`,
     intro: `TEST ${LANG} INTRO`,
     heroPhoto: photo("hero"),
+    shareImage: photo("share"),
     quote: `TEST ${LANG} QUOTE`,
     treatments: [
       {
@@ -245,6 +246,20 @@ describe("WellnessPage", () => {
   });
 
   describe("generateMetadata", () => {
+    // FLU-137: a shared link shows the hero photo, not the Home page's.
+    it.each(["en", "es"] as const)(
+      "shares the %s hero photo (1200 × 630) with its alt text",
+      async (locale) => {
+        const metadata = await generateMetadata(params(locale));
+        expect(metadata.openGraph?.images).toEqual([
+          expect.objectContaining({
+            url: "https://cdn.sanity.io/images/p/d/share.jpg",
+            alt: `TEST ${locale.toUpperCase()} PHOTO share`,
+          }),
+        ]);
+      },
+    );
+
     // The Google fields from Sanity, as they are (no "| Flux Fitness Studio").
     it.each(["en", "es"] as const)(
       "uses the %s Google title and description from Sanity as they are",

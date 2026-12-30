@@ -262,6 +262,15 @@ describe("ClassesPage", () => {
 
   // The browser tab and search results, built like the Policies page's.
   describe("generateMetadata", () => {
+    // FLU-137: a shared link keeps the Home page's hero (only Wellness has
+    // its own: the class photos are tall and lose the people when cut wide).
+    it("shares the Home page's picture", async () => {
+      const metadata = await generateMetadata(params("en"));
+      expect(metadata.openGraph?.images).toEqual([
+        expect.objectContaining({ url: `${siteUrl}/images/og-image.jpg` }),
+      ]);
+    });
+
     it.each(["en", "es"] as const)(
       "gives the %s page its title with the studio's name, and its description",
       async (locale) => {
