@@ -20,6 +20,9 @@ vi.mock("./image", async (importOriginal) => ({
   landscapePhotoUrl: vi.fn(
     (photo: { asset: { _ref: string } }) => `4:3 ${photo.asset._ref}`,
   ),
+  sharePhotoUrl: vi.fn(
+    (photo: { asset: { _ref: string } }) => `share ${photo.asset._ref}`,
+  ),
 }));
 
 const fetchFromSanity = vi.mocked(sanityClient.fetch);
@@ -103,6 +106,10 @@ describe("getCoachesPage", () => {
           headCoach: false,
         },
       ],
+      shareImage: {
+        src: "share image-coach1-1200x1600-jpg",
+        alt: "TEST EN ALT 1",
+      },
     });
   });
 
@@ -274,6 +281,20 @@ describe("getCoachesPage", () => {
   it("returns no coaches when none are published", async () => {
     sanitySends({ ...answer(), coaches: null });
     expect((await getCoachesPage("en"))!.coaches).toEqual([]);
+  });
+
+  // FLU-137: the link preview shows the first coach, the head coach when
+  // there is one (Sanity sends them head coach first), in this language.
+  it("shares the first coach's photo, with its alt text in this language", async () => {
+    expect((await getCoachesPage("es"))!.shareImage).toEqual({
+      src: "share image-coach1-1200x1600-jpg",
+      alt: "TEST ES ALT 1",
+    });
+  });
+
+  it("has no share photo when no coach is ready", async () => {
+    sanitySends({ ...answer(), coaches: null });
+    expect((await getCoachesPage("en"))!.shareImage).toBeUndefined();
   });
 
   // The Studio's Head coach switch. A coach saved before the switch existed

@@ -41,6 +41,10 @@ function fakeContent(locale: string): CoachesPageContent {
       fakeCoach(1, ["Sculpt & Pulse"], LANG),
       fakeCoach(2, ["Bike & Beats", "Strength & Tempo"], LANG),
     ],
+    shareImage: {
+      src: "https://cdn.sanity.io/images/p/d/share-1.jpg",
+      alt: `TEST ${LANG} PHOTO 1`,
+    },
   };
 }
 
@@ -184,6 +188,32 @@ describe("CoachesPage", () => {
   });
 
   describe("generateMetadata", () => {
+    // FLU-137: a shared link shows a coach, not the Home page's hero.
+    it.each(["en", "es"] as const)(
+      "shares the first coach's %s photo with its alt text",
+      async (locale) => {
+        const metadata = await generateMetadata(params(locale));
+        expect(metadata.openGraph?.images).toEqual([
+          expect.objectContaining({
+            url: "https://cdn.sanity.io/images/p/d/share-1.jpg",
+            alt: `TEST ${locale.toUpperCase()} PHOTO 1`,
+          }),
+        ]);
+      },
+    );
+
+    it("shares the Home page's picture when no coach is ready", async () => {
+      vi.mocked(getCoachesPage).mockImplementation(async (locale) => ({
+        ...fakeContent(locale),
+        coaches: [],
+        shareImage: undefined,
+      }));
+      const metadata = await generateMetadata(params("en"));
+      expect(metadata.openGraph?.images).toEqual([
+        expect.objectContaining({ url: `${siteUrl}/images/og-image.jpg` }),
+      ]);
+    });
+
     it.each(["en", "es"] as const)(
       "gives the %s page its title with the studio's name, and its description",
       async (locale) => {
