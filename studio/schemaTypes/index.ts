@@ -4,12 +4,14 @@ import { classType } from "./class";
 import { classesPageType } from "./classesPage";
 import { classesSectionType } from "./classesSection";
 import { coachType } from "./coach";
+import { coachesPageType } from "./coachesPage";
 import { coachesSectionType } from "./coachesSection";
 import { faqType } from "./faq";
 import { footerType } from "./footer";
 import { policiesPageType } from "./policiesPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
+import { wellnessPageType } from "./wellnessPage";
 
 export const schemaTypes = [
   aboutSectionType,
@@ -23,4 +25,6 @@ export const schemaTypes = [
   privacyPageType,
   policiesPageType,
   classesPageType,
+  coachesPageType,
+  wellnessPageType,
 ];

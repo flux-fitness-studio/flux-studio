@@ -76,12 +76,14 @@ describe("getCoaches", () => {
         src: "link to image-ana-1080x1350-jpg",
         alt: "Ana, black-and-white portrait",
         classes: ["Bike & Beats", "Sculpt & Pulse"],
+        headCoach: false,
       },
       {
         name: "Leo",
         src: "link to image-leo-2000x3000-jpg",
         alt: "Leo, black-and-white portrait",
         classes: ["Strength & Tempo"],
+        headCoach: false,
       },
     ]);
   });
@@ -95,24 +97,46 @@ describe("getCoaches", () => {
         src: "link to image-ana-1080x1350-jpg",
         alt: "Ana, retrato en blanco y negro",
         classes: ["Bike & Beats", "Sculpt & Pulse"],
+        headCoach: false,
       },
       {
         name: "Leo",
         src: "link to image-leo-2000x3000-jpg",
         alt: "Leo, retrato en blanco y negro",
         classes: ["Strength & Tempo"],
+        headCoach: false,
       },
     ]);
   });
 
   // The heading is saved under the id "coachesSection" (studio/structure.ts).
-  // The coaches are sorted by Sanity, so the query must ask for that order.
-  it("asks Sanity for the section heading and the coaches sorted by Order", async () => {
+  // The coaches are sorted by Sanity, so the query must ask for that order:
+  // the head coach first, then Order (coachOrder.ts, shared with the
+  // Coaches page).
+  it("asks Sanity for the section heading and the coaches, head coach first, then by Order", async () => {
     await getCoaches("en");
     const query = fetchFromSanity.mock.calls[0][0];
     expect(query).toContain('_id == "coachesSection"');
     expect(query).toContain('_type == "coach"');
-    expect(query).toContain("order(order asc)");
+    expect(query).toContain(
+      "| order(coalesce(headCoach, false) desc, order asc)",
+    );
+    expect(query).toMatch(/headCoach,/);
+  });
+
+  // The Studio's Head coach switch. A coach saved before the switch existed
+  // has no value (null), which counts as off.
+  it("says which coach is the head coach, and counts a missing switch as off", async () => {
+    const [ana, leo] = answer.coaches;
+    fetchFromSanity.mockResolvedValue({
+      ...answer,
+      coaches: [
+        { ...ana, headCoach: true },
+        { ...leo, headCoach: null },
+      ],
+    } as never);
+    const coaches = (await getCoaches("en"))!.coaches;
+    expect(coaches.map((coach) => coach.headCoach)).toEqual([true, false]);
   });
 
   it("returns null when the section heading isn't published yet", async () => {

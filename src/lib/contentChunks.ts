@@ -119,18 +119,20 @@ ${entry.descriptionEs}${hasCoaches ? `\nCoaches que dan ${entry.name}: ${list(na
 }
 
 // Class names are joined with commas only: "Strength & Tempo and Sculpt &
-// Pulse" is hard to read.
+// Pulse" is hard to read. The head coach (the Studio's Head coach switch)
+// says so, so "Who's the head coach?" finds them.
 export function coachToChunks(coach: CoachEntry): ContentChunk[] {
   const classes = (coach.classes ?? []).join(", ");
+  const head = coach.headCoach === true;
 
   return toChunks(coach._id, "coach", {
     en: {
       title: coach.name,
-      content: `${coach.name} is a coach at ${site.name}.${classes && ` Classes: ${classes}.`}`,
+      content: `${coach.name} is ${head ? "the head coach" : "a coach"} at ${site.name}.${classes && ` Classes: ${classes}.`}`,
     },
     es: {
       title: coach.name,
-      content: `${coach.name} es coach en ${site.name}.${classes && ` Clases: ${classes}.`}`,
+      content: `${coach.name} es ${head ? "el head coach" : "coach"} en ${site.name}.${classes && ` Clases: ${classes}.`}`,
     },
   });
 }

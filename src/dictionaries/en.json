@@ -5,8 +5,10 @@
   },
   "header": {
     "classes": "Classes",
+    "coaches": "Coaches",
     "schedule": "Schedule",
     "prices": "Prices",
+    "wellness": "Wellness",
     "join": "Join Flux",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
@@ -17,8 +19,6 @@
     "imageAlt": "Two people doing dumbbell planks at Flux Fitness Studio"
   },
   "about": {
-    "label": "About us",
-    "title": "Movement is more than exercise.",
     "nextPhoto": "Show the next photo",
     "visitLabel": "Visit us",
     "visitTitle": "Find the studio",
@@ -31,8 +31,7 @@
   },
   "classes": {
     "label": "Classes",
-    "title": "Our classes",
-    "intro": "We offer classes in Spanish and English."
+    "exploreAll": "Explore all classes"
   },
   "classesPage": {
     "description": "The classes at Flux Fitness Studio in Puerto Escondido: what each one is like, who it's for, and how to book.",
@@ -63,9 +62,29 @@
       }
     }
   },
+  "coachesPage": {
+    "description": "Meet the coaches at Flux Fitness Studio in Puerto Escondido: who they are, what they teach, and what a class with them feels like.",
+    "filterLabel": "Filter by class",
+    "all": "All",
+    "listLabel": "Coaches",
+    "teaches": "Teaches",
+    "close": "Close",
+    "found": "Found your coach? Book a class with them."
+  },
+  "wellnessPage": {
+    "eyebrow": "Wellness at Flux · Feral Flow Holistic",
+    "location": "Inside Flux Studio, La Punta",
+    "book": "Book a treatment",
+    "bookFacial": "Book a facial",
+    "bookBrows": "Book brows or waxing",
+    "whatsappFeralFlow": "WhatsApp Feral Flow",
+    "whatsappSynergy": "WhatsApp Synergy",
+    "instagram": "Instagram",
+    "logoAlt": "Feral Flow Holistic"
+  },
   "coaches": {
-    "label": "Coaches",
-    "title": "Meet the team"
+    "meetAll": "See all coaches",
+    "headCoach": "Head coach"
   },
   "faq": {
     "label": "FAQ",

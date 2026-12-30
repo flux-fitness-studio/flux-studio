@@ -1,5 +1,9 @@
 // Footer: the bottom of every page, BLOK-style (FLU-40, updated 12-04).
-// Sand background, black text. Sand is kept for the Footer only.
+// Sand background, black text. Sand section backgrounds are kept for the
+// Footer, with one exception on purpose: the Feral Flow strip on the
+// Wellness page (FeralFlowStrip.tsx, FLU-130), where her brand shows, is the
+// only sand section background outside the Footer. (Sand also appears in
+// smaller places: divider lines, tags, Button's hover.)
 // - Logo + a short description of the studio (FLU-72), in the page's
 //   language, like BLOK's. It replaced the motto, which is already the Hero's
 //   heading. The owner edits it in Sanity (Studio → Footer, FLU-79); the

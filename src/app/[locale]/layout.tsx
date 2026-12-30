@@ -21,6 +21,7 @@ import { Footer } from "@/components/layout/Footer";
 import { getDictionary } from "@/lib/i18n";
 import { getCurrentYear } from "@/lib/year";
 import { getFooter } from "@/lib/sanity/footer";
+import { getWellnessPage } from "@/lib/sanity/wellnessPage";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { whatsappUrlFor } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
@@ -76,10 +77,13 @@ export default async function LocaleLayout({
   if (!dict) notFound(); // /fr → "page not found"
   // The year, the footer's description and the studio details (Sanity) at the
   // same time. The details give the chat its WhatsApp link (FLU-115).
-  const [year, footer, studioDetails] = await Promise.all([
+  // The Wellness page too (FLU-130): the Header only links to it once it's
+  // published (cached, so its page doesn't ask Sanity again).
+  const [year, footer, studioDetails, wellness] = await Promise.all([
     getCurrentYear(),
     getFooter(locale),
     getStudioDetails(locale),
+    getWellnessPage(locale),
   ]);
 
   return (
@@ -92,8 +96,10 @@ export default async function LocaleLayout({
         <Header
           locale={locale}
           classesLabel={dict.header.classes}
+          coachesLabel={dict.header.coaches}
           scheduleLabel={dict.header.schedule}
           pricesLabel={dict.header.prices}
+          wellnessLabel={wellness ? dict.header.wellness : undefined}
           joinLabel={dict.header.join}
           menuLabels={{
             open: dict.header.openMenu,

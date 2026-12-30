@@ -32,3 +32,19 @@ export function squarePhotoUrl(photo: SanityPhoto): string {
 export function portraitPhotoUrl(photo: SanityPhoto): string {
   return builder.image(photo).width(1200).height(1500).auto("format").url();
 }
+
+// A 1200 × 900 photo (4:3), cut around the marked spot: for the coach
+// pop-up on phones (FLU-127), where the photo sits in a 4:3 box above the
+// text. Like portraitPhotoUrl, it fills its box exactly, so it isn't trimmed
+// a second time and the coach's face stays in view.
+export function landscapePhotoUrl(photo: SanityPhoto): string {
+  return builder.image(photo).width(1200).height(900).auto("format").url();
+}
+
+// A 1200 × 630 photo, cut around the marked spot: the picture shown when
+// someone shares a page's link (WhatsApp, Facebook, Instagram), FLU-137.
+// Always a JPEG: not every app that shows link previews shows WebP, and
+// those apps don't say which formats they take, so auto("format") can't help.
+export function sharePhotoUrl(photo: SanityPhoto): string {
+  return builder.image(photo).width(1200).height(630).format("jpg").url();
+}

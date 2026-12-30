@@ -49,11 +49,12 @@ export const studioDetailsType = defineType({
       title: "Phone",
       description: `Written the international way, like +52 954 127 3792. It's also the WhatsApp number. ${googleReminder}`,
       type: "string",
-      // + and the country code, then digits and spaces only.
+      // + and the country code, then digits and spaces only, ending in a
+      // digit (a trailing space would break the call and WhatsApp links).
       validation: (rule) =>
         rule
           .required()
-          .regex(/^\+\d[\d ]+$/, { name: "+ and the country code" }),
+          .regex(/^\+\d[\d ]*\d$/, { name: "+ and the country code" }),
     }),
     defineField({
       name: "address",

@@ -37,6 +37,7 @@ function renderWithFakeLabels() {
     <Header
       locale="en"
       classesLabel="TEST CLASSES"
+      coachesLabel="TEST COACHES"
       scheduleLabel="TEST SCHEDULE"
       pricesLabel="TEST PRICES"
       joinLabel="TEST JOIN"
@@ -59,6 +60,7 @@ describe("Header", () => {
       <Header
         locale="es"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -74,6 +76,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -90,6 +93,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -105,6 +109,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -126,7 +131,7 @@ describe("Header", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
-  it("has Classes, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+  it("has Classes, Coaches, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
     const button = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(button);
@@ -135,6 +140,7 @@ describe("Header", () => {
     const links = menu.getAllByRole("link").map((link) => link.textContent);
     expect(links).toEqual([
       "TEST CLASSES",
+      "TEST COACHES",
       "TEST SCHEDULE",
       "TEST PRICES",
       "EN",
@@ -150,6 +156,7 @@ describe("Header", () => {
         <Header
           locale={locale}
           classesLabel="TEST CLASSES"
+          coachesLabel="TEST COACHES"
           scheduleLabel="TEST SCHEDULE"
           pricesLabel="TEST PRICES"
           joinLabel="TEST JOIN"
@@ -231,6 +238,221 @@ describe("Header", () => {
       }
     });
   });
+  // FLU-127: a Coaches link to our own Coaches page, right after Classes,
+  // in the desktop row and in the phone menu. Same tab, like Classes.
+  describe("the Coaches link (FLU-127)", () => {
+    function renderIn(locale: "en" | "es") {
+      return render(
+        <Header
+          locale={locale}
+          classesLabel="TEST CLASSES"
+          coachesLabel="TEST COACHES"
+          scheduleLabel="TEST SCHEDULE"
+          pricesLabel="TEST PRICES"
+          joinLabel="TEST JOIN"
+          menuLabels={menuLabels}
+        />,
+      );
+    }
+
+    async function bothCoachesLinks() {
+      const desktop = screen.getByRole("link", { name: "TEST COACHES" });
+      const button = screen.getByRole("button", { name: "Open menu" });
+      await userEvent.click(button);
+      const phone = within(button.parentElement as HTMLElement).getByRole(
+        "link",
+        { name: "TEST COACHES" },
+      );
+      expect(phone).not.toBe(desktop);
+      return [desktop, phone];
+    }
+
+    it.each(["en", "es"] as const)(
+      "links to /%s/coaches in the same tab, on desktop and in the phone menu",
+      async (locale) => {
+        currentPath = `/${locale}`;
+        renderIn(locale);
+        for (const link of await bothCoachesLinks()) {
+          expect(link.getAttribute("href")).toBe(`/${locale}/coaches`);
+          expect(link.hasAttribute("target")).toBe(false);
+        }
+      },
+    );
+
+    it("comes right after Classes, before Schedule", () => {
+      renderIn("en");
+      const names = screen
+        .getAllByRole("link")
+        .map((link) => link.textContent)
+        .filter((name) => name?.startsWith("TEST "));
+      expect(names.slice(0, 3)).toEqual([
+        "TEST CLASSES",
+        "TEST COACHES",
+        "TEST SCHEDULE",
+      ]);
+    });
+
+    it.each(["en", "es"] as const)(
+      "marks Coaches (and not Classes) as the current page on /%s/coaches",
+      async (locale) => {
+        currentPath = `/${locale}/coaches`;
+        renderIn(locale);
+        for (const link of await bothCoachesLinks()) {
+          expect(link.getAttribute("aria-current")).toBe("page");
+          expect(link.classList.contains("aria-[current=page]:underline")).toBe(
+            true,
+          );
+        }
+        for (const link of screen.getAllByRole("link", {
+          name: "TEST CLASSES",
+        })) {
+          expect(link.hasAttribute("aria-current")).toBe(false);
+        }
+      },
+    );
+
+    it.each(["/en", "/en/classes", "/en/coaches-old"])(
+      "doesn't mark Coaches as the current page on %s",
+      async (path) => {
+        currentPath = path;
+        renderIn("en");
+        for (const link of await bothCoachesLinks()) {
+          expect(link.hasAttribute("aria-current")).toBe(false);
+        }
+      },
+    );
+  });
+
+  // FLU-130: Wellness, the last link, only once its page is published
+  // (layout.tsx passes wellnessLabel then).
+  describe("the Wellness link (FLU-130)", () => {
+    function renderIn(locale: "en" | "es", wellnessLabel?: string) {
+      return render(
+        <Header
+          locale={locale}
+          classesLabel="TEST CLASSES"
+          coachesLabel="TEST COACHES"
+          scheduleLabel="TEST SCHEDULE"
+          pricesLabel="TEST PRICES"
+          wellnessLabel={wellnessLabel}
+          joinLabel="TEST JOIN"
+          menuLabels={menuLabels}
+        />,
+      );
+    }
+
+    async function bothWellnessLinks() {
+      const desktop = screen.getByRole("link", { name: "TEST WELLNESS" });
+      const button = screen.getByRole("button", { name: "Open menu" });
+      await userEvent.click(button);
+      const phone = within(button.parentElement as HTMLElement).getByRole(
+        "link",
+        { name: "TEST WELLNESS" },
+      );
+      expect(phone).not.toBe(desktop);
+      return [desktop, phone];
+    }
+
+    it.each(["en", "es"] as const)(
+      "links to /%s/wellness in the same tab, on desktop and in the phone menu",
+      async (locale) => {
+        currentPath = `/${locale}`;
+        renderIn(locale, "TEST WELLNESS");
+        for (const link of await bothWellnessLinks()) {
+          expect(link.getAttribute("href")).toBe(`/${locale}/wellness`);
+          expect(link.hasAttribute("target")).toBe(false);
+        }
+      },
+    );
+
+    it("comes last, after Prices", () => {
+      renderIn("en", "TEST WELLNESS");
+      const row = screen.getByRole("link", {
+        name: "TEST COACHES",
+      }).parentElement!;
+      expect(
+        within(row)
+          .getAllByRole("link")
+          .map((link) => link.textContent),
+      ).toEqual([
+        "TEST CLASSES",
+        "TEST COACHES",
+        "TEST SCHEDULE",
+        "TEST PRICES",
+        "TEST WELLNESS",
+      ]);
+    });
+
+    it.each(["en", "es"] as const)(
+      "marks Wellness as the current page on /%s/wellness",
+      async (locale) => {
+        currentPath = `/${locale}/wellness`;
+        renderIn(locale, "TEST WELLNESS");
+        for (const link of await bothWellnessLinks()) {
+          expect(link.getAttribute("aria-current")).toBe("page");
+          expect(link.classList.contains("aria-[current=page]:underline")).toBe(
+            true,
+          );
+        }
+      },
+    );
+
+    it("doesn't mark Wellness as the current page elsewhere", async () => {
+      currentPath = "/en/classes";
+      renderIn("en", "TEST WELLNESS");
+      for (const link of await bothWellnessLinks()) {
+        expect(link.hasAttribute("aria-current")).toBe(false);
+      }
+    });
+
+    // Not published yet: no link anywhere, so nothing leads to "page not
+    // found".
+    it("isn't there without a label, on desktop or in the phone menu", async () => {
+      renderIn("en");
+      await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+      expect(
+        screen
+          .getAllByRole("link")
+          .some((link) => link.getAttribute("href") === "/en/wellness"),
+      ).toBe(false);
+    });
+
+    // With Wellness, the Spanish row only clears the logo at 1024px if
+    // things sit a little closer until 1280px (checked in Chrome: 33px).
+    it("puts the links, Join Flux and the toggle a little closer from 1024px to 1279px", () => {
+      renderIn("es", "TEST WELLNESS");
+      const row = screen.getByRole("link", {
+        name: "TEST COACHES",
+      }).parentElement!;
+      for (const name of ["gap-6", "xl:gap-8"]) {
+        expect(row.classList.contains(name), `links: ${name}`).toBe(true);
+      }
+      const right = row.parentElement!;
+      for (const name of ["md:gap-8", "lg:gap-6", "xl:gap-8"]) {
+        expect(right.classList.contains(name), `right side: ${name}`).toBe(
+          true,
+        );
+      }
+    });
+  });
+
+  // FLU-127: the row of links only shows from 1024px (lg:); below that, the
+  // menu (☰). jsdom doesn't do CSS, so this checks the classes.
+  it("shows the row of links and the language toggle from 1024px, not 768px", () => {
+    renderWithFakeLabels();
+    const row = screen.getByRole("link", {
+      name: "TEST COACHES",
+    }).parentElement!;
+    expect(row.classList.contains("hidden")).toBe(true);
+    expect(row.classList.contains("lg:flex")).toBe(true);
+    expect(row.classList.contains("md:flex")).toBe(false);
+    const toggle = screen
+      .getAllByRole("link", { name: "EN" })[0]
+      .closest(".hidden")!;
+    expect(toggle.classList.contains("lg:block")).toBe(true);
+    expect(toggle.classList.contains("md:block")).toBe(false);
+  });
+
   // Over the Hero: a white outline, so it doesn't look like the white chat
   // pill. On the white bar: solid black with white text, like the chat circle
   // (FLU-110, 12-21: a thin black outline looked weak there).
@@ -251,6 +473,7 @@ describe("Header", () => {
       <Header
         locale="es"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -265,6 +488,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -278,6 +502,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"
@@ -295,6 +520,7 @@ describe("Header", () => {
       <Header
         locale="en"
         classesLabel="Classes"
+        coachesLabel="Coaches"
         scheduleLabel="Schedule"
         pricesLabel="Prices"
         joinLabel="Join Flux"

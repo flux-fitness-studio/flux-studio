@@ -8,7 +8,8 @@
 // - Inside: the class name (an h2, never translated), its category and length
 //   ("45 min", only when durationMinutes is set in Sanity), the description,
 //   "Who it's for" (an h3, between sand lines) and a Book button
-// - A sand line above each section, across the page
+// - A sand line above each section, inside the 1200px column (the same
+//   gutters and max-w-content as Section), like the page's top line
 // - Book goes to Fitco's schedule for every class (there's no per-class
 //   link), in a new tab: Button does that for any outside link
 // - Phones: the photo, then the text. Desktop: side by side, the photo
@@ -50,7 +51,9 @@ export function ClassDetails({ classes, labels }: ClassDetailsProps) {
             id={classSlug(item.name)}
             className="scroll-mt-16 md:scroll-mt-20"
           >
-            <div aria-hidden="true" className="h-px bg-brand-sand" />
+            <div aria-hidden="true" className="px-gutter md:px-gutter-lg">
+              <div className="mx-auto h-px max-w-content bg-brand-sand" />
+            </div>
             <Section>
               <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
                 {/* Every other class has its photo on the right on desktop. */}

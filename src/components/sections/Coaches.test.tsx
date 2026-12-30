@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import en from "@/dictionaries/en.json";
 import { Coaches } from "./Coaches";
 
 // A stand-in Marquee (the real one has its own tests). The real one repeats
@@ -34,12 +33,14 @@ const content = {
       src: "https://cdn.sanity.io/images/p/d/ana.jpg",
       alt: "ANA PORTRAIT",
       classes: ["Bike & Beats", "Sculpt & Pulse"],
+      headCoach: true,
     },
     {
       name: "Leo",
       src: "https://cdn.sanity.io/images/p/d/leo.jpg",
       alt: "LEO PORTRAIT",
       classes: ["Strength & Tempo"],
+      headCoach: false,
     },
   ],
 };
@@ -56,7 +57,7 @@ describe("Coaches", () => {
     render(<Coaches content={content} />);
     screen.getByRole("heading", { level: 2, name: "TEST TITLE" });
     screen.getByText("TEST INTRO");
-    expect(screen.queryByText(en.coaches.label)).toBeNull();
+    expect(screen.queryByText("Coaches")).toBeNull();
   });
 
   // The owner writes the intro in Sanity with blank lines between paragraphs.
@@ -87,6 +88,18 @@ describe("Coaches", () => {
     within(cards()[1]).getByText("Strength & Tempo");
   });
 
+  // FLU-77: a browser translating the page turned "Blanca" into "White".
+  // Coach names are never translated, like the class names under them and
+  // the names on the Coaches page (CoachDirectory, CoachDialog).
+  it('keeps each coach\'s name in its card title, with translate="no"', () => {
+    render(<Coaches content={content} />);
+    for (const [index, name] of ["Ana", "Leo"].entries()) {
+      within(cards()[index]).getByRole("heading", { level: 3, name });
+      const nameText = within(cards()[index]).getByText(name);
+      expect(nameText.closest('[translate="no"]'), name).not.toBeNull();
+    }
+  });
+
   it("gives each portrait its alt text", () => {
     render(<Coaches content={content} />);
     expect(within(cards()[0]).getByRole("img").getAttribute("alt")).toBe(
@@ -112,5 +125,66 @@ describe("Coaches", () => {
     const marquee = screen.getByTestId("marquee");
     expect(marquee.getAttribute("data-label")).toBe("TEST TITLE");
     expect(within(marquee).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  // FLU-128 (Kanami): the cards stay as they are, not clickable, and a
+  // "Meet the coaches" button under the slider goes to the Coaches page.
+  // page.tsx only passes `link` once that page is published.
+  describe("Meet the coaches (FLU-128)", () => {
+    const link = { href: "/es/coaches", label: "TEST MEET THE COACHES" };
+
+    it("links to the Coaches page, in the same tab, styled like the site's buttons", () => {
+      render(<Coaches content={content} link={link} />);
+      const button = screen.getByRole("link", {
+        name: "TEST MEET THE COACHES",
+      });
+      expect(button.getAttribute("href")).toBe("/es/coaches");
+      expect(button.hasAttribute("target")).toBe(false);
+      expect(button.classList.contains("bg-brand-black")).toBe(true);
+      expect(button.classList.contains("rounded-full")).toBe(true);
+    });
+
+    it("sits under the slider, not inside it", () => {
+      render(<Coaches content={content} link={link} />);
+      const marquee = screen.getByTestId("marquee");
+      const button = screen.getByRole("link", {
+        name: "TEST MEET THE COACHES",
+      });
+      expect(marquee.contains(button)).toBe(false);
+      expect(
+        marquee.compareDocumentPosition(button) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("keeps the coach cards not clickable: no links or buttons in them", () => {
+      render(<Coaches content={content} link={link} />);
+      for (const card of cards()) {
+        expect(within(card).queryByRole("link")).toBeNull();
+        expect(within(card).queryByRole("button")).toBeNull();
+      }
+      // The button is the section's only link.
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("isn't there without a link", () => {
+      render(<Coaches content={content} />);
+      expect(screen.queryByRole("link")).toBeNull();
+    });
+  });
+
+  // The Studio's Head coach switch (Ana in the fake content): a "Head coach"
+  // label under their name, on their card only.
+  describe("the head coach", () => {
+    it("has the Head coach label on their card, and no one else does", () => {
+      render(<Coaches content={content} headCoachLabel="TEST HEAD COACH" />);
+      within(cards()[0]).getByText("TEST HEAD COACH");
+      expect(within(cards()[1]).queryByText("TEST HEAD COACH")).toBeNull();
+    });
+
+    it("shows no Head coach label without one", () => {
+      render(<Coaches content={content} />);
+      expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
+    });
   });
 });

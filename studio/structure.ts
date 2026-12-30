@@ -4,16 +4,19 @@
 //   Classes → Landing page: classes title and intro; Classes page: title and
 //             intro; The 3 classes (each with a tab per place it shows:
 //             landing page slideshow, Classes page card and section)
-//   Coaches → Section heading, Coaches
+//   Coaches → Landing page: section heading; Coaches page: title and intro;
+//             Coaches (each coach shows in both places)
 //   FAQ     → Questions (its heading is fixed, in the dictionaries)
 //   Footer  → Description
 //   Privacy → Privacy notice (its own page, /en/privacy)
 //   Policies → Studio policies (its own page, /en/policies)
+//   Wellness → Wellness page (Feral Flow, its own page, /en/wellness)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 // The forms that have only one entry: each section's heading, the studio
-// details, the footer, and the Privacy, Policies and Classes pages.
+// details, the footer, and the Privacy, Policies, Classes, Coaches and
+// Wellness pages.
 export const singleEntries = [
   "aboutSection",
   "studioDetails",
@@ -23,6 +26,8 @@ export const singleEntries = [
   "privacyPage",
   "policiesPage",
   "classesPage",
+  "coachesPage",
+  "wellnessPage",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -82,7 +87,8 @@ export const structure: StructureResolver = (S) =>
           ),
       ]),
       folder(S, "Coaches", [
-        sectionHeading(S, "coachesSection"),
+        singleEntry(S, "Landing page: section heading", "coachesSection"),
+        singleEntry(S, "Coaches page: title and intro", "coachesPage"),
         S.documentTypeListItem("coach").title("Coaches"),
       ]),
       folder(S, "FAQ", [S.documentTypeListItem("faq").title("Questions")]),
@@ -90,5 +96,8 @@ export const structure: StructureResolver = (S) =>
       folder(S, "Privacy", [singleEntry(S, "Privacy notice", "privacyPage")]),
       folder(S, "Policies", [
         singleEntry(S, "Studio policies", "policiesPage"),
+      ]),
+      folder(S, "Wellness", [
+        singleEntry(S, "Wellness page (Feral Flow)", "wellnessPage"),
       ]),
     ]);

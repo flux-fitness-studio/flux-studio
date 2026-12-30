@@ -1,6 +1,6 @@
 // Unit tests for MobileMenu (FLU-107): opening and closing the phone menu with
 // the mouse and the keyboard. What the Header puts inside it is tested in
-// Header.test.tsx. jsdom doesn't do CSS, so "only on phones" (md:hidden) is
+// Header.test.tsx. jsdom doesn't do CSS, so "only below 1024px" (lg:hidden) is
 // checked by its class name.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
@@ -89,26 +89,28 @@ describe("MobileMenu", () => {
     expect(isOpen()).toBe(true);
   });
 
-  // From 768px the Header shows everything in a row.
+  // From 1024px the Header shows everything in a row (768px until FLU-127).
   it("closes when the window gets wide enough for the row, not before", async () => {
     vi.stubGlobal("innerWidth", 375);
     await openMenu();
 
-    vi.stubGlobal("innerWidth", 767);
+    // A 768px tablet keeps the menu now.
+    vi.stubGlobal("innerWidth", 1023);
     act(() => {
       window.dispatchEvent(new Event("resize"));
     });
     expect(isOpen()).toBe(true);
 
-    vi.stubGlobal("innerWidth", 768);
+    vi.stubGlobal("innerWidth", 1024);
     act(() => {
       window.dispatchEvent(new Event("resize"));
     });
     expect(isOpen()).toBe(false);
   });
 
-  it("only shows on phones", () => {
+  it("only shows below 1024px (phones and tablets)", () => {
     const { container } = renderMenu();
-    expect(container.firstElementChild?.classList).toContain("md:hidden");
+    expect(container.firstElementChild?.classList).toContain("lg:hidden");
+    expect(container.firstElementChild?.classList).not.toContain("md:hidden");
   });
 });
