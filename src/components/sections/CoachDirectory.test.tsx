@@ -20,6 +20,7 @@ const labels = {
   teaches: "TEST TEACHES",
   close: "TEST CLOSE",
   schedule: "TEST SCHEDULE",
+  headCoach: "TEST HEAD COACH",
 };
 
 function fakeCoach(n: number, classes: string[]): CoachProfile {
@@ -33,6 +34,7 @@ function fakeCoach(n: number, classes: string[]): CoachProfile {
       alt: `TEST PHOTO ${n}`,
     },
     bio: `TEST BIO ${n}`,
+    headCoach: false,
   };
 }
 
@@ -239,5 +241,22 @@ describe("CoachDirectory", () => {
     await userEvent.click(screen.getByRole("button", { name: "TEST CLOSE" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(card);
+  });
+
+  // The Studio's Head coach switch: a "Head coach" pill on their card and in
+  // their pop-up, not on anyone else's.
+  it("shows the Head coach pill on the head coach's card and pop-up only", async () => {
+    render(
+      <CoachDirectory
+        coaches={[{ ...coaches[0], headCoach: true }, ...coaches.slice(1)]}
+        classNames={classNames}
+        labels={labels}
+      />,
+    );
+    const headCard = screen.getByRole("button", { name: /TEST COACH 1/ });
+    within(headCard).getByText("TEST HEAD COACH");
+    expect(screen.getAllByText("TEST HEAD COACH")).toHaveLength(1);
+    await userEvent.click(headCard);
+    within(screen.getByRole("dialog")).getByText("TEST HEAD COACH");
   });
 });

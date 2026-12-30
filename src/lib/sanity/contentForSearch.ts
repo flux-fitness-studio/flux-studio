@@ -41,6 +41,8 @@ export type CoachEntry = {
   _id: string;
   name: string;
   classes: string[]; // the class names ticked in the Studio
+  // The Studio's Head coach switch. null for a coach saved before it existed.
+  headCoach?: boolean | null;
 };
 
 // About, and the headings of the Classes and Coaches sections.
@@ -86,7 +88,7 @@ const contentQuery = `{
   "classes": *[_type == "class"] | order(order asc) {
     _id, name, descriptionEn, descriptionEs
   },
-  "coaches": *[_type == "coach"] | order(order asc) { _id, name, classes },
+  "coaches": *[_type == "coach"] | order(order asc) { _id, name, classes, headCoach },
   "about": *[_id == "aboutSection"][0] ${sectionFields},
   "classesSection": *[_id == "classesSection"][0] ${sectionFields},
   "coachesSection": *[_id == "coachesSection"][0] ${sectionFields}

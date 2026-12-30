@@ -41,6 +41,13 @@ describe("getContentForSearch", () => {
     }
   });
 
+  // So the chat can say who the head coach is (coachToChunks).
+  it("asks for each coach's Head coach switch", async () => {
+    await getContentForSearch();
+    const query = fetchFromSanity.mock.calls[0][0];
+    expect(query).toMatch(/_type == "coach"[^{]*\{[^}]*headCoach/);
+  });
+
   // Placeholder policies would be quoted to visitors as real ones.
   it("leaves out Policies and Privacy", async () => {
     await getContentForSearch();

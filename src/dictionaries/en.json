@@ -71,7 +71,8 @@
     "found": "Found your coach? Book a class with them."
   },
   "coaches": {
-    "meetAll": "See all coaches"
+    "meetAll": "See all coaches",
+    "headCoach": "Head coach"
   },
   "faq": {
     "label": "FAQ",

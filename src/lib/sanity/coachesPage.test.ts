@@ -87,6 +87,7 @@ describe("getCoachesPage", () => {
           },
           bio: "TEST EN BIO 1",
           funFact: "TEST EN FUN FACT 1",
+          headCoach: false,
         },
         {
           id: "test-coach-2",
@@ -99,6 +100,7 @@ describe("getCoachesPage", () => {
           },
           bio: "TEST EN BIO 2",
           funFact: "TEST EN FUN FACT 2",
+          headCoach: false,
         },
       ],
     });
@@ -118,13 +120,18 @@ describe("getCoachesPage", () => {
     });
   });
 
-  it("asks Sanity for the coachesPage entry and the coaches sorted by Order, with FLU-126's fields", async () => {
+  // Head coach first, then Order: the same sort as the Home page
+  // (coachOrder.ts).
+  it("asks Sanity for the coachesPage entry and the coaches, head coach first, then by Order, with FLU-126's fields", async () => {
     await getCoachesPage("en");
     const query = fetchFromSanity.mock.calls[0][0] as string;
     expect(query).toContain('_id == "coachesPage"');
     expect(query).toContain('_type == "coach"');
-    expect(query).toContain("order(order asc)");
+    expect(query).toContain(
+      "| order(coalesce(headCoach, false) desc, order asc)",
+    );
     for (const field of [
+      "headCoach",
       "titleEn",
       "titleEs",
       "introEn",
@@ -267,5 +274,23 @@ describe("getCoachesPage", () => {
   it("returns no coaches when none are published", async () => {
     sanitySends({ ...answer(), coaches: null });
     expect((await getCoachesPage("en"))!.coaches).toEqual([]);
+  });
+
+  // The Studio's Head coach switch. A coach saved before the switch existed
+  // has no value (null), which counts as off.
+  it("says which coach is the head coach, and counts a missing switch as off", async () => {
+    const coaches = answer().coaches;
+    sanitySends({
+      ...answer(),
+      coaches: [
+        { ...coaches[0], headCoach: true },
+        { ...coaches[1], headCoach: null },
+      ],
+    });
+    const content = await getCoachesPage("en");
+    expect(content!.coaches.map((coach) => coach.headCoach)).toEqual([
+      true,
+      false,
+    ]);
   });
 });

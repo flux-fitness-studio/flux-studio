@@ -33,12 +33,14 @@ const content = {
       src: "https://cdn.sanity.io/images/p/d/ana.jpg",
       alt: "ANA PORTRAIT",
       classes: ["Bike & Beats", "Sculpt & Pulse"],
+      headCoach: true,
     },
     {
       name: "Leo",
       src: "https://cdn.sanity.io/images/p/d/leo.jpg",
       alt: "LEO PORTRAIT",
       classes: ["Strength & Tempo"],
+      headCoach: false,
     },
   ],
 };
@@ -168,6 +170,21 @@ describe("Coaches", () => {
     it("isn't there without a link", () => {
       render(<Coaches content={content} />);
       expect(screen.queryByRole("link")).toBeNull();
+    });
+  });
+
+  // The Studio's Head coach switch (Ana in the fake content): a "Head coach"
+  // pill under their name, on their card only.
+  describe("the head coach", () => {
+    it("has the Head coach pill on their card, and no one else does", () => {
+      render(<Coaches content={content} headCoachLabel="TEST HEAD COACH" />);
+      within(cards()[0]).getByText("TEST HEAD COACH");
+      expect(within(cards()[1]).queryByText("TEST HEAD COACH")).toBeNull();
+    });
+
+    it("shows no pill without a label", () => {
+      render(<Coaches content={content} />);
+      expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
     });
   });
 });

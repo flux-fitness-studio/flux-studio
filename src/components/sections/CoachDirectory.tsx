@@ -12,6 +12,9 @@
 // - Opening a card shows CoachDialog. When it closes, focus goes back to
 //   the card that opened it, so keyboard users don't lose their place.
 // - Coach and class names have translate="no" (FLU-77).
+// - The head coach (the Studio's Head coach switch) comes first
+//   (getCoachesPage sorts them) and has a black "Head coach" pill under
+//   their name, on the card and in the pop-up (HeadCoachBadge).
 // "use client" because it remembers the chosen filter and the open coach.
 // Tests: CoachDirectory.test.tsx
 
@@ -19,6 +22,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
 import { CoachDialog } from "./CoachDialog";
+import { HeadCoachBadge } from "./HeadCoachBadge";
 
 type CoachDirectoryProps = {
   coaches: CoachProfile[];
@@ -32,6 +36,7 @@ type CoachDirectoryProps = {
     teaches: string;
     close: string;
     schedule: string;
+    headCoach: string; // "Head coach", on the head coach's card and pop-up
   };
 };
 
@@ -142,6 +147,11 @@ export function CoachDirectory({
                 >
                   {coach.name}
                 </span>
+                {coach.headCoach && (
+                  <span className="mb-1">
+                    <HeadCoachBadge label={labels.headCoach} />
+                  </span>
+                )}
                 {coach.classes.map((name) => (
                   <span
                     key={name}
@@ -164,6 +174,7 @@ export function CoachDirectory({
             teaches: labels.teaches,
             close: labels.close,
             schedule: labels.schedule,
+            headCoach: labels.headCoach,
           }}
           onClose={close}
         />

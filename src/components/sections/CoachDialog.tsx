@@ -15,6 +15,8 @@
 //   back on the card that opened it.
 // - Coach and class names have translate="no" (FLU-77: "Blanca" isn't
 //   "White").
+// - The head coach has a black "Head coach" pill under their name
+//   (HeadCoachBadge), like on their card.
 // Tests: CoachDialog.test.tsx
 
 import Image from "next/image";
@@ -23,11 +25,18 @@ import { Button } from "@/components/ui/Button";
 import { keepTabInside, makeRestOfPageInert } from "@/lib/inert";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
 import { fitcoScheduleUrl } from "@/lib/site";
+import { HeadCoachBadge } from "./HeadCoachBadge";
 
 type CoachDialogProps = {
   coach: CoachProfile;
-  // From the dictionary: "Teaches", the × button's name, "View schedule".
-  labels: { teaches: string; close: string; schedule: string };
+  // From the dictionary: "Teaches", the × button's name, "View schedule",
+  // "Head coach".
+  labels: {
+    teaches: string;
+    close: string;
+    schedule: string;
+    headCoach: string;
+  };
   // Keep the same function between renders (useCallback), or the Escape
   // listener is added again every time.
   onClose: () => void;
@@ -120,6 +129,7 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
           >
             {coach.name}
           </h2>
+          {coach.headCoach && <HeadCoachBadge label={labels.headCoach} />}
           {coach.classes.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <p className="text-label font-bold tracking-label uppercase md:text-label-lg">

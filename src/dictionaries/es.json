@@ -71,7 +71,8 @@
     "found": "¿Ya sabes con quién quieres entrenar? Reserva una clase."
   },
   "coaches": {
-    "meetAll": "Ver a todos los instructores"
+    "meetAll": "Ver a todos los instructores",
+    "headCoach": "Head coach"
   },
   "faq": {
     "label": "Preguntas frecuentes",

@@ -68,6 +68,7 @@ vi.mock("@/lib/sanity/coaches", () => ({
         src: "https://cdn.sanity.io/images/p/d/c.jpg",
         alt: "TEST PORTRAIT",
         classes: ["Bike & Beats"],
+        headCoach: true,
       },
     ],
   })),
@@ -152,6 +153,21 @@ describe("HomePage", () => {
     expect(getCoaches).toHaveBeenCalledWith("es");
     screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
   });
+
+  // The head coach's card gets the dictionary's "Head coach" words, in the
+  // page's language. (The slider repeats the cards to loop, so getAll.)
+  it.each([
+    ["en", en],
+    ["es", es],
+  ] as const)(
+    "labels the head coach on the %s Home page",
+    async (locale, dict) => {
+      await renderPage(locale);
+      expect(
+        screen.getAllByText(dict.coaches.headCoach).length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   it("shows the Classes section from Sanity, in the page's language", async () => {
     await renderPage("es");

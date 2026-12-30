@@ -18,6 +18,7 @@ const labels = {
   teaches: "TEST TEACHES",
   close: "TEST CLOSE",
   schedule: "TEST SCHEDULE",
+  headCoach: "TEST HEAD COACH",
 };
 
 function fakeCoach(overrides: Partial<CoachProfile> = {}): CoachProfile {
@@ -32,6 +33,7 @@ function fakeCoach(overrides: Partial<CoachProfile> = {}): CoachProfile {
     },
     bio: "TEST BIO",
     funFact: "TEST FUN FACT",
+    headCoach: false,
     ...overrides,
   };
 }
@@ -193,5 +195,14 @@ describe("CoachDialog", () => {
     expect(screen.getByText("TEST TEACHES").hasAttribute("translate")).toBe(
       false,
     );
+  });
+
+  // The Studio's Head coach switch: the pill under the name, only for them.
+  it("shows the Head coach pill for the head coach only", () => {
+    renderDialog(fakeCoach({ headCoach: true }));
+    screen.getByText("TEST HEAD COACH");
+    cleanup();
+    renderDialog(fakeCoach({ headCoach: false }));
+    expect(screen.queryByText("TEST HEAD COACH")).toBeNull();
   });
 });

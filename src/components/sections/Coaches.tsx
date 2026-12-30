@@ -29,8 +29,12 @@
 //   "Strength & Tempo · Sculpt & Pulse" broke mid-name on phones). Class
 //   names are never translated, so they have translate="no" (like the motto
 //   in Hero.tsx).
-// - No role, description or button: the cards aren't clickable (FLU-128,
-//   Kanami).
+// - The head coach (the Studio's Head coach switch, coach.ts) comes first
+//   (getCoaches sorts them) and has a black "Head coach" pill under their
+//   name (HeadCoachBadge). It's the only role on these cards, at the
+//   owner's request (12-30).
+// - No other role, description or button: the cards aren't clickable
+//   (FLU-128, Kanami).
 //
 // "Meet the coaches" (FLU-128): a button under the Marquee to the Coaches
 // page, on the left like the title. Only when page.tsx passes `link`, which
@@ -54,16 +58,25 @@ import { Heading } from "@/components/ui/Heading";
 import { Marquee } from "@/components/ui/Marquee";
 import { Section } from "@/components/ui/Section";
 import type { CoachesContent } from "@/lib/sanity/coaches";
+import { HeadCoachBadge } from "./HeadCoachBadge";
 
 type CoachesProps = {
   content: CoachesContent;
   // The tiny pause button's labels (dict.motion), passed on to the Marquee.
   pauseLabels?: { pause: string; play: string };
-  // "Meet the coaches" and /en/coaches. Left out: no button.
+  // "See all coaches" and /en/coaches. Left out: no button.
   link?: { href: string; label: string };
+  // "Head coach" (dict.coaches.headCoach), on the head coach's card. Left
+  // out: no pill.
+  headCoachLabel?: string;
 };
 
-export function Coaches({ content, pauseLabels, link }: CoachesProps) {
+export function Coaches({
+  content,
+  pauseLabels,
+  link,
+  headCoachLabel,
+}: CoachesProps) {
   return (
     <Section id="coaches">
       <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
@@ -95,6 +108,9 @@ export function Coaches({ content, pauseLabels, link }: CoachesProps) {
                   <Heading level={3}>
                     <span translate="no">{coach.name}</span>
                   </Heading>
+                  {coach.headCoach && headCoachLabel && (
+                    <HeadCoachBadge label={headCoachLabel} />
+                  )}
                   <p
                     translate="no"
                     className="text-label md:text-label-lg tracking-label uppercase"
