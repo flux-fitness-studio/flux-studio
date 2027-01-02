@@ -13,7 +13,8 @@
 //   out before that), so it never leads to "page not found"
 // - Join Flux: the main button, on phones too. It opens the Schedule page:
 //   a visitor ready to start picks a class there (01-02; it was Fitco's plans)
-// - Language toggle (EN/ES)
+// - Language toggle (EN/ES). In the phone menu it comes first, with a thin
+//   sand line under it (01-02)
 // - Link order (01-02): Classes, Schedule, Prices, Coaches, Wellness. The
 //   phone menu uses the same order.
 // - From 1024px, like BLOK (01-02): the logo and the links on the left, only
@@ -143,11 +144,18 @@ export function Header({
         </div>
         {/* Below 1024px only. */}
         <MobileMenu labels={menuLabels}>
-          {links}
-          {/* EN is centred in a 44px box: -ml-2.5 lines it up with the links. */}
+          {/* EN / ES first (01-02), with a thin sand line under it, then
+              the pages. EN is centred in a 44px box: -ml-2.5 lines it up
+              with the links. */}
           <div className="-ml-2.5">
             <LanguageToggle locale={locale} />
           </div>
+          <div
+            aria-hidden="true"
+            data-menu-divider=""
+            className="my-1 h-px self-stretch bg-brand-sand"
+          />
+          {links}
         </MobileMenu>
       </div>
     </header>
