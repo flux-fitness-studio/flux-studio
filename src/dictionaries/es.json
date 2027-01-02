@@ -190,6 +190,7 @@
     "minutes": "min",
     "with": "con",
     "book": "Reservar",
+    "finished": "Terminada",
     "noClasses": "No hay clases este día.",
     "seeSchedule": "Ver los horarios en Fitco",
     "fitcoNote": "La reserva se abre en Fitco."

@@ -8,7 +8,7 @@ import {
   FITCO_TIMEOUT_MS,
   getFitcoWeek,
   parseFitcoLessons,
-  studioWeek,
+  studioDays,
 } from "./fitco";
 // A real reply from 2027-01-02, cut to 4 classes (week of 2027-01-04).
 import fixture from "./fitco.fixture.json";
@@ -50,18 +50,20 @@ describe("cleanCoachName", () => {
   );
 });
 
-describe("studioWeek (Monday–Sunday in Mexico City time)", () => {
+// The /schedule page shows 7 days from today (FLU-142), so Fitco is asked
+// for the same days: today to today + 6, on the studio's clock.
+describe("studioDays (today and the next 6 days, Mexico City time)", () => {
   it.each([
     // Wednesday midday.
-    ["2027-01-06T15:00:00Z", "2027-01-04", "2027-01-10"],
-    // Sunday 22:00 in Mexico is already Monday in UTC: still this week.
-    ["2027-01-11T04:00:00Z", "2027-01-04", "2027-01-10"],
-    // Monday 00:30 in Mexico: the new week has started.
+    ["2027-01-06T15:00:00Z", "2027-01-06", "2027-01-12"],
+    // Sunday 23:59 in Mexico is already Monday in UTC: still Sunday.
+    ["2027-01-04T05:59:00Z", "2027-01-03", "2027-01-09"],
+    // Monday 00:30 in Mexico.
     ["2027-01-04T06:30:00Z", "2027-01-04", "2027-01-10"],
-    // Sunday 23:59 in Mexico, across the new year.
-    ["2027-01-04T05:59:00Z", "2026-12-28", "2027-01-03"],
+    // Across the end of a month.
+    ["2027-01-29T18:00:00Z", "2027-01-29", "2027-02-04"],
   ])("%s → %s to %s", (now, from, to) => {
-    expect(studioWeek(new Date(now))).toEqual({ from, to });
+    expect(studioDays(new Date(now))).toEqual({ from, to });
   });
 });
 
@@ -153,7 +155,7 @@ describe("getFitcoWeek", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
-  it("asks Fitco for this studio week and returns the classes", async () => {
+  it("asks Fitco for today and the next 6 days, and returns the classes", async () => {
     const fetchMock = replyWith(fixture);
     vi.stubGlobal("fetch", fetchMock);
 
@@ -162,7 +164,7 @@ describe("getFitcoWeek", () => {
     expect(week).toHaveLength(4);
     const [url] = fetchMock.mock.calls[0] as unknown as [string];
     expect(url).toBe(
-      "https://api.fitcoapp.net/lessons/search?from=%222027-01-04%22&to=%222027-01-10%22&establishmentId=2841",
+      "https://api.fitcoapp.net/lessons/search?from=%222027-01-06%22&to=%222027-01-12%22&establishmentId=2841",
     );
   });
 
