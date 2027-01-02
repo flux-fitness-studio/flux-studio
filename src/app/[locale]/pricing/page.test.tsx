@@ -142,9 +142,14 @@ describe("PricingPage", () => {
         expect(plain.classList.contains("bg-brand-black")).toBe(false);
       });
 
-      it("says under the buttons that booking and payment open on Fitco", async () => {
+      // Above the cards, at body text size, so it's read before Buy.
+      it("says above the cards, at body size, that booking and payment open on Fitco", async () => {
         await renderPage(locale);
-        screen.getByText(dict.fitcoNote);
+        const note = screen.getByText(dict.fitcoNote);
+        expect(note.compareDocumentPosition(screen.getByRole("list"))).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        expect(note.className).not.toMatch(/text-\[/);
       });
     },
   );
@@ -154,6 +159,13 @@ describe("PricingPage", () => {
     ["es", "La reserva y el pago se abren en Fitco."],
   ] as const)("writes the Fitco note in %s as FLU-143 asks", (locale, note) => {
     expect(dicts[locale].pricing.fitcoNote).toBe(note);
+  });
+
+  it.each([
+    ["en", "Buy on Fitco"],
+    ["es", "Compra en Fitco"],
+  ] as const)("names Fitco on the %s Buy buttons", (locale, buy) => {
+    expect(dicts[locale].pricing.buy).toBe(buy);
   });
 
   // No empty page while Charlotte hasn't published the prices yet.
@@ -179,7 +191,10 @@ describe("PricingPage", () => {
         const link = screen.getByRole("link", { name: dict.seePrices });
         expect(link.getAttribute("href")).toBe(fitcoPackagesUrl);
         expect(link.getAttribute("target")).toBeNull();
-        screen.getByText(dict.fitcoNote);
+        const note = screen.getByText(dict.fitcoNote);
+        expect(note.compareDocumentPosition(link)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
       });
     },
   );

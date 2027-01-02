@@ -265,6 +265,18 @@ describe("WeekSchedule", () => {
       }
     });
 
+    // The hand-off to Fitco is obvious: "Book on Fitco ↗". The arrow is
+    // drawn, and hidden from screen readers.
+    it("says Book on Fitco with a drawn arrow that screen readers skip", async () => {
+      await renderSchedule();
+      const link = within(rowAt("18:00")).getByRole("link");
+      expect(link.textContent).toContain(labels.book);
+      expect(link.textContent).not.toContain("↗");
+      expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+    });
+
     it("names each Book link after its class, so screen readers can tell them apart", async () => {
       await renderSchedule();
       await pick("Monday, January 11");

@@ -56,6 +56,18 @@ describe("PricingPlans", () => {
     expect(second.getAttribute("target")).toBeNull();
   });
 
+  // The hand-off to Fitco is obvious: "Buy on Fitco ↗". The arrow is drawn,
+  // and hidden from screen readers.
+  it("says Buy on Fitco with a drawn arrow that screen readers skip", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.textContent).toBe(en.pricing.buy);
+      expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+    }
+  });
+
   it("marks only the highlighted pack", () => {
     render(<PricingPlans plans={plans} labels={en.pricing} />);
     cardOf("TEST PACK 2").getByText(en.pricing.highlight);

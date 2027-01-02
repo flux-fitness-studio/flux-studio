@@ -106,9 +106,15 @@ describe("SchedulePage", () => {
         expect(screen.queryByText(/TEST COACH/)).toBeNull();
       });
 
-      it("says that booking opens on Fitco", async () => {
+      // Above the list, at body text size, so it's read before Book.
+      it("says that booking opens on Fitco, above the day picker, at body size", async () => {
         await renderPage(locale);
-        screen.getByText(dict.fitcoNote);
+        const note = screen.getByText(dict.fitcoNote);
+        const picker = screen.getByRole("group", { name: dict.chooseDay });
+        expect(note.compareDocumentPosition(picker)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        expect(note.className).not.toMatch(/text-\[/);
       });
     },
   );
@@ -119,6 +125,17 @@ describe("SchedulePage", () => {
   ] as const)("writes the Fitco note in %s as FLU-143 asks", (locale, note) => {
     expect(dicts[locale].schedule.fitcoNote).toBe(note);
   });
+
+  it.each([
+    ["en", "Book on Fitco", "See the schedule on Fitco"],
+    ["es", "Reserva en Fitco", "Ver los horarios en Fitco"],
+  ] as const)(
+    "names Fitco on the %s Book buttons",
+    (locale, book, seeSchedule) => {
+      expect(dicts[locale].schedule.book).toBe(book);
+      expect(dicts[locale].schedule.seeSchedule).toBe(seeSchedule);
+    },
+  );
 
   describe.each(["en", "es"] as const)(
     "while the timetable isn't published (%s)",
@@ -137,7 +154,10 @@ describe("SchedulePage", () => {
         const link = screen.getByRole("link", { name: dict.seeSchedule });
         expect(link.getAttribute("href")).toBe(fitcoScheduleUrl);
         expect(link.getAttribute("target")).toBeNull();
-        screen.getByText(dict.fitcoNote);
+        const note = screen.getByText(dict.fitcoNote);
+        expect(note.compareDocumentPosition(link)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
       });
 
       it("shows no day picker and doesn't ask Fitco", async () => {
