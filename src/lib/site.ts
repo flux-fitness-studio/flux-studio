@@ -2,13 +2,40 @@
 // - The Fitco booking (schedule) link
 // - The Fitco packages link
 // Bookings and payments happen on Fitco, not on this site.
-// Every link to Fitco must open in a NEW browser tab, never on this page:
-// target="_blank" rel="noopener noreferrer". (rel stops the Fitco tab from
-// controlling the Flux tab.) Button does this automatically; plain links
-// (like the Footer's) need it added.
+// Since 01-02 (FLU-142/143/144) the site's own buttons and menu go to our
+// Schedule and Pricing pages (/en/schedule, /en/pricing), and only those
+// pages link to Fitco, for the booking or purchase itself, in the SAME tab
+// (Button's newTab={false}), so the phone's Back button returns to Flux. The
+// pages say "Booking opens on Fitco." next to those buttons.
+// Fluxbot's chat links (src/lib/chatLinks.ts) still open Fitco directly.
 
 export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
+
+// Where the site's own "book" and "buy" buttons go: our Schedule and Pricing
+// pages. Every button, menu link, the sitemap and the pages' own metadata
+// read them from here (site.test.ts checks nobody writes them out), so if
+// Fitco's official widgets (Web Integrada) later replace a page or a target,
+// it changes in one place.
+export const bookingPaths = {
+  schedule: "/schedule",
+  pricing: "/pricing",
+} as const;
+
+// The same, in one language: bookingLinks("es").schedule is "/es/schedule".
+export function bookingLinks(locale: string) {
+  return {
+    schedule: `/${locale}${bookingPaths.schedule}`,
+    pricing: `/${locale}${bookingPaths.pricing}`,
+  };
+}
+
+// Fitco's public class search, read on the server by src/lib/fitco.ts for this
+// week's coaches (FLU-146). Unofficial and undocumented: it can change or stop
+// without warning, so the schedule page must work without it.
+export const fitcoApiUrl = "https://api.fitcoapp.net";
+// Flux's studio number in Fitco.
+export const fitcoEstablishmentId = 2841;
 
 // The studio's WhatsApp chat, from its phone number (in Sanity, Studio
 // details): "+52 954 127 3792" → https://wa.me/529541273792 (wa.me wants

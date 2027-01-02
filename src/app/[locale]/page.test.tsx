@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
 import es from "@/dictionaries/es.json";
 import { getAbout } from "@/lib/sanity/about";
@@ -8,8 +8,10 @@ import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { getFaq } from "@/lib/sanity/faq";
+import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
-import HomePage from "./page";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
+import HomePage, { generateMetadata } from "./page";
 
 // Fake getAbout, getStudioDetails, getClasses, getClassesPage, getCoaches,
 // getCoachesPage and
@@ -82,14 +84,29 @@ vi.mock("@/lib/sanity/coachesPage", () => ({
     coaches: [],
   })),
 }));
+// The hero's words (FLU-141). null until the entry is published: then the
+// page uses the dictionary's words.
+vi.mock("@/lib/sanity/heroSection", () => ({
+  getHeroSection: vi.fn(async () => ({
+    motto: ["TEST HERO MOTTO 1", "TEST HERO MOTTO 2"],
+    hook: "TEST HERO HOOK",
+    title: "TEST HERO TITLE",
+    body: "TEST HERO BODY",
+    book: "TEST HERO BOOK",
+    prices: "TEST HERO PRICES",
+  })),
+}));
 vi.mock("@/lib/sanity/faq", () => ({
   getFaq: vi.fn(async () => [
     { question: "TEST QUESTION", answer: "TEST ANSWER" },
   ]),
 }));
 // jsdom (the fake browser the tests use) can't play videos, and the Video has
-// its own tests (Video.test.tsx), so here it's a stand-in that shows nothing.
-vi.mock("@/components/sections/Video", () => ({ Video: () => null }));
+// its own tests (Video.test.tsx), so here it's a stand-in that shows only
+// what goes on it (the Hero's motto).
+vi.mock("@/components/sections/Video", () => ({
+  Video: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+}));
 
 // The page is an async Server Component: call it like a function with the
 // URL's params, then render what it returns.
@@ -140,12 +157,39 @@ describe("HomePage", () => {
   });
 
   // getStudioDetails returns null until the entry is published in the Studio.
-  it("leaves out Visit us, but still shows About, when there are no Studio details", async () => {
+  it("leaves out Visit us, but still shows About and the Call to Action, when there are no Studio details", async () => {
     vi.mocked(getStudioDetails).mockResolvedValueOnce(null);
     const { container } = await renderPage("es");
     expect(screen.queryByText(es.about.visitTitle)).toBeNull();
     screen.getByText("TEST ABOUT TITLE");
+    screen.getByText(es.callToAction.title);
     expect(jsonLdIn(container)).not.toHaveProperty("telephone");
+  });
+
+  // The map moved from About to the end of the page (01-02, a web
+  // developer's review): Visit us sits after the FAQ, directly above the
+  // Call to Action line, with nothing between them (the owner's SEO doc:
+  // "Find us", then the closing call to action).
+  it("puts Visit us after the FAQ, directly above the Call to Action", async () => {
+    await renderPage("es");
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    const visit = screen.getByRole("heading", { name: es.about.visitTitle });
+    const callToAction = screen.getByText(es.callToAction.title);
+    expect(faq.compareDocumentPosition(visit)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(visit.compareDocumentPosition(callToAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // One closing area: the same <section> holds both.
+    expect(visit.closest("section")).toBe(callToAction.closest("section"));
+  });
+
+  // Visit us no longer depends on the About entry.
+  it("still shows Visit us when there's no About entry", async () => {
+    vi.mocked(getAbout).mockResolvedValueOnce(null);
+    await renderPage("es");
+    screen.getByRole("heading", { name: es.about.visitTitle });
   });
 
   it("shows the Coaches section from Sanity, in the page's language", async () => {
@@ -317,4 +361,100 @@ describe("HomePage", () => {
       screen.getByRole("heading", { level: 2, name: "TEST COACHES TITLE" });
     });
   });
+
+  // FLU-141: the hook under the video. Its words are editable in Sanity.
+  describe("the hero (FLU-141)", () => {
+    it("shows the hero's words from Sanity, in the page's language", async () => {
+      await renderPage("es");
+      expect(getHeroSection).toHaveBeenCalledWith("es");
+      screen.getByRole("heading", { level: 1, name: "TEST HERO TITLE" });
+      screen.getByText("TEST HERO MOTTO 1");
+      screen.getByText("TEST HERO HOOK");
+      screen.getByText("TEST HERO BODY");
+      screen.getByRole("link", { name: "TEST HERO BOOK" });
+      screen.getByRole("link", { name: "TEST HERO PRICES" });
+    });
+
+    it.each([
+      ["en", en],
+      ["es", es],
+    ] as const)(
+      "uses the dictionary's words on /%s while the Sanity entry isn't published",
+      async (locale, dict) => {
+        vi.mocked(getHeroSection).mockResolvedValueOnce(null);
+        await renderPage(locale);
+        screen.getByRole("heading", { level: 1, name: dict.hero.title });
+        screen.getByText(dict.hero.motto[0]);
+        screen.getByText(dict.hero.hook);
+        screen.getByText(dict.hero.body);
+        expect(
+          screen.getAllByRole("link", { name: dict.hero.book }).length,
+        ).toBeGreaterThan(0);
+      },
+    );
+
+    it("has only one main heading (h1), the hero's", async () => {
+      await renderPage("en");
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    });
+
+    it("sends Book a class to our Schedule page and See prices to our Pricing page", async () => {
+      await renderPage("en");
+      expect(
+        screen
+          .getByRole("link", { name: "TEST HERO BOOK" })
+          .getAttribute("href"),
+      ).toBe("/en/schedule");
+      expect(
+        screen
+          .getByRole("link", { name: "TEST HERO PRICES" })
+          .getAttribute("href"),
+      ).toBe("/en/pricing");
+    });
+
+    it.each(["en", "es"] as const)(
+      "sends the closing band's View schedule and See prices to our own pages (%s)",
+      async (locale) => {
+        await renderPage(locale);
+        const dict = { en, es }[locale].callToAction;
+        const band = screen.getByText(dict.title).parentElement!;
+        expect(
+          within(band)
+            .getByRole("link", { name: dict.schedule })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/schedule`);
+        expect(
+          within(band)
+            .getByRole("link", { name: dict.cta })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/pricing`);
+        for (const link of [fitcoScheduleUrl, fitcoPackagesUrl]) {
+          expect(document.querySelector(`a[href="${link}"]`)).toBeNull();
+        }
+      },
+    );
+
+    it("puts the hero before About", async () => {
+      await renderPage("en");
+      const hero = screen.getByRole("heading", { level: 1 });
+      const about = screen.getByRole("heading", { name: "TEST ABOUT TITLE" });
+      expect(hero.compareDocumentPosition(about)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+  });
+
+  // The Google title matches the keyword h1 (FLU-141).
+  it.each([
+    ["en", en],
+    ["es", es],
+  ] as const)(
+    "gives the /%s page the dictionary's Google title",
+    async (locale, dict) => {
+      const metadata = await generateMetadata({
+        params: Promise.resolve({ locale }),
+      });
+      expect(metadata.title).toBe(dict.meta.title);
+    },
+  );
 });

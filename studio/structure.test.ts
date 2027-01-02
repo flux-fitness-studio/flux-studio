@@ -19,8 +19,9 @@ function actionsFor(schemaType: string) {
 
 describe("document menu actions", () => {
   // A section heading (and the studio details, footer, Privacy, Policies and
-  // Classes, Coaches and Wellness pages) has only one entry, so it can't be copied.
+  // Classes, Coaches, Wellness and Pricing pages, and the weekly schedule) has only one entry, so it can't be copied.
   it.each([
+    "heroSection",
     "aboutSection",
     "studioDetails",
     "classesSection",
@@ -31,6 +32,8 @@ describe("document menu actions", () => {
     "classesPage",
     "coachesPage",
     "wellnessPage",
+    "weeklySchedule",
+    "pricingPage",
   ])("%s has no Duplicate but keeps the others", (schemaType) => {
     expect(actionsFor(schemaType)).toEqual(["publish", "delete"]);
   });

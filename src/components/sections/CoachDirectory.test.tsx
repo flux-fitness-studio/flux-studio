@@ -48,6 +48,7 @@ const classNames = ["Bike & Beats", "Strength & Tempo", "Sculpt & Pulse"];
 function renderDirectory() {
   return render(
     <CoachDirectory
+      scheduleHref="/en/schedule"
       coaches={coaches}
       classNames={classNames}
       labels={labels}
@@ -181,6 +182,7 @@ describe("CoachDirectory", () => {
     ];
     render(
       <CoachDirectory
+        scheduleHref="/en/schedule"
         coaches={twins}
         classNames={classNames}
         labels={labels}
@@ -248,6 +250,7 @@ describe("CoachDirectory", () => {
   it("shows the Head coach label on the head coach's card only, not in the pop-up", async () => {
     render(
       <CoachDirectory
+        scheduleHref="/en/schedule"
         coaches={[{ ...coaches[0], headCoach: true }, ...coaches.slice(1)]}
         classNames={classNames}
         labels={labels}

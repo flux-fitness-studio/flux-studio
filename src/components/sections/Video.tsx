@@ -1,12 +1,19 @@
 "use client";
-// 2. Video: a wide, full-width video of the classes, right after the Hero.
-// - Waits to download until the rest of the page has loaded, so it doesn't slow
-//   down the Hero photo
-// - A still photo (the poster) covers it until it's really playing, then fades out
+// Video: the class video that fills the first screen of the homepage,
+// inside the Hero (FLU-141: it replaced the Hero photo), like BLOK.
+// - Waits to download until the rest of the page has loaded, so the page
+//   itself shows first
+// - A still photo (the poster) covers it until it's really playing, then fades
+//   out. It's the first thing visitors see, so it loads before anything else.
+// - No text on it, and no dark layer over it: only a light fade at the top, so
+//   the Header's white logo and links stay readable over a bright frame
 // - Plays by itself, with no sound, over and over
-// - No title under it (the "We Are Flux" title was removed 12-03; About
-//   follows right after it). Only a tiny pause button in its top-right corner
+// - Only a tiny pause button in its top-right corner, just below the Header
 //   (PauseButton, FLU-71)
+// - children: what goes on it (the Hero's motto), centered on the part of
+//   the screen you see when the page opens
+// - data-hero: the Header stays clear over its top half (useOverHero.ts).
+//   The chat button's pill marker (data-chat-pill) is on the Hero around it.
 // - Doesn't play by itself when the visitor asked for reduced motion, and
 //   stays paused once they pause it, even when it scrolls back into view
 // The video is in public/videos for now and moves to Sanity later, so its
@@ -14,7 +21,13 @@
 // "use client" because waiting and playing only work in the visitor's browser.
 // Tests to write first: Video.test.tsx
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import { PauseButton } from "@/components/ui/PauseButton";
 
@@ -23,6 +36,8 @@ interface VideoProps {
   poster: string;
   // The pause button's labels, from the dictionary. No labels: no button.
   labels?: { pause: string; play: string };
+  // What goes on the video, centered (the Hero's motto).
+  children?: ReactNode;
 }
 
 // Has the visitor asked their device for less motion? Read like Marquee does,
@@ -43,7 +58,7 @@ const getReducedMotion = () => Boolean(reducedMotionQuery()?.matches);
 // The server can't know, so it guesses "no" (the still photo shows anyway).
 const getReducedMotionOnServer = () => false;
 
-export function Video({ src, poster, labels }: VideoProps) {
+export function Video({ src, poster, labels, children }: VideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const reducedMotion = useSyncExternalStore(
@@ -108,15 +123,17 @@ export function Video({ src, poster, labels }: VideoProps) {
     <>
       {/* The video is outside Section, whose side padding and max width would stop
           it from filling the whole width.
-          h-[340px] (phones, almost square) and h-[670px] (desktop), like the BLOK site.
-          Set heights save the space before the video loads, so the page doesn't jump.
+          The whole first screen, with nothing peeking below it (FLU-141).
+          lvh: the tallest the screen gets on phones (browser bars hidden).
+          +120px on phones: some show the page behind their see-through
+          bottom bar, which lvh doesn't count (the old hero photo did the same).
+          A set height saves the space before the video loads, so the page doesn't jump.
           data-dark: tells the chat button to be white over it.
-          data-chat-pill: and to stay a pill, like over the Hero. It shrinks
-          where the video ends and "We Are Flux" starts (FLU-108). */}
+          data-hero: tells the Header to stay clear over its top half. */}
       <div
         data-dark
-        data-chat-pill
-        className="relative h-[340px] w-full overflow-hidden bg-brand-black md:h-[670px]"
+        data-hero
+        className="relative h-[calc(100lvh+120px)] w-full overflow-hidden bg-brand-black md:h-lvh"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.
             muted + playsInline: without them, phones won't play it by itself.
@@ -138,20 +155,43 @@ export function Video({ src, poster, labels }: VideoProps) {
         {/* Our own photo instead of the video's poster setting: browsers drop that one
             as soon as the video starts, before there's a frame to show (a black flash).
             alt="": decoration, like the video.
-            sizes: the video is 16:9, so at 340px tall it's 605px wide (670px: 1192px), with the sides cut off. */}
+            loading + fetchPriority: it's the first thing on the page, so the
+            browser loads it before anything else (Next.js 16 prefers these to
+            the old priority prop).
+            sizes: the video is 16:9 and fills the screen, so on a tall phone
+            it's about 1.78 × its own height wide (100lvh + 120px), with the
+            sides cut off. */}
         <Image
           src={poster}
           alt=""
           fill
-          sizes="(min-width: 768px) max(100vw, 1192px), max(100vw, 605px)"
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 768px) max(100vw, 178lvh), calc(178lvh + 214px)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
+        {/* A light fade at the top only, under the Header (64px phones, 80px
+            desktop), so its white logo and links stay readable. */}
+        <div
+          data-testid="top-fade"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-brand-black/45 to-transparent md:h-40"
+        />
+        {/* What goes on the video, centered on the first screen you see
+            (svh: with the phone's browser bars showing). Above the top
+            fade, below the pause button. */}
+        {children && (
+          <div className="absolute inset-x-0 top-0 flex h-svh items-center justify-center">
+            {children}
+          </div>
+        )}
+        {/* top-16 / md:top-20: just below the fixed Header. */}
         {labels && (
           <PauseButton
             paused={paused}
             onToggle={togglePaused}
             labels={labels}
-            className="absolute top-0 right-0 z-10 text-brand-white"
+            className="absolute top-16 right-0 z-10 text-brand-white md:top-20"
           />
         )}
       </div>

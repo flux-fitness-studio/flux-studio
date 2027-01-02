@@ -1,5 +1,6 @@
 // The Studio's left sidebar, grouped by landing-page section (in page order),
 // so each section's heading sits in the same folder as its content:
+//   Hero    → Top of the homepage (the words under the video, FLU-141)
 //   About   → Section heading, Studio details (phone, address, hours)
 //   Classes → Landing page: classes title and intro; Classes page: title and
 //             intro; The 3 classes (each with a tab per place it shows:
@@ -11,13 +12,16 @@
 //   Privacy → Privacy notice (its own page, /en/privacy)
 //   Policies → Studio policies (its own page, /en/policies)
 //   Wellness → Wellness page (Feral Flow, its own page, /en/wellness)
+//   Schedule → Weekly timetable (its own page, /en/schedule, FLU-145)
+//   Pricing → Packs and prices (its own page, /en/pricing, FLU-144)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
-// The forms that have only one entry: each section's heading, the studio
-// details, the footer, and the Privacy, Policies, Classes, Coaches and
-// Wellness pages.
+// The forms that have only one entry: the hero, each section's heading, the
+// studio details, the footer, the Privacy, Policies, Classes, Coaches,
+// Wellness and Pricing pages, and the weekly schedule.
 export const singleEntries = [
+  "heroSection",
   "aboutSection",
   "studioDetails",
   "classesSection",
@@ -28,6 +32,8 @@ export const singleEntries = [
   "classesPage",
   "coachesPage",
   "wellnessPage",
+  "weeklySchedule",
+  "pricingPage",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -65,6 +71,7 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title("Content")
     .items([
+      folder(S, "Hero", [singleEntry(S, "Top of the homepage", "heroSection")]),
       folder(S, "About", [
         sectionHeading(S, "aboutSection"),
         singleEntry(S, "Studio details", "studioDetails"),
@@ -100,4 +107,8 @@ export const structure: StructureResolver = (S) =>
       folder(S, "Wellness", [
         singleEntry(S, "Wellness page (Feral Flow)", "wellnessPage"),
       ]),
+      folder(S, "Schedule", [
+        singleEntry(S, "Weekly timetable", "weeklySchedule"),
+      ]),
+      folder(S, "Pricing", [singleEntry(S, "Packs and prices", "pricingPage")]),
     ]);

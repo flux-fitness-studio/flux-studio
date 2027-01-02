@@ -29,7 +29,7 @@ import { classSlug } from "@/lib/classSlug";
 import { getDictionary } from "@/lib/i18n";
 import { getClassesPage } from "@/lib/sanity/classesPage";
 import { pageMetadata } from "@/lib/seo";
-import { studio } from "@/lib/site";
+import { bookingLinks, studio } from "@/lib/site";
 
 // params: { locale: "en" | "es" } from the URL. A Promise since Next.js 16.
 type ClassesPageProps = {
@@ -61,8 +61,11 @@ export async function generateMetadata({
 }
 
 export default async function ClassesPage({ params }: ClassesPageProps) {
-  const { dict, content } = await loadPage(params);
+  const { locale, dict, content } = await loadPage(params);
   const text = dict.classesPage;
+  // Our own Schedule and Pricing pages (FLU-142/144): Fitco only opens from
+  // there, for the booking or purchase itself.
+  const { schedule: scheduleHref, pricing: pricesHref } = bookingLinks(locale);
   // The class sections on this page: ClassMatch only shows rows for these.
   const sectionSlugs = content.classes.map((item) => classSlug(item.name));
   // A sand line between sections, inside the 1200px column (the same gutters
@@ -106,6 +109,7 @@ export default async function ClassesPage({ params }: ClassesPageProps) {
           book: text.book,
           minutes: text.minutes,
         }}
+        bookHref={scheduleHref}
       />
       {line}
       <ClassMatch
@@ -113,8 +117,13 @@ export default async function ClassesPage({ params }: ClassesPageProps) {
         rows={text.match.rows}
         pack={text.match.pack}
         sectionSlugs={sectionSlugs}
+        pricesHref={pricesHref}
       />
-      <CallToAction dict={dict.callToAction} />
+      <CallToAction
+        dict={dict.callToAction}
+        scheduleHref={scheduleHref}
+        pricesHref={pricesHref}
+      />
     </main>
   );
 }

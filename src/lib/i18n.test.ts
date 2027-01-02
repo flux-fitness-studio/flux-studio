@@ -188,4 +188,37 @@ describe("i18n", () => {
       },
     );
   });
+
+  // FLU-141: the hook line is the big visual line; the keyword heading is
+  // the h1, and the Google title starts with it.
+  it("has the hook line as the hero's big line", async () => {
+    const en = await getDictionary("en");
+    expect(en?.hero.hook).toBe("Fitness Powered By The Beat.");
+    expect(en?.hero.title).toBe(
+      "Music-Driven Fitness Studio in La Punta, Puerto Escondido",
+    );
+  });
+
+  it.each(["en", "es"])(
+    "starts the %s Google title with the hero's h1",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      expect(dict?.meta.title.startsWith(dict.hero.title)).toBe(true);
+    },
+  );
+
+  // The motto is back on the video (Kanami, 01-02), the same in both.
+  it.each(["en", "es"])("has the motto in the %s hero text", async (locale) => {
+    const dict = await getDictionary(locale);
+    expect(dict?.hero.motto).toEqual(["Échale Mami", "Dale Papi"]);
+  });
+
+  // The See prices button reuses the CTA section's words.
+  it.each(["en", "es"])(
+    "has the same See prices words in the %s hero and CTA",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      expect(dict?.hero.prices).toBe(dict?.callToAction.cta);
+    },
+  );
 });

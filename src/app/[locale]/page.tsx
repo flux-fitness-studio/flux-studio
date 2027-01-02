@@ -1,6 +1,8 @@
 // The landing page (/en and /es). It stacks the sections from
 // src/components/sections/ in this order:
-//   1. Hero  2. Video  3. About  4. Classes  5. Coaches  6. FAQ  7. Call to action
+//   1. Hero (the class video and motto, then the intro)  2. About  3. Classes
+//   4. Coaches  5. FAQ  6. Call to action (Visit us, with the map, at the top
+//   of 6 since 01-02)
 // Keep this file thin: each section's UI lives in its own component.
 // Each section gets its fixed text from the dictionary for the current language,
 // and the owner's content from Sanity (src/lib/sanity/).
@@ -15,7 +17,6 @@ import { Classes } from "@/components/sections/Classes";
 import { Coaches } from "@/components/sections/Coaches";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
-import { Video } from "@/components/sections/Video";
 import { classSlug } from "@/lib/classSlug";
 import { getDictionary } from "@/lib/i18n";
 import { getAbout } from "@/lib/sanity/about";
@@ -24,8 +25,10 @@ import { getClassesPage } from "@/lib/sanity/classesPage";
 import { getCoaches } from "@/lib/sanity/coaches";
 import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { getFaq } from "@/lib/sanity/faq";
+import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
+import { bookingLinks } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -49,18 +52,30 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
+  // The Hero's and closing band's buttons: our own Schedule and Pricing
+  // pages (FLU-142/144), in the same tab. Fitco only opens from there.
+  const { schedule: scheduleHref, pricing: pricesHref } = bookingLinks(locale);
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
-  const [about, details, classes, classesPage, coaches, coachesPage, faq] =
-    await Promise.all([
-      getAbout(locale),
-      getStudioDetails(locale),
-      getClasses(locale),
-      getClassesPage(locale),
-      getCoaches(locale),
-      getCoachesPage(locale),
-      getFaq(locale),
-    ]);
+  const [
+    hero,
+    about,
+    details,
+    classes,
+    classesPage,
+    coaches,
+    coachesPage,
+    faq,
+  ] = await Promise.all([
+    getHeroSection(locale),
+    getAbout(locale),
+    getStudioDetails(locale),
+    getClasses(locale),
+    getClassesPage(locale),
+    getCoaches(locale),
+    getCoachesPage(locale),
+    getFaq(locale),
+  ]);
 
   // The classes with a section on the Classes page (FLU-118): only their
   // cards link there. None while that page isn't published.
@@ -92,21 +107,23 @@ export default async function HomePage({ params }: HomePageProps) {
           __html: toJsonLdHtml(studioJsonLd(locale, dict, details)),
         }}
       />
+      {/* The hero's words from Sanity, or the same words from the
+          dictionary while that isn't published (FLU-141). */}
       <Hero
-        dict={dict.hero}
-        image={{
-          src: "/images/hero-dumbbell-plank.webp",
-          alt: dict.hero.imageAlt,
+        text={hero ?? dict.hero}
+        video={{
+          src: "/videos/landing-class.mp4",
+          poster: "/images/landing-class-poster.webp",
+          labels: {
+            pause: dict.motion.pauseVideo,
+            play: dict.motion.playVideo,
+          },
         }}
+        bookHref={scheduleHref}
+        pricesHref={pricesHref}
       />
-      <Video
-        src="/videos/landing-class.mp4"
-        poster="/images/landing-class-poster.webp"
-        labels={{ pause: dict.motion.pauseVideo, play: dict.motion.playVideo }}
-      />
-      {/* No About entry published yet (null): leave the section out. No
-          Studio details yet: About leaves out Visit us. */}
-      {about && <About dict={dict.about} content={about} details={details} />}
+      {/* No About entry published yet (null): leave the section out. */}
+      {about && <About dict={dict.about} content={about} />}
       {/* No Classes heading published yet (null): leave the section out. */}
       {classes && (
         <Classes
@@ -127,7 +144,14 @@ export default async function HomePage({ params }: HomePageProps) {
         />
       )}
       <Faq dict={dict.faq} items={faq} />
-      <CallToAction dict={dict.callToAction} />
+      {/* Visit us (the map) opens the closing Call to Action. No Studio
+          details published yet (null): the band alone. */}
+      <CallToAction
+        dict={dict.callToAction}
+        scheduleHref={scheduleHref}
+        pricesHref={pricesHref}
+        visitUs={details ? { dict: dict.about, details } : undefined}
+      />
     </main>
   );
 }

@@ -12,7 +12,7 @@ import {
   type CoachProfile,
   type CoachesPageContent,
 } from "@/lib/sanity/coachesPage";
-import { fitcoScheduleUrl, siteUrl, studio } from "@/lib/site";
+import { siteUrl, studio } from "@/lib/site";
 import CoachesPage, { generateMetadata } from "./page";
 
 vi.mock("@/lib/sanity/coachesPage", () => ({ getCoachesPage: vi.fn() }));
@@ -157,15 +157,15 @@ describe("CoachesPage", () => {
     ).toEqual(["TEST EN ALL", "Sculpt & Pulse"]);
   });
 
-  it("ends with 'Found your coach?' and View schedule (Fitco, new tab), after the cards", async () => {
+  it("ends with 'Found your coach?' and View schedule (our Schedule page, same tab), after the cards", async () => {
     await renderPage("en");
     const found = screen.getByText("TEST EN FOUND");
     expect(found.classList.contains("font-heading")).toBe(true);
     expect(found.classList.contains("text-[22px]")).toBe(true);
     expect(found.classList.contains("md:text-[30px]")).toBe(true);
     const schedule = screen.getByRole("link", { name: "TEST EN SCHEDULE" });
-    expect(schedule.getAttribute("href")).toBe(fitcoScheduleUrl);
-    expect(schedule.getAttribute("target")).toBe("_blank");
+    expect(schedule.getAttribute("href")).toBe("/en/schedule");
+    expect(schedule.hasAttribute("target")).toBe(false);
     const list = screen.getByRole("list", { name: "TEST EN LIST" });
     expect(
       list.compareDocumentPosition(found) & Node.DOCUMENT_POSITION_FOLLOWING,

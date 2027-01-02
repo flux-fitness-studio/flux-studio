@@ -53,12 +53,39 @@ describe("Video", () => {
     expect(video?.closest("[data-dark]")).not.toBeNull();
   });
 
-  // FLU-108: the chat button stays a pill over the Hero and the video, and
-  // shrinks where the video ends ("We Are Flux" follows it).
-  it("is marked so the chat button stays a pill over it", () => {
+  // FLU-141: the video is now the top of the page. The Header stays clear
+  // over its top half (useOverHero.ts), then turns white over the hook.
+  it("is marked as the hero, so the Header stays clear over it", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const frame = container.querySelector("video")?.closest("[data-dark]");
-    expect(frame?.hasAttribute("data-chat-pill")).toBe(true);
+    expect(frame?.hasAttribute("data-hero")).toBe(true);
+  });
+
+  // FLU-141: the pill marker is on the whole Hero (video and hook), not
+  // just the video (Hero.test.tsx).
+  it("leaves the chat pill marker to the Hero around it", () => {
+    const { container } = render(<Video src={src} poster={poster} />);
+    const frame = container.querySelector("video")?.closest("[data-dark]");
+    expect(frame?.hasAttribute("data-chat-pill")).toBe(false);
+  });
+
+  // No dark layer over the whole video: only a light fade at the top, so
+  // the white Header stays readable over a bright frame.
+  it("has only a light fade at the top, behind the Header", () => {
+    const { container } = render(<Video src={src} poster={poster} />);
+    const fade = container.querySelector('[data-testid="top-fade"]');
+    expect(fade?.className).toContain("bg-linear-to-b");
+    expect(fade?.className).toContain("top-0");
+    expect(fade?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  // It's the first thing on the page now, so its still photo is what
+  // visitors see first: load it before anything else.
+  it("loads the still photo before other things on the page", () => {
+    const { container } = render(<Video src={src} poster={poster} />);
+    const still = container.querySelector("img");
+    expect(still?.getAttribute("fetchpriority")).toBe("high");
+    expect(still?.getAttribute("loading")).toBe("eager");
   });
 
   it("can play by itself on phones: muted, looping and inline", () => {
@@ -114,15 +141,48 @@ describe("Video", () => {
     expect(still.className).toContain("opacity-0");
   });
 
-  it("is 340px tall on phones and 670px on desktop", () => {
+  // FLU-141: the whole first screen, like BLOK, with nothing peeking below
+  // it on phones. lvh is the screen's height with the phone browser's bars
+  // hidden (the tallest it gets). +120px on phones: some show the page
+  // behind their see-through bottom bar, which lvh doesn't count (the old
+  // hero photo did the same).
+  it("fills the first screen, with nothing peeking below it on phones", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const frame = container.querySelector("video")?.closest("[data-dark]");
-    expect(frame?.className).toContain("h-[340px]");
-    expect(frame?.className).toContain("md:h-[670px]");
+    expect(frame?.className).toContain("h-[calc(100lvh+120px)]");
+    expect(frame?.className).toContain("md:h-lvh");
+    expect(frame?.className).not.toContain("h-svh");
   });
+
+  // What goes on the video (the Hero's motto), centered on the part of the
+  // screen you see when the page opens.
+  it("shows what it's given on the video, centered on the first screen", () => {
+    const { container } = render(
+      <Video src={src} poster={poster}>
+        <p>TEST ON VIDEO</p>
+      </Video>,
+    );
+    const onVideo = screen.getByText("TEST ON VIDEO");
+    expect(onVideo.closest("[data-hero]")).not.toBeNull();
+    const box = onVideo.parentElement;
+    expect(box?.className).toContain("h-svh");
+    expect(box?.className).toContain("items-center");
+    expect(box?.className).toContain("justify-center");
+    expect(container.querySelector("[data-hero]")?.contains(box!)).toBe(true);
+  });
+
   // FLU-71: a tiny pause button in the video's top-right corner. Its label
   // always says what the next tap does (no aria-pressed).
   const labels = { pause: "Pause video", play: "Play video" };
+
+  // The video starts at the top of the page now, under the fixed Header
+  // (64px phones, 80px desktop), so the button sits just below it.
+  it("puts the pause button just below the Header", () => {
+    render(<Video src={src} poster={poster} labels={labels} />);
+    const button = screen.getByRole("button", { name: "Pause video" });
+    expect(button.className).toContain("top-16");
+    expect(button.className).toContain("md:top-20");
+  });
 
   it("has a small Pause video button that pauses it, then Play video plays it again", () => {
     vi.spyOn(document, "readyState", "get").mockReturnValue("complete");

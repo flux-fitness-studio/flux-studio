@@ -7,7 +7,6 @@
 import { describe, expect, it } from "vitest";
 import { render, within } from "@testing-library/react";
 import type { ClassDetail } from "@/lib/sanity/classesPage";
-import { fitcoScheduleUrl } from "@/lib/site";
 import { ClassDetails } from "./ClassDetails";
 
 function fakeClass(
@@ -47,7 +46,9 @@ const labels = {
 const slugs = ["bike-and-beats", "strength-and-tempo", "sculpt-and-pulse"];
 
 function renderDetails() {
-  render(<ClassDetails classes={classes} labels={labels} />);
+  render(
+    <ClassDetails classes={classes} labels={labels} bookHref="/en/schedule" />,
+  );
 }
 
 // The class's own section, found by the id the links point to.
@@ -115,17 +116,16 @@ describe("ClassDetails", () => {
     expect(section.textContent).not.toContain("undefined");
   });
 
-  // Every Book button goes to Fitco's schedule (no per-class Fitco link), in
-  // a new tab like the rest of the site's Fitco links.
-  it("has a Book button per class, to Fitco's schedule in a new tab", () => {
+  // Every Book button goes to our Schedule page (FLU-142), in the same tab:
+  // Fitco only opens from there.
+  it("has a Book button per class, to the Schedule page in the same tab", () => {
     renderDetails();
     for (const [index, item] of classes.entries()) {
       const book = within(sectionOf(slugs[index])).getByRole("link", {
         name: `TEST BOOK ${item.name}`,
       });
-      expect(book.getAttribute("href")).toBe(fitcoScheduleUrl);
-      expect(book.getAttribute("target")).toBe("_blank");
-      expect(book.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(book.getAttribute("href")).toBe("/en/schedule");
+      expect(book.hasAttribute("target")).toBe(false);
     }
   });
 

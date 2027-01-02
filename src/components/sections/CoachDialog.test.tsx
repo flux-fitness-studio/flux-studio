@@ -11,7 +11,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
-import { fitcoScheduleUrl } from "@/lib/site";
 import { CoachDialog } from "./CoachDialog";
 
 const labels = {
@@ -43,7 +42,12 @@ function renderDialog(coach = fakeCoach()) {
   const result = render(
     <>
       <button type="button">TEST BEHIND</button>
-      <CoachDialog coach={coach} labels={labels} onClose={onClose} />
+      <CoachDialog
+        coach={coach}
+        labels={labels}
+        scheduleHref="/en/schedule"
+        onClose={onClose}
+      />
     </>,
   );
   return { onClose, ...result };
@@ -133,8 +137,9 @@ describe("CoachDialog", () => {
       true,
     );
     const schedule = screen.getByRole("link", { name: "TEST SCHEDULE" });
-    expect(schedule.getAttribute("href")).toBe(fitcoScheduleUrl);
-    expect(schedule.getAttribute("target")).toBe("_blank");
+    // Our Schedule page (FLU-142), in the same tab.
+    expect(schedule.getAttribute("href")).toBe("/en/schedule");
+    expect(schedule.hasAttribute("target")).toBe(false);
   });
 
   // Outlined pills looked like the site's buttons and the class filters, so

@@ -38,6 +38,8 @@ type CoachDirectoryProps = {
     schedule: string;
     headCoach: string; // "Head coach", on the head coach's card
   };
+  // The pop-up's View schedule: this language's Schedule page.
+  scheduleHref: string;
 };
 
 // The filter buttons, like Kanami's mock-up: 44px tall, a 2px black outline,
@@ -51,6 +53,7 @@ export function CoachDirectory({
   coaches,
   classNames,
   labels,
+  scheduleHref,
 }: CoachDirectoryProps) {
   // null: All.
   const [filter, setFilter] = useState<string | null>(null);
@@ -175,6 +178,7 @@ export function CoachDirectory({
             close: labels.close,
             schedule: labels.schedule,
           }}
+          scheduleHref={scheduleHref}
           onClose={close}
         />
       )}

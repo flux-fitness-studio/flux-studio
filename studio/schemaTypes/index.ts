@@ -8,12 +8,16 @@ import { coachesPageType } from "./coachesPage";
 import { coachesSectionType } from "./coachesSection";
 import { faqType } from "./faq";
 import { footerType } from "./footer";
+import { heroSectionType } from "./heroSection";
 import { policiesPageType } from "./policiesPage";
+import { pricingPageType } from "./pricingPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
+import { weeklyScheduleType } from "./weeklySchedule";
 import { wellnessPageType } from "./wellnessPage";
 
 export const schemaTypes = [
+  heroSectionType,
   aboutSectionType,
   studioDetailsType,
   classesSectionType,
@@ -27,4 +31,6 @@ export const schemaTypes = [
   classesPageType,
   coachesPageType,
   wellnessPageType,
+  weeklyScheduleType,
+  pricingPageType,
 ];

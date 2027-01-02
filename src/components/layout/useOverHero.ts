@@ -1,5 +1,7 @@
 // useOverHero: is the visitor still in the top half of the Hero?
 // Used by the Header: clear over the top half of the Hero, white after.
+// Since FLU-141 data-hero is on the homepage's class video (Video.tsx), not
+// the whole Hero, so the Header turns white before the hook's white part.
 // (The chat launcher used it too until FLU-108. It now stays a pill over the
 // Hero and the video, a different point, with useOverChatPill.ts.)
 // - Pages without a Hero (no data-hero on the page): false

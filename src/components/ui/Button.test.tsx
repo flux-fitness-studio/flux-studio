@@ -357,6 +357,20 @@ describe("Button", () => {
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
+  // FLU-143: the Pricing page's buy buttons open Fitco in the same tab, so
+  // the Back button returns to Flux.
+  it("opens a link to another website in the same tab with newTab={false}", () => {
+    render(
+      <Button href="https://fitco.example.com" newTab={false}>
+        Buy
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Buy" });
+    expect(link.getAttribute("href")).toBe("https://fitco.example.com");
+    expect(link.getAttribute("target")).toBeNull();
+    expect(link.getAttribute("rel")).toBeNull();
+  });
+
   it("opens links inside the site in the same tab", () => {
     render(<Button href="/en/policies">Studio policies</Button>);
     const link = screen.getByRole("link", { name: "Studio policies" });

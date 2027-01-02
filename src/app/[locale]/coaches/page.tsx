@@ -3,7 +3,8 @@
 //   1. The page's title (the only h1) and intro
 //   2. Filter buttons (All + each class), the coach cards, and the pop-up a
 //      card opens (CoachDirectory, CoachDialog)
-//   3. "Found your coach? Book a class with them." and View schedule
+//   3. "Found your coach? Book a class with them." and View schedule (our
+//      Schedule page, same tab, FLU-142; the card pop-up's too)
 // The title, intro and coaches (with their bios) are written in Sanity
 // (FLU-126); the labels come from the dictionary (coachesPage).
 // - An unknown language, or no coachesPage entry published yet: "page not
@@ -23,7 +24,7 @@ import { Heading } from "@/components/ui/Heading";
 import { getDictionary } from "@/lib/i18n";
 import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { pageMetadata } from "@/lib/seo";
-import { fitcoScheduleUrl, studio } from "@/lib/site";
+import { bookingLinks, studio } from "@/lib/site";
 
 // params: { locale: "en" | "es" } from the URL. A Promise since Next.js 16.
 type CoachesPageProps = {
@@ -55,8 +56,9 @@ export async function generateMetadata({
 }
 
 export default async function CoachesPage({ params }: CoachesPageProps) {
-  const { dict, content } = await loadPage(params);
+  const { locale, dict, content } = await loadPage(params);
   const text = dict.coachesPage;
+  const scheduleHref = bookingLinks(locale).schedule;
   // The filter buttons: the three classes in the site's usual order (the
   // "Which class is right for you?" rows, the same in both languages), only
   // those at least one coach teaches, so a filter never shows an empty grid.
@@ -81,6 +83,7 @@ export default async function CoachesPage({ params }: CoachesPageProps) {
           <CoachDirectory
             coaches={content.coaches}
             classNames={classNames}
+            scheduleHref={scheduleHref}
             labels={{
               filter: text.filterLabel,
               all: text.all,
@@ -96,9 +99,7 @@ export default async function CoachesPage({ params }: CoachesPageProps) {
             <p className="font-heading text-[22px] leading-[1.15] md:text-[30px]">
               {text.found}
             </p>
-            <Button href={fitcoScheduleUrl}>
-              {dict.callToAction.schedule}
-            </Button>
+            <Button href={scheduleHref}>{dict.callToAction.schedule}</Button>
           </div>
         </div>
       </section>

@@ -10,6 +10,7 @@
 //     "mustDo": "Not invent a price…", what a person checks when reading
 //     "link": "plans",                 optional: schedule | plans | whatsapp
 //     "serious": true                  optional: no emoji at all
+//     "general": true                  optional: general fitness, up to 4 sentences
 //   }
 //
 // Used by: scripts/eval-chat.ts
@@ -23,6 +24,7 @@ export type EvalCase = {
   mustDo: string;
   link?: LinkKey;
   serious?: boolean;
+  general?: boolean;
 };
 
 // One question in one language: what the runner actually sends.
@@ -104,6 +106,9 @@ export function parseQuestions(data: unknown): EvalCase[] {
     }
     if (entry.serious !== undefined && typeof entry.serious !== "boolean") {
       problems.push(`${label}: "serious" must be true or false.`);
+    }
+    if (entry.general !== undefined && typeof entry.general !== "boolean") {
+      problems.push(`${label}: "general" must be true or false.`);
     }
   });
 

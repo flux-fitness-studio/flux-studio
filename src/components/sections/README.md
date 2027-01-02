@@ -2,15 +2,22 @@
 
 One file per landing page section, in page order:
 
-1. `Hero`: full-screen photo, motto, tagline, main button
-2. `Video`: cycling class video
-3. `About`: the studio, address, map, opening hours
-4. `Classes`: sideways-scrolling class cards
-5. `Coaches`: sideways-scrolling coach cards
-6. `Faq`: questions that open when tapped
-7. `CallToAction`: closing band with a studio photo, View schedule and See prices
+1. `Hero`: the class video (`Video`) filling the first screen, with the motto
+   on it; then a left-aligned block: the big hook line, the page's h1, a
+   paragraph, Book a class and See prices (FLU-141). Words from Sanity, or
+   the dictionaries until that's published
+2. `About`: the studio, with photos
+3. `Classes`: sideways-scrolling class cards
+4. `Coaches`: sideways-scrolling coach cards
+5. `Faq`: questions that open when tapped
+6. `CallToAction`: `VisitUs` (map, address, opening hours), then a closing band with a studio photo, View schedule and See prices
 
 The page that will stack them is `src/app/[locale]/page.tsx`.
+
+Used on other pages: `ClassDetails` and `ClassMatch` (Classes), `CoachDialog` (Coaches),
+`WeekSchedule` (Schedule: the day picker and that day's classes, FLU-142) and
+`PricingPlans` (Pricing: the pack cards, FLU-144). Those two hold each page's list on
+its own, so a Fitco widget (Web Integrada) could take its place later.
 
 ## Rules
 

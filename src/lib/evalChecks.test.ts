@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { EXAMPLE_ANSWERS, SHORT_ANSWER_EXAMPLE } from "./buildPrompt";
 import {
   countSentences,
   findBannedEmoji,
+  findCopiedPhrase,
   guessLanguage,
   hasEmoji,
   hasLinkCode,
@@ -112,6 +114,7 @@ describe("runChecks", () => {
       "Right language",
       "Has [plans]",
       "No emoji (serious)",
+      "No copied example sentence",
     ]);
     expect(results.every((r) => r.passed)).toBe(true);
   });
@@ -145,11 +148,78 @@ describe("runChecks", () => {
     expect(byName["No emoji (serious)"].passed).toBe(false);
   });
 
+  // Kanami's change (Fluxbot repeats itself): general fitness answers get
+  // up to 4 sentences for a real tip; every other answer keeps 3.
+  it("allows 4 sentences for a general fitness case, and still fails 5", () => {
+    const four = "Eat a banana. Drink water. Skip heavy meals. See you soon.";
+    const five = `${four} Bring a towel.`;
+    const check = (answer: string, general?: boolean) =>
+      runChecks(answer, { language: "en", general })[0];
+    expect(check(four, true)).toMatchObject({
+      name: "4 sentences or fewer",
+      passed: true,
+    });
+    expect(check(five, true)).toMatchObject({
+      passed: false,
+      detail: "5 sentences",
+    });
+    expect(check(four)).toMatchObject({
+      name: "3 sentences or fewer",
+      passed: false,
+    });
+  });
+
+  it("fails an answer that copies an example answer, and names the words", () => {
+    const copied = runChecks(SHORT_ANSWER_EXAMPLE.en.answer, {
+      language: "en",
+    }).at(-1);
+    expect(copied?.name).toBe("No copied example sentence");
+    expect(copied?.passed).toBe(false);
+    expect(copied?.detail).toMatch(/^copies "/);
+  });
+
   it("passes the language check when it can't tell, but asks a person to read", () => {
     const [, , , language] = runChecks("👍", { language: "es" });
     expect(language).toMatchObject({
       passed: true,
       detail: "couldn't tell, please read",
     });
+  });
+});
+
+describe("findCopiedPhrase", () => {
+  const examples = [
+    "Pick a class that sounds fun, go at your own pace and find a time on our [schedule].",
+  ];
+
+  it("finds 6 words in a row from an example, ignoring case and punctuation", () => {
+    expect(
+      findCopiedPhrase(
+        "How exciting! Just GO at your own pace, and find a time today.",
+        examples,
+      ),
+    ).toBe("go at your own pace and");
+  });
+
+  it("lets short common bits through", () => {
+    expect(
+      findCopiedPhrase("Book a spot on our [schedule].", examples),
+    ).toBeNull();
+  });
+
+  it("catches a copied Spanish example too", () => {
+    const spanish = EXAMPLE_ANSWERS.find((answer) =>
+      answer.includes("¡Qué emoción!"),
+    );
+    expect(spanish).toBeDefined();
+    expect(findCopiedPhrase(`Sale. ${spanish}`)).not.toBeNull();
+  });
+
+  it("passes fresh wording", () => {
+    expect(
+      findCopiedPhrase(
+        "Have a light snack like a banana about an hour before, and sip water.",
+      ),
+    ).toBeNull();
   });
 });

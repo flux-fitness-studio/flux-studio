@@ -3,6 +3,38 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2027-01-02: The Fitco hand-off is named on the button; the Header's links move left (FLU-142, FLU-143)
+
+From Kanami's review of the #122 preview.
+
+- **The buttons say where they go:** "Book on Fitco ↗" / "Reserva en Fitco ↗" on `/schedule`, "Buy on Fitco ↗" / "Compra en Fitco ↗" on `/pricing`. No pop-up before leaving. The arrow is drawn (`FitcoArrow`, not the ↗ character, which iPhones show as an emoji) and hidden from screen readers; Book's name still includes the class and time.
+- **The note moves above the list,** at body text size: "Booking opens on Fitco." / "Booking and payment open on Fitco.", so it's read before the buttons. Before, it sat under the list in smaller text.
+- **The schedule shows 7 days from today** (with dates) instead of Monday to Sunday, and today's classes that have started say "In progress" until they end, then "Finished", instead of Book, so a past or running class never looks bookable. The picked day is kept in the address (`?day=2027-01-11`, a date rather than a weekday, so it can't mean two days), so Back from Fitco reopens on it. Coaches are matched on date + start time.
+- **Header, from 1024px, like BLOK:** the logo and the links on the left, only Join Flux and EN/ES on the right. New order: Classes, Schedule, Prices, Coaches, Wellness (when published), in the phone menu too. To fit Spanish at 1024px, the gaps are 32px (logo to links) and 20px (between links); the last link ends 37px before Únete. From 1280px: 56px and 32px.
+
+## 2027-01-02: Our own Schedule and Pricing pages; Fitco only for the booking (FLU-142 to 146)
+
+- **Why:** a site review found every booking button sent people out to Fitco, which felt accidental on phones and was hard to come back from.
+- **Our own `/schedule` and `/pricing` pages,** in Flux's design. The Hero's Book a class, the closing band's View schedule, the Header's Schedule and Join Flux, the Footer, the Classes page's Book buttons and the Coaches page's View schedule go to `/schedule`; every See prices and Prices goes to `/pricing`. They're normal links in the same tab. This replaces the Hero entry's "both buttons open Fitco in a new tab".
+- **Fitco only for the final booking or purchase,** in the **same tab** (`Button`'s `newTab={false}`), so the phone's Back button returns to Flux, with a short note next to it: "Booking opens on Fitco." / "Booking and payment open on Fitco.".
+- **The schedule has two layers:** the weekly timetable in Sanity (`weeklySchedule`, FLU-145), which always works because the classes are the same every week, and this week's coach names from Fitco's unofficial public class search (FLU-146) when it answers. No spots shown. Fitco has no official API; their "Web Integrada" option may replace this later.
+- **The day picker is the same on phones and desktop:** seven day buttons (today first, then the next 6 days), today chosen on the studio's clock, and that day's classes below. Seven desktop columns of 3–4 classes, each with a Book button, would be narrow and busy.
+- **Still linking straight to Fitco:** Fluxbot's chat links (`[schedule]`, `[plans]`), in a new tab. Open question.
+
+## 2027-01-02: The homepage hero is the class video, then the hook (FLU-141)
+
+- **Decision (Kanami, from the mock-up canvas, then two reviews of the PR #120 preview and BLOK's real homepage):** a web-developer friend said the old headline (the motto) wasn't a hook. The hero photo is gone: the top of the homepage is now the class video, filling the first screen, then one left-aligned intro block, like BLOK.
+- **Video: the whole first screen**, with nothing peeking below it on phones: `h-[calc(100lvh+120px)]` on phones, `h-lvh` from 768px. lvh is the screen's height with the browser's bars hidden (the tallest it gets), so there's no gap or peek when they collapse; the +120px covers phones that show the page behind a see-through bottom bar (the old hero photo did the same). No dark layer over the whole video: only a light fade at the top so the Header stays readable.
+- **The motto is back, on the video:** "Échale Mami / Dale Papi", centered on the first screen, as large as the old hero motto (48px phones, 96px desktop; line 2 in sand). It's plain text (`<p lang="es" translate="no">`), not a heading, and has soft shading only behind it (a radial fade) so it's readable on a bright frame.
+- **The visual hook vs the keyword H1.** The intro block, left-aligned in the 1200px column, starts with the huge line "Fitness Powered By The Beat." (a `<p>`: 40px phones, 72px tablets, 96px from 1024px, two lines at most). Under it, smaller (24px / 32px), is the page's only H1, the keyword heading for Google: "Music-Driven Fitness Studio in La Punta, Puerto Escondido". The Google title starts with it ("… | Flux", 64 characters). Charlotte's copy (Nov 23) follows, word for word. The first builds made the keyword line the big H1 (it repeated We are Flux below) and then a centered hook with one button (it looked empty on desktop).
+- **Two buttons in the Hero: Book a class** (the Fitco schedule, primary) **and See prices** (the Fitco packages, secondary), side by side from 768px, stacked full width on phones, like the CTA section. This **replaces** the earlier "no button in the Hero (Join Flux is in the Header)". Reason: a clear first action under the new hook.
+- **Background: white.** The intro block could have had a light tint like BLOK's, but the palette has none: BRAND.md keeps sand backgrounds for the Footer (and the Feral Flow strip), the accent colors are left out on purpose, and `Button`'s hover is sand, so it would vanish on sand. A new off-white would be a brand decision.
+- **Chat with Fluxbot stays the pill over the whole hero** (`data-chat-pill`, FLU-108). The block leaves room under the buttons for it: 88px on phones (56px pill + 16px from the edge + 16px gap), 104px from 768px (the pill is 30px from the edge there). Measured at the end of the hero (the pill's last moment over it), English and Spanish: on phones (375 × 667 to 430 × 932) See prices ends 16px above the pill and Book a class 76px; on 768 × 1024 and 820 × 1180 tablets the buttons are beside the pill (8px apart at the least, English on 768) or 18px above it (Spanish See prices, which wraps under Book a class); from 1024px wide (including 1180 × 820) they're beside it, 170px apart or more. While scrolling down to them, the buttons pass under the pill for a moment.
+- **About doesn't change:** Kanami edits its heading and paragraph in the Studio.
+- **The words are editable in Sanity** (Studio → Hero → Top of the homepage, `heroSection`): the motto lines, the hook, the H1, the paragraph and both buttons, in English and Spanish. Until that entry is published, the page shows the same words from the dictionaries, so it never loses its H1. If the H1 changes in Sanity, change `meta.title` in the dictionaries too.
+- **Spanish is a machine-translated placeholder** (the hook, the H1, the paragraph and the Google title) until a native speaker checks it. It says "instructores", not "coaches" (decided 12-29). The buttons reuse existing Spanish words ("Reserva una clase", "Ver precios").
+- **Fitco:** both buttons open Fitco in a new tab, like every Fitco link today. New tab vs same tab is decided in the Fitco round (FLU-143).
+
 ## 2026-12-30: The Wellness treatments get motion
 
 - **Decision (Kanami, reviewing PR #112):** build the "Wellness with motion" board after all. The FLU-130 ticket said not to build it; this replaces that note.

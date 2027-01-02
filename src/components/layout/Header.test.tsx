@@ -118,20 +118,32 @@ describe("Header", () => {
     );
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
-  // The Fitco links (FLU-107). Fake text, so a label typed straight into the
-  // component can't pass.
+  // Our own Schedule and Pricing pages (FLU-142/144), in the same tab: Fitco
+  // only opens from there, for the booking or purchase itself. Fake text, so
+  // a label typed straight into the component can't pass.
   it.each([
-    ["Schedule", "TEST SCHEDULE", fitcoScheduleUrl],
-    ["Prices", "TEST PRICES", fitcoPackagesUrl],
-    ["Join Flux", "TEST JOIN", fitcoPackagesUrl],
-  ])("%s opens its Fitco page in a new tab", (_name, label, url) => {
+    ["Schedule", "TEST SCHEDULE", "/en/schedule"],
+    ["Prices", "TEST PRICES", "/en/pricing"],
+    ["Join Flux", "TEST JOIN", "/en/schedule"],
+  ])("%s goes to our own page, in the same tab", (_name, label, url) => {
     renderWithFakeLabels();
     const link = screen.getByRole("link", { name: label });
     expect(link.getAttribute("href")).toBe(url);
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.hasAttribute("target")).toBe(false);
   });
-  it("has Classes, Coaches, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+
+  it("sends no link to Fitco", () => {
+    renderWithFakeLabels();
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toBe(fitcoScheduleUrl);
+      expect(link.getAttribute("href")).not.toBe(fitcoPackagesUrl);
+    }
+  });
+  // New order (01-02, like BLOK): Classes, Schedule, Prices, Coaches, then
+  // Wellness when it's published.
+  // The language toggle comes first in the phone menu (01-02), with a thin
+  // line under it, then the pages.
+  it("has the language toggle, then Classes, Schedule, Prices and Coaches in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
     const button = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(button);
@@ -139,13 +151,32 @@ describe("Header", () => {
     const menu = within(button.parentElement as HTMLElement);
     const links = menu.getAllByRole("link").map((link) => link.textContent);
     expect(links).toEqual([
-      "TEST CLASSES",
-      "TEST COACHES",
-      "TEST SCHEDULE",
-      "TEST PRICES",
       "EN",
       "ES",
+      "TEST CLASSES",
+      "TEST SCHEDULE",
+      "TEST PRICES",
+      "TEST COACHES",
     ]);
+  });
+
+  it("puts a thin sand line between the toggle and the pages in the phone menu", async () => {
+    renderWithFakeLabels();
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(button);
+    const menu = within(button.parentElement as HTMLElement);
+    const es = menu.getByRole("link", { name: "ES" });
+    const classes = menu.getByRole("link", { name: "TEST CLASSES" });
+    const line = button.parentElement!.querySelector("[data-menu-divider]")!;
+    expect(line.getAttribute("aria-hidden")).toBe("true");
+    expect(line.className).toContain("h-px");
+    expect(line.className).toContain("bg-brand-sand");
+    expect(es.compareDocumentPosition(line)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(line.compareDocumentPosition(classes)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   // FLU-118: a Classes link to our own Classes page, in the desktop row and
@@ -227,14 +258,18 @@ describe("Header", () => {
       },
     );
 
-    // Schedule and Prices go to Fitco, so they're never the current page.
-    it("never marks Schedule or Prices as the current page", () => {
-      currentPath = "/en/classes";
+    // Schedule and Prices are our own pages now (FLU-142/144).
+    it.each([
+      ["/en/schedule", "TEST SCHEDULE"],
+      ["/en/pricing", "TEST PRICES"],
+    ])("marks only its own link as the current page on %s", (path, name) => {
+      currentPath = path;
       renderIn("en");
-      for (const name of ["TEST SCHEDULE", "TEST PRICES"]) {
-        expect(
-          screen.getByRole("link", { name }).hasAttribute("aria-current"),
-        ).toBe(false);
+      for (const other of ["TEST SCHEDULE", "TEST PRICES"]) {
+        const link = screen.getByRole("link", { name: other });
+        expect(link.getAttribute("aria-current")).toBe(
+          other === name ? "page" : null,
+        );
       }
     });
   });
@@ -279,16 +314,17 @@ describe("Header", () => {
       },
     );
 
-    it("comes right after Classes, before Schedule", () => {
+    it("comes after Schedule and Prices", () => {
       renderIn("en");
       const names = screen
         .getAllByRole("link")
         .map((link) => link.textContent)
         .filter((name) => name?.startsWith("TEST "));
-      expect(names.slice(0, 3)).toEqual([
+      expect(names.slice(0, 4)).toEqual([
         "TEST CLASSES",
-        "TEST COACHES",
         "TEST SCHEDULE",
+        "TEST PRICES",
+        "TEST COACHES",
       ]);
     });
 
@@ -365,7 +401,7 @@ describe("Header", () => {
       },
     );
 
-    it("comes last, after Prices", () => {
+    it("comes last, after Coaches", () => {
       renderIn("en", "TEST WELLNESS");
       const row = screen.getByRole("link", {
         name: "TEST COACHES",
@@ -376,9 +412,9 @@ describe("Header", () => {
           .map((link) => link.textContent),
       ).toEqual([
         "TEST CLASSES",
-        "TEST COACHES",
         "TEST SCHEDULE",
         "TEST PRICES",
+        "TEST COACHES",
         "TEST WELLNESS",
       ]);
     });
@@ -419,21 +455,43 @@ describe("Header", () => {
 
     // With Wellness, the Spanish row only clears the logo at 1024px if
     // things sit a little closer until 1280px (checked in Chrome: 33px).
-    it("puts the links, Join Flux and the toggle a little closer from 1024px to 1279px", () => {
+    it("puts the links a little closer from 1024px to 1279px", () => {
       renderIn("es", "TEST WELLNESS");
       const row = screen.getByRole("link", {
         name: "TEST COACHES",
       }).parentElement!;
-      for (const name of ["gap-6", "xl:gap-8"]) {
+      for (const name of ["gap-5", "xl:gap-8"]) {
         expect(row.classList.contains(name), `links: ${name}`).toBe(true);
       }
-      const right = row.parentElement!;
-      for (const name of ["md:gap-8", "lg:gap-6", "xl:gap-8"]) {
-        expect(right.classList.contains(name), `right side: ${name}`).toBe(
+      const left = row.parentElement!;
+      for (const name of ["gap-8", "xl:gap-14"]) {
+        expect(left.classList.contains(name), `logo to links: ${name}`).toBe(
           true,
         );
       }
     });
+  });
+
+  // Desktop, like BLOK (01-02): the logo, then the links, on the left; only
+  // Join Flux and EN/ES on the right.
+  it("puts the links beside the logo on the left, and Join Flux and the toggle on the right", () => {
+    renderWithFakeLabels();
+    const logo = screen.getByRole("img", { name: "Flux Fitness Studio" });
+    const row = screen.getByRole("link", {
+      name: "TEST COACHES",
+    }).parentElement!;
+    const left = row.parentElement!;
+    expect(left.contains(logo)).toBe(true);
+    const join = screen.getByRole("link", { name: "TEST JOIN" });
+    const toggle = screen.getAllByRole("link", { name: "EN" })[0];
+    expect(left.contains(join)).toBe(false);
+    expect(left.contains(toggle)).toBe(false);
+    const right = join.closest("header > div:last-child")!;
+    expect(right.contains(toggle)).toBe(true);
+    expect(right.contains(row)).toBe(false);
+    expect(
+      logo.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   // FLU-127: the row of links only shows from 1024px (lg:); below that, the

@@ -40,6 +40,21 @@ describe("Heading", () => {
     expect(heading.className).toContain("md:text-heading-3-lg");
     expect(heading.className).not.toContain("text-heading-2");
   });
+  // Card titles (the Pricing page's packs, 01-02): the h3 size at every
+  // width, 24px, the same on a phone and a desktop.
+  it("uses the 24px h3 size at every width when size is card", () => {
+    render(
+      <Heading level={2} size="card">
+        TEST PACK
+      </Heading>,
+    );
+    const heading = screen.getByRole("heading", {
+      level: 2,
+      name: "TEST PACK",
+    });
+    expect(heading.className).toContain("text-heading-3");
+    expect(heading.className).not.toContain("md:text-heading");
+  });
   it("renders its text", () => {
     render(<Heading>Classes</Heading>);
     screen.getByRole("heading", { name: "Classes" });
