@@ -13,6 +13,19 @@
 // - White: sand is kept for the Footer
 // - View schedule is filled (the main action), See prices is outlined
 // Fitco links open in a new browser tab. Button does this for any outside link.
+// - Visit us on top (VisitUs.tsx: the map, address, phone, hours, WhatsApp and
+//   Get directions), when the page passes the Studio details (01-02). A web
+//   developer's review moved the map here from About (the 3rd section), and
+//   the owner's SEO doc ends the page with "Find us" and then the closing
+//   call to action. It's inside this <section>, not a section of its own
+//   between the FAQ and this one, so nothing can end up between the map and
+//   the band. Phones (first): title, map, details, buttons, then the photo
+//   across the screen, then the line and the Fitco buttons; one column, the
+//   order a visitor scrolls. Desktop: Visit us across the 1200px column (map
+//   left, details right), then the band as before. Only 48px between them,
+//   so they read as one closing area. The photo's box and crop are unchanged.
+//   No Studio details (the entry isn't published, or the Classes page, which
+//   doesn't pass them): the band alone, as before.
 // Not Section (ui/Section.tsx): its padding would keep the photo from reaching
 // the edges of the screen on phones, and put space above the photo on desktop.
 // The 1200px column and 40px margins are the same as Section's.
@@ -21,17 +34,21 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
 import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
+import { VisitUs, type VisitUsProps } from "./VisitUs";
 
 interface CallToActionProps {
   dict: Dictionary["callToAction"];
+  // Visit us's text and the Studio details. Leave out for the band alone.
+  visitUs?: VisitUsProps;
 }
 
-export function CallToAction({ dict }: CallToActionProps) {
+export function CallToAction({ dict, visitUs }: CallToActionProps) {
   return (
     // md:pb-section: 48px of white between the photo and the Footer on
     // desktop (FLU-112; 96px was too much, 12-24). Phones need none: the
     // text is last, with its own.
     <section className="bg-brand-white md:px-gutter-lg md:pb-section">
+      {visitUs && <VisitUs {...visitUs} />}
       {/* Phones: the photo, then the text (flex-col). Desktop: two halves of
           the 1200px column, the same width as every other section. */}
       <div className="flex flex-col md:mx-auto md:grid md:max-w-content md:grid-cols-2">
