@@ -257,7 +257,8 @@ describe("Classes", () => {
         button.compareDocumentPosition(frame) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(button.classList.contains("self-start")).toBe(true);
+      // Button takes no className, so a wrapper keeps it at its own width.
+      expect(button.parentElement!.classList.contains("self-start")).toBe(true);
     });
 
     it("keeps the cards' own links to their class sections", () => {
