@@ -11,11 +11,14 @@
 //   later) but the hidden attribute hides them on screen and from screen
 //   readers.
 // - It looks like a drop-down, not the site's Button (Kanami: a pill looks
-//   like it takes you somewhere else). It's one more FAQ row: full width,
-//   bold like the questions, with a chevron in the same 1.5px black circle
-//   as their +. The chevron points down, and turns to point up when open
-//   (200ms; at once with reduced motion). The line above it is the last
-//   question's bottom line.
+//   like it takes you somewhere else), and not like another question:
+//   - the label in Button's text style (bold, 15px, uppercase, wide
+//     letter-spacing), then a white chevron in a solid black circle (the
+//     same size as the questions' outlined +), centered together
+//   - the chevron points down, and turns to point up when open (200ms; at
+//     once with reduced motion)
+//   - the whole row is the tap area, with a sand bottom line like the
+//     questions. The line above it is the last question's bottom line.
 // - The row says whether the list is open (aria-expanded) and which list it
 //   opens (aria-controls). It stays in place, so focus isn't lost.
 // Tests: Faq.test.tsx
@@ -37,19 +40,22 @@ export function FaqShowMore({ children, labels }: FaqShowMoreProps) {
       <div id={listId} hidden={!open}>
         {children}
       </div>
-      {/* Same height, spacing and weight as a question row (min-h-17 is
-          68px, well over the 44px tap target). */}
+      {/* Full width and as tall as a question row (min-h-17 is 68px, well
+          over the 44px tap target). */}
       <button
         type="button"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-17 w-full cursor-pointer items-center justify-between gap-4 border-b border-brand-sand py-3 text-left font-bold md:min-h-20 md:gap-6 md:py-4"
+        className="flex min-h-17 w-full cursor-pointer items-center justify-center gap-3 border-b border-brand-sand py-3 md:min-h-20 md:py-4"
       >
-        <span>{open ? labels.showLess : labels.showMore}</span>
+        {/* Button's text classes (Button.tsx). */}
+        <span className="font-body text-[15px] font-bold uppercase tracking-button">
+          {open ? labels.showLess : labels.showMore}
+        </span>
         <span
           aria-hidden="true"
-          className="flex size-10 flex-none items-center justify-center rounded-full border-[1.5px] border-brand-black md:size-11"
+          className="flex size-10 flex-none items-center justify-center rounded-full bg-brand-black text-brand-white md:size-11"
         >
           <svg
             viewBox="0 0 24 24"

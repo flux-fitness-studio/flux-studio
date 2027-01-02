@@ -75,7 +75,7 @@ describe("Faq show more", () => {
     screen.getByRole("button", { name: "TEST SHOW MORE" });
   });
 
-  it("looks like a drop-down row, not a pill button", () => {
+  it("is a full-width row, not a pill button", () => {
     render(<Faq dict={dict} items={eightItems} />);
     const button = screen.getByRole("button", { name: "TEST SHOW MORE" });
     expect(button.getAttribute("type")).toBe("button");
@@ -93,6 +93,33 @@ describe("Faq show more", () => {
 
     fireEvent.click(button);
     expect(chevron?.getAttribute("class")).toContain("rotate-180");
+  });
+
+  it("has a white chevron in a solid black circle, unlike the questions' +", () => {
+    render(<Faq dict={dict} items={eightItems} />);
+    const button = screen.getByRole("button", { name: "TEST SHOW MORE" });
+    const circle = button.querySelector("svg")?.parentElement;
+    expect(circle?.className).toContain("bg-brand-black");
+    expect(circle?.className).toContain("text-brand-white");
+    // The same size as the questions' circles.
+    expect(circle?.className).toContain("size-10");
+    expect(circle?.className).toContain("md:size-11");
+  });
+
+  it("has a centered label in the site's button-label style", () => {
+    render(<Faq dict={dict} items={eightItems} />);
+    const button = screen.getByRole("button", { name: "TEST SHOW MORE" });
+    expect(button.className).toContain("justify-center");
+    const label = screen.getByText("TEST SHOW MORE");
+    // Button's text classes (Button.tsx).
+    for (const name of [
+      "font-bold",
+      "text-[15px]",
+      "uppercase",
+      "tracking-button",
+    ]) {
+      expect(label.className).toContain(name);
+    }
   });
 
   it("uses the question wording from the dictionaries", () => {
