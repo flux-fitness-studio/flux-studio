@@ -88,7 +88,9 @@
   },
   "faq": {
     "label": "FAQ",
-    "title": "Good to know"
+    "title": "Good to know",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "callToAction": {
     "title": "Visiting Puerto Escondido? Drop-ins welcome.",
