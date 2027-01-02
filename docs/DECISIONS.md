@@ -3,6 +3,15 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2027-01-02: The Fitco hand-off is named on the button; the Header's links move left (FLU-142, FLU-143)
+
+From Kanami's review of the #122 preview.
+
+- **The buttons say where they go:** "Book on Fitco ↗" / "Reserva en Fitco ↗" on `/schedule`, "Buy on Fitco ↗" / "Compra en Fitco ↗" on `/pricing`. No pop-up before leaving. The arrow is drawn (`FitcoArrow`, not the ↗ character, which iPhones show as an emoji) and hidden from screen readers; Book's name still includes the class and time.
+- **The note moves above the list,** at body text size: "Booking opens on Fitco." / "Booking and payment open on Fitco.", so it's read before the buttons. Before, it sat under the list in smaller text.
+- **The schedule shows 7 days from today** (with dates) instead of Monday to Sunday, and today's classes that have started say "Finished" instead of Book, so a past class never looks bookable. Coaches are matched on date + start time.
+- **Header, from 1024px, like BLOK:** the logo and the links on the left, only Join Flux and EN/ES on the right. New order: Classes, Schedule, Prices, Coaches, Wellness (when published), in the phone menu too. To fit Spanish at 1024px, the gaps are 32px (logo to links) and 20px (between links); the last link ends 37px before Únete. From 1280px: 56px and 32px.
+
 ## 2027-01-02: Our own Schedule and Pricing pages; Fitco only for the booking (FLU-142 to 146)
 
 - **Why:** a site review found every booking button sent people out to Fitco, which felt accidental on phones and was hard to come back from.
