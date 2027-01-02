@@ -105,8 +105,8 @@
   },
   "footer": {
     "book": "Book",
-    "bookClass": "Book a class",
-    "packages": "Packages",
+    "schedule": "Schedule",
+    "pricing": "Prices",
     "terms": "Terms and conditions",
     "privacy": "Privacy policy",
     "follow": "Follow us",
@@ -151,5 +151,49 @@
       "saved": "Saved for 90 days",
       "link": "Privacy"
     }
+  },
+  "pricing": {
+    "label": "Prices",
+    "title": "Class packs and memberships",
+    "intro": "Drop in for a single class, save with a class pack, or go unlimited with the Flux Member's Club. Prices in Mexican pesos.",
+    "seoTitle": "Class Packs & Drop-In Classes | Flux Puerto Escondido",
+    "description": "Prices for drop-in classes, class packs and unlimited memberships at Flux Fitness Studio in La Punta, Puerto Escondido.",
+    "currency": "MXN",
+    "buy": "Buy on Fitco",
+    "highlight": "Most popular",
+    "seePrices": "See prices on Fitco",
+    "fitcoNote": "Booking and payment open on Fitco."
+  },
+  "schedule": {
+    "label": "Schedule",
+    "title": "Weekly class schedule",
+    "intro": "The same classes every week. Pick a day to see what's on, then book it on Fitco. Times are La Punta time.",
+    "seoTitle": "Class Schedule in Puerto Escondido | Flux",
+    "description": "The weekly class schedule at Flux Fitness Studio in La Punta, Puerto Escondido: Bike & Beats, Strength & Tempo and Sculpt & Pulse, with this week's coaches.",
+    "chooseDay": "Choose a day",
+    "days": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "daysShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "today": "Today",
+    "classNames": {
+      "bike": "Bike & Beats",
+      "strength": "Strength & Tempo",
+      "sculpt": "Sculpt & Pulse"
+    },
+    "minutes": "min",
+    "with": "with",
+    "book": "Book on Fitco",
+    "inProgress": "In progress",
+    "finished": "Finished",
+    "noClasses": "No classes on this day.",
+    "seeSchedule": "See the schedule on Fitco",
+    "fitcoNote": "Booking opens on Fitco."
   }
 }

@@ -5,8 +5,8 @@
 // - 3 rows pair a goal with a class ("Want to sweat and build stamina?" →
 //   Bike & Beats ↑) and link up to that class's section on this page
 //   (classSlug). Class names are never translated.
-// - The 4th row is for class packs: See prices ↗, to Fitco's plans in a new
-//   tab, like the rest of the site's Fitco links.
+// - The 4th row is for class packs: See prices (a drawn →), to our Pricing page
+//   (pricesHref, FLU-144), in the same tab.
 // A class row only shows when its class has a section on this page
 // (sectionSlugs), so no row links to a missing #anchor. The pack row always
 // shows.
@@ -17,7 +17,7 @@
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
 import { classSlug } from "@/lib/classSlug";
-import { fitcoPackagesUrl } from "@/lib/site";
+import Link from "next/link";
 
 type ClassMatchProps = {
   title: string;
@@ -27,6 +27,8 @@ type ClassMatchProps = {
   pack: { text: string; link: string };
   // The slugs of the class sections on this page (ClassDetails).
   sectionSlugs: string[];
+  // Where See prices goes: this language's Pricing page ("/en/pricing").
+  pricesHref: string;
 };
 
 // Each row: the goal, then its link, with a sand line under it.
@@ -36,6 +38,26 @@ const rowClasses =
 // after:inset-0 makes the whole row (the relative <li>) clickable.
 const linkClasses =
   "inline-flex min-h-11 items-center gap-2 text-label font-bold tracking-label uppercase after:absolute after:inset-0 hover:underline decoration-2 underline-offset-6 md:text-label-lg";
+
+// The "→" after See prices: on to our Pricing page (drawn like UpArrow, so
+// it matches it).
+function RightArrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 // The "↑" after a class name: back up to its section on this page.
 function UpArrow() {
@@ -61,6 +83,7 @@ export function ClassMatch({
   rows,
   pack,
   sectionSlugs,
+  pricesHref,
 }: ClassMatchProps) {
   const shownRows = rows.filter((row) =>
     sectionSlugs.includes(classSlug(row.name)),
@@ -83,15 +106,10 @@ export function ClassMatch({
           ))}
           <li className={rowClasses}>
             <p>{pack.text}</p>
-            <a
-              href={fitcoPackagesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClasses}
-            >
+            <Link href={pricesHref} className={linkClasses}>
               {pack.link}
-              <span aria-hidden="true">↗</span>
-            </a>
+              <RightArrow />
+            </Link>
           </li>
         </ul>
       </div>

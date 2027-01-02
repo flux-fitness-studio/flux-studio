@@ -111,12 +111,11 @@ describe("Classes", () => {
       ).toBeTruthy();
     }
 
-    // Desktop (two columns, unchanged): the slideshow's column (with
-    // "Explore all classes" under it, FLU-128) moves to the first column, on
-    // the left, with the text on the right.
-    const column = frame.parentElement!;
-    expect(column.classList.contains("md:order-first")).toBe(true);
-    const grid = column.parentElement!.classList;
+    // Desktop (two columns, unchanged): the slideshow's square moves to the
+    // first column, on the left, with the text (and "Explore all classes",
+    // 01-02) on the right.
+    expect(frame.classList.contains("md:order-first")).toBe(true);
+    const grid = frame.parentElement!.classList;
     expect(grid.contains("grid-cols-1")).toBe(true);
     expect(grid.contains("md:grid-cols-2")).toBe(true);
   });
@@ -233,7 +232,10 @@ describe("Classes", () => {
       expect(button.classList.contains("rounded-full")).toBe(true);
     });
 
-    it("sits under the carousel, outside it, centred in the carousel's column", () => {
+    // 01-02: nothing else on the site is centred, so the button sits in the
+    // text column, under the intro, on the left at its own width. Phones:
+    // heading, intro, button, then the carousel.
+    it("sits in the text column under the intro, left-aligned, before the carousel", () => {
       render(
         <Classes
           content={content}
@@ -243,15 +245,20 @@ describe("Classes", () => {
         />,
       );
       const frame = document.querySelector("#classes [data-dark]")!;
+      const intro = screen.getByText(content.intro);
       const button = screen.getByRole("link", { name: "TEST EXPLORE ALL" });
       expect(frame.contains(button)).toBe(false);
+      expect(intro.parentElement!.contains(button)).toBe(true);
       expect(
-        frame.compareDocumentPosition(button) &
+        intro.compareDocumentPosition(button) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      const column = frame.parentElement!;
-      expect(column.contains(button)).toBe(true);
-      expect(column.classList.contains("items-center")).toBe(true);
+      expect(
+        button.compareDocumentPosition(frame) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      // Button takes no className, so a wrapper keeps it at its own width.
+      expect(button.parentElement!.classList.contains("self-start")).toBe(true);
     });
 
     it("keeps the cards' own links to their class sections", () => {
@@ -266,12 +273,13 @@ describe("Classes", () => {
       const hrefs = screen
         .getAllByRole("link")
         .map((item) => item.getAttribute("href"));
+      // The button comes first now: it's in the text, before the carousel.
       expect(hrefs).toEqual([
-        "/en/classes#bike-and-beats",
-        "/en/classes#sculpt-and-pulse",
-        "/en/classes#bike-and-beats",
-        "/en/classes#sculpt-and-pulse",
         "/en/classes",
+        "/en/classes#bike-and-beats",
+        "/en/classes#sculpt-and-pulse",
+        "/en/classes#bike-and-beats",
+        "/en/classes#sculpt-and-pulse",
       ]);
     });
 

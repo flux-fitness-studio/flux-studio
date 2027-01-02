@@ -26,6 +26,34 @@ describe("About", () => {
     screen.getByText("TEST INTRO");
   });
 
+  // Sanity's intro can have blank lines between paragraphs (01-02).
+  it("shows each paragraph of the intro as its own <p>, with a gap between them", () => {
+    render(
+      <About
+        dict={en.about}
+        content={{
+          ...content,
+          intro: "TEST ONE.\n\n\nTEST TWO.\n\nTEST THREE.",
+        }}
+      />,
+    );
+    const parts = ["TEST ONE.", "TEST TWO.", "TEST THREE."].map((text) =>
+      screen.getByText(text),
+    );
+    for (const part of parts) expect(part.tagName).toBe("P");
+    const box = parts[0].parentElement!;
+    expect(parts.every((part) => part.parentElement === box)).toBe(true);
+    expect(box.className).toContain("gap-4");
+    expect(box.className).toContain("md:gap-5");
+  });
+
+  it("keeps an intro with no blank lines as one paragraph", () => {
+    render(<About dict={en.about} content={content} />);
+    const intro = screen.getByText("TEST INTRO");
+    expect(intro.tagName).toBe("P");
+    expect(intro.parentElement!.querySelectorAll("p")).toHaveLength(1);
+  });
+
   // Section intros are Title + Intro only (decided 12-03).
   it("doesn't show the small 'About us' label", () => {
     render(<About dict={en.about} content={content} />);

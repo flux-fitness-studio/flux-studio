@@ -28,7 +28,7 @@ import { getFaq } from "@/lib/sanity/faq";
 import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
-import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
+import { bookingLinks } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -52,6 +52,9 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params; // "en" or "es", from the URL
   const dict = await getDictionary(locale); // the text for that language
   if (!dict) notFound(); // /fr → "page not found"
+  // The Hero's and closing band's buttons: our own Schedule and Pricing
+  // pages (FLU-142/144), in the same tab. Fitco only opens from there.
+  const { schedule: scheduleHref, pricing: pricesHref } = bookingLinks(locale);
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
   const [
@@ -116,8 +119,8 @@ export default async function HomePage({ params }: HomePageProps) {
             play: dict.motion.playVideo,
           },
         }}
-        bookHref={fitcoScheduleUrl}
-        pricesHref={fitcoPackagesUrl}
+        bookHref={scheduleHref}
+        pricesHref={pricesHref}
       />
       {/* No About entry published yet (null): leave the section out. */}
       {about && <About dict={dict.about} content={about} />}
@@ -145,6 +148,8 @@ export default async function HomePage({ params }: HomePageProps) {
           details published yet (null): the band alone. */}
       <CallToAction
         dict={dict.callToAction}
+        scheduleHref={scheduleHref}
+        pricesHref={pricesHref}
         visitUs={details ? { dict: dict.about, details } : undefined}
       />
     </main>

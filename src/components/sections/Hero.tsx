@@ -6,8 +6,8 @@
 // - Under it, one left-aligned block in the 1200px content column: the hook
 //   line, huge ("Fitness Powered By The Beat."), then the page's only h1,
 //   smaller: the keyword heading Google reads (the Google title starts with
-//   it). Then a short paragraph and two buttons: Book a class (the Fitco
-//   schedule) and See prices (the Fitco packages), like the CTA section.
+//   it). Then a short paragraph and two buttons: Book a class (our Schedule
+//   page) and See prices (our Pricing page), like the CTA section.
 // - The motto is plain text (a <p>), not a heading, so the keyword h1 stays
 //   the only one. The hook line is a <p> too: it's how it looks, not what
 //   the page is about.
@@ -37,7 +37,8 @@ interface HeroProps {
     poster: string;
     labels?: { pause: string; play: string };
   };
-  // Where the buttons go: the Fitco schedule and packages (src/lib/site.ts).
+  // Where the buttons go: this language's Schedule and Pricing pages
+  // ("/en/schedule", "/en/pricing", FLU-142/144).
   bookHref: string;
   pricesHref: string;
 }

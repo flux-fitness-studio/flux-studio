@@ -3,6 +3,24 @@
 What we decided, why, and what's still open. Newest first.
 Ask the team before changing a decision, then add a new entry instead of editing the old one.
 
+## 2027-01-02: The Fitco hand-off is named on the button; the Header's links move left (FLU-142, FLU-143)
+
+From Kanami's review of the #122 preview.
+
+- **The buttons say where they go:** "Book on Fitco ↗" / "Reserva en Fitco ↗" on `/schedule`, "Buy on Fitco ↗" / "Compra en Fitco ↗" on `/pricing`. No pop-up before leaving. The arrow is drawn (`FitcoArrow`, not the ↗ character, which iPhones show as an emoji) and hidden from screen readers; Book's name still includes the class and time.
+- **The note moves above the list,** at body text size: "Booking opens on Fitco." / "Booking and payment open on Fitco.", so it's read before the buttons. Before, it sat under the list in smaller text.
+- **The schedule shows 7 days from today** (with dates) instead of Monday to Sunday, and today's classes that have started say "In progress" until they end, then "Finished", instead of Book, so a past or running class never looks bookable. The picked day is kept in the address (`?day=2027-01-11`, a date rather than a weekday, so it can't mean two days), so Back from Fitco reopens on it. Coaches are matched on date + start time.
+- **Header, from 1024px, like BLOK:** the logo and the links on the left, only Join Flux and EN/ES on the right. New order: Classes, Schedule, Prices, Coaches, Wellness (when published), in the phone menu too. To fit Spanish at 1024px, the gaps are 32px (logo to links) and 20px (between links); the last link ends 37px before Únete. From 1280px: 56px and 32px.
+
+## 2027-01-02: Our own Schedule and Pricing pages; Fitco only for the booking (FLU-142 to 146)
+
+- **Why:** a site review found every booking button sent people out to Fitco, which felt accidental on phones and was hard to come back from.
+- **Our own `/schedule` and `/pricing` pages,** in Flux's design. The Hero's Book a class, the closing band's View schedule, the Header's Schedule and Join Flux, the Footer, the Classes page's Book buttons and the Coaches page's View schedule go to `/schedule`; every See prices and Prices goes to `/pricing`. They're normal links in the same tab. This replaces the Hero entry's "both buttons open Fitco in a new tab".
+- **Fitco only for the final booking or purchase,** in the **same tab** (`Button`'s `newTab={false}`), so the phone's Back button returns to Flux, with a short note next to it: "Booking opens on Fitco." / "Booking and payment open on Fitco.".
+- **The schedule has two layers:** the weekly timetable in Sanity (`weeklySchedule`, FLU-145), which always works because the classes are the same every week, and this week's coach names from Fitco's unofficial public class search (FLU-146) when it answers. No spots shown. Fitco has no official API; their "Web Integrada" option may replace this later.
+- **The day picker is the same on phones and desktop:** seven day buttons (today first, then the next 6 days), today chosen on the studio's clock, and that day's classes below. Seven desktop columns of 3–4 classes, each with a Book button, would be narrow and busy.
+- **Still linking straight to Fitco:** Fluxbot's chat links (`[schedule]`, `[plans]`), in a new tab. Open question.
+
 ## 2027-01-02: The homepage hero is the class video, then the hook (FLU-141)
 
 - **Decision (Kanami, from the mock-up canvas, then two reviews of the PR #120 preview and BLOK's real homepage):** a web-developer friend said the old headline (the motto) wasn't a hook. The hero photo is gone: the top of the homepage is now the class video, filling the first screen, then one left-aligned intro block, like BLOK.

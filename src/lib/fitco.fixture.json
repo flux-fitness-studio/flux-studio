@@ -1,0 +1,142 @@
+{
+  "msg": "GLOBAL.OK",
+  "title": "GLOBAL.EXITO",
+  "lessons": [
+    {
+      "type": "2",
+      "id": 13455642,
+      "name": "Bike & Beats (Indoor Cycling)",
+      "lessonId": 3347768,
+      "disciplineId": 75223,
+      "disciplineName": "Bike & Beats (Indoor Cycling)",
+      "disciplineColor": "#000000",
+      "dateLesson": "2027-01-04T00:00:00.000Z",
+      "startTime": "07:00:00",
+      "endTime": "07:50:00",
+      "duration": 50,
+      "capacity": 9,
+      "reserves": 0,
+      "lastClass": 0,
+      "classFull": 0,
+      "classInProgress": 0,
+      "instructors": [
+        {
+          "instructorId": 2982771,
+          "instructorName": "Daniel COACH INVITADO",
+          "instructorPhoto": null
+        }
+      ],
+      "reserved": 0,
+      "onWaitingList": 0,
+      "roomId": 12211,
+      "roomType": "0",
+      "days": "[1,0,0,0,0,0,0]",
+      "showOnApp": "1",
+      "untilDate": "2027-01-04T00:00:00.000Z",
+      "status": "0",
+      "disDate": null
+    },
+    {
+      "type": "2",
+      "id": 13455660,
+      "name": "Bike & Beats (Indoor Cycling)",
+      "lessonId": 2869680,
+      "disciplineId": 75223,
+      "disciplineName": "Bike & Beats (Indoor Cycling)",
+      "disciplineColor": "#000000",
+      "dateLesson": "2027-01-04T00:00:00.000Z",
+      "startTime": "10:15:00",
+      "endTime": "11:05:00",
+      "duration": 50,
+      "capacity": 9,
+      "reserves": 1,
+      "lastClass": 0,
+      "classFull": 0,
+      "classInProgress": 0,
+      "instructors": [
+        {
+          "instructorId": 3399797,
+          "instructorName": "Isa  COACH",
+          "instructorPhoto": null
+        }
+      ],
+      "reserved": 0,
+      "onWaitingList": 0,
+      "roomId": 12211,
+      "roomType": "0",
+      "days": "[1,0,0,0,0,0,0]",
+      "showOnApp": "1",
+      "untilDate": "2027-11-01T00:00:00.000Z",
+      "status": "0",
+      "disDate": null
+    },
+    {
+      "type": "2",
+      "id": 13517633,
+      "name": "Bike & Beats (Indoor Cycling)",
+      "lessonId": 2869797,
+      "disciplineId": 75223,
+      "disciplineName": "Bike & Beats (Indoor Cycling)",
+      "disciplineColor": "#000000",
+      "dateLesson": "2027-01-05T00:00:00.000Z",
+      "startTime": "07:00:00",
+      "endTime": "07:50:00",
+      "duration": 50,
+      "capacity": 9,
+      "reserves": 0,
+      "lastClass": 0,
+      "classFull": 0,
+      "classInProgress": 0,
+      "instructors": [
+        {
+          "instructorId": 2888148,
+          "instructorName": "Sofi  COACH ",
+          "instructorPhoto": "https://s3-us-west-2.amazonaws.com/fitco-storage/profiles/profile-2888148QIL0h.png"
+        }
+      ],
+      "reserved": 0,
+      "onWaitingList": 0,
+      "roomId": 12211,
+      "roomType": "0",
+      "days": "[0,1,0,0,0,0,0]",
+      "showOnApp": "1",
+      "untilDate": "2027-11-02T00:00:00.000Z",
+      "status": "0",
+      "disDate": null
+    },
+    {
+      "type": "2",
+      "id": 13688849,
+      "name": "Bike & Beats (Indoor Cycling)",
+      "lessonId": 3347867,
+      "disciplineId": 75223,
+      "disciplineName": "Bike & Beats (Indoor Cycling)",
+      "disciplineColor": "#000000",
+      "dateLesson": "2027-01-10T00:00:00.000Z",
+      "startTime": "10:15:00",
+      "endTime": "11:05:00",
+      "duration": 50,
+      "capacity": 9,
+      "reserves": 1,
+      "lastClass": 0,
+      "classFull": 0,
+      "classInProgress": 0,
+      "instructors": [
+        {
+          "instructorId": 2888230,
+          "instructorName": "Michelle  COACH ",
+          "instructorPhoto": "https://s3-us-west-2.amazonaws.com/fitco-storage/profiles/profile-2888230r3S5a.png"
+        }
+      ],
+      "reserved": 0,
+      "onWaitingList": 0,
+      "roomId": 12211,
+      "roomType": "0",
+      "days": "[0,0,0,0,0,0,1]",
+      "showOnApp": "1",
+      "untilDate": "2027-01-10T00:00:00.000Z",
+      "status": "0",
+      "disDate": null
+    }
+  ]
+}

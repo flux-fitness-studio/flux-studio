@@ -1,5 +1,6 @@
 // 7. Call to action: a closing band for travelers ("Visiting Puerto Escondido?
-// Drop-ins welcome.") with two buttons to Fitco: View schedule and See prices.
+// Drop-ins welcome.") with two buttons: View schedule and See prices, to our
+// own Schedule and Pricing pages (FLU-142/144), in the same tab.
 // Back on the page since FLU-109: the floating "View schedule" button is gone,
 // so this is the last chance to book before the Footer.
 // - A studio photo, so the page doesn't end on text alone after the FAQ (12-21):
@@ -13,7 +14,6 @@
 //     stops before the Footer (FLU-112).
 // - White: sand is kept for the Footer
 // - View schedule is filled (the main action), See prices is outlined
-// Fitco links open in a new browser tab. Button does this for any outside link.
 // - Visit us on top (VisitUs.tsx: the map, address, phone, hours, WhatsApp and
 //   Get directions), when the page passes the Studio details (01-02). A web
 //   developer's review moved the map here from About (the 3rd section), and
@@ -35,16 +35,24 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n";
-import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { VisitUs, type VisitUsProps } from "./VisitUs";
 
 interface CallToActionProps {
   dict: Dictionary["callToAction"];
+  // Where the buttons go: this language's Schedule and Pricing pages
+  // ("/en/schedule", "/en/pricing").
+  scheduleHref: string;
+  pricesHref: string;
   // Visit us's text and the Studio details. Leave out for the band alone.
   visitUs?: VisitUsProps;
 }
 
-export function CallToAction({ dict, visitUs }: CallToActionProps) {
+export function CallToAction({
+  dict,
+  scheduleHref,
+  pricesHref,
+  visitUs,
+}: CallToActionProps) {
   return (
     // md:pb-section: 48px of white between the photo and the Footer on
     // desktop (FLU-112; 96px was too much, 12-24). Phones need none: the
@@ -70,8 +78,8 @@ export function CallToAction({ dict, visitUs }: CallToActionProps) {
               when they don't fit (768px), instead of squeezing their text onto
               two lines. */}
           <div className="grid w-full gap-3 md:flex md:w-auto md:flex-wrap">
-            <Button href={fitcoScheduleUrl}>{dict.schedule}</Button>
-            <Button href={fitcoPackagesUrl} variant="secondary">
+            <Button href={scheduleHref}>{dict.schedule}</Button>
+            <Button href={pricesHref} variant="secondary">
               {dict.cta}
             </Button>
           </div>

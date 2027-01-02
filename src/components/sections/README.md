@@ -14,6 +14,11 @@ One file per landing page section, in page order:
 
 The page that will stack them is `src/app/[locale]/page.tsx`.
 
+Used on other pages: `ClassDetails` and `ClassMatch` (Classes), `CoachDialog` (Coaches),
+`WeekSchedule` (Schedule: the day picker and that day's classes, FLU-142) and
+`PricingPlans` (Pricing: the pack cards, FLU-144). Those two hold each page's list on
+its own, so a Fitco widget (Web Integrada) could take its place later.
+
 ## Rules
 
 - Build sections from `components/ui` (`Section`, `Heading`, `Button`). Don't restyle them by hand.

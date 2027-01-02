@@ -8,11 +8,9 @@
 //   language, like BLOK's. It replaced the motto, which is on the Hero's
 //   video (FLU-141). The owner edits it in Sanity (Studio → Footer, FLU-79); the
 //   layout gets it with getFooter. None published yet: just the logo.
-// - Book: "Book a class" and "Packages" (links to Fitco, from src/lib/site.ts).
-//   Fitco links (booking and payment) must open in a NEW browser tab, never on
-//   this page, so visitors still have the Flux site open when they're done.
-//   These are plain links, not Buttons, so add target="_blank"
-//   rel="noopener noreferrer" to them yourself (Button does it automatically).
+// - Book: Schedule and Prices, our own pages (/en/schedule, /en/pricing,
+//   FLU-142/144), in the same tab like the Header's. Fitco only opens from
+//   those pages, for the booking or purchase itself (FLU-143).
 // - Follow: Instagram (studio.instagramUrl), a round icon button with an
 //   aria-label from the dictionary (footer.instagram).
 // - Bottom line: "© [year] Flux Fitness Studio", then links to the Policies
@@ -32,29 +30,9 @@
 // Tests to write first: Footer.test.tsx
 
 import type { Dictionary } from "@/lib/i18n";
-import { fitcoPackagesUrl, fitcoScheduleUrl, studio } from "@/lib/site";
+import { bookingLinks, studio } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
-
-// The ↗ after the Fitco links, drawn as a thin line in the text's color. Not
-// the ↗ character: phones (iPhones especially) show that as a big grey emoji
-// (FLU-79). Decoration only, so screen readers skip it.
-function ArrowIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M7 17 17 7M8 7h9v9" />
-    </svg>
-  );
-}
 
 type FooterProps = {
   dict: Dictionary["footer"];
@@ -91,27 +69,23 @@ export function Footer({ dict, locale, year, description }: FooterProps) {
 
           {/* Book and Follow, always side by side */}
           <div className="flex gap-16">
-            {/* Book column: Fitco, in a new tab */}
+            {/* Book column: our Schedule and Pricing pages */}
             <div>
               <p className="mb-2 text-label md:text-label-lg tracking-label font-bold uppercase">
                 {dict.book}
               </p>
-              <a
-                href={fitcoScheduleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-1 hover:underline"
+              <Link
+                href={bookingLinks(locale).schedule}
+                className="flex min-h-11 items-center hover:underline"
               >
-                {dict.bookClass} <ArrowIcon />
-              </a>
-              <a
-                href={fitcoPackagesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-1 hover:underline"
+                {dict.schedule}
+              </Link>
+              <Link
+                href={bookingLinks(locale).pricing}
+                className="flex min-h-11 items-center hover:underline"
               >
-                {dict.packages} <ArrowIcon />
-              </a>
+                {dict.pricing}
+              </Link>
             </div>
 
             {/* Follow column: Instagram, an icon with a label for screen readers */}

@@ -130,7 +130,8 @@ function readAnswer(reply: unknown): string | undefined {
 
 // Fluxbot's answer with its link codes ([schedule], [plans], [whatsapp])
 // swapped for labelled links (FLU-115, src/lib/chatLinks.ts). Links open in a
-// new tab, like every Fitco link (src/lib/site.ts). With no WhatsApp link,
+// new tab, so the chat stays open (the rest of the site goes to our own
+// Schedule and Pricing pages instead, src/lib/site.ts). With no WhatsApp link,
 // "WhatsApp" stays plain text.
 function renderAnswer(
   answer: string,

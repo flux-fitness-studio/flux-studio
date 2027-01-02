@@ -16,7 +16,7 @@ import {
   type ClassDetail,
   type ClassesPageContent,
 } from "@/lib/sanity/classesPage";
-import { fitcoPackagesUrl, siteUrl, studio } from "@/lib/site";
+import { siteUrl, studio } from "@/lib/site";
 import ClassesPage, { generateMetadata } from "./page";
 
 vi.mock("@/lib/sanity/classesPage", () => ({ getClassesPage: vi.fn() }));
@@ -192,7 +192,12 @@ describe("ClassesPage", () => {
     expect(
       document.getElementById("sculpt-and-pulse")!.textContent,
     ).not.toContain("TEST EN MIN");
-    screen.getByRole("link", { name: "TEST EN BOOK Bike & Beats" });
+    const book = screen.getByRole("link", {
+      name: "TEST EN BOOK Bike & Beats",
+    });
+    // Our Schedule page (FLU-142), in the same tab.
+    expect(book.getAttribute("href")).toBe("/en/schedule");
+    expect(book.hasAttribute("target")).toBe(false);
   });
 
   it("shows 'Which class is right for you?' (an h3) with its 4 rows from the dictionary", async () => {
@@ -201,8 +206,8 @@ describe("ClassesPage", () => {
     for (const n of [1, 2, 3]) screen.getByText(`TEST ES GOAL ${n}`);
     screen.getByText("TEST ES PACK TEXT");
     const seePrices = screen.getByRole("link", { name: "TEST ES SEE PRICES" });
-    expect(seePrices.getAttribute("href")).toBe(fitcoPackagesUrl);
-    expect(seePrices.getAttribute("target")).toBe("_blank");
+    expect(seePrices.getAttribute("href")).toBe("/es/pricing");
+    expect(seePrices.hasAttribute("target")).toBe(false);
   });
 
   // A row only links to a class section that's on the page: a class left out

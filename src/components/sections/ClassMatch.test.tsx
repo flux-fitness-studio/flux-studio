@@ -10,7 +10,6 @@
 // Fake text only (CONTRIBUTING.md).
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import { fitcoPackagesUrl } from "@/lib/site";
 import { ClassMatch } from "./ClassMatch";
 
 const rows = [
@@ -29,6 +28,7 @@ function renderMatch(sectionSlugs: string[] = allSlugs) {
       rows={rows}
       pack={pack}
       sectionSlugs={sectionSlugs}
+      pricesHref="/en/pricing"
     />,
   );
 }
@@ -67,14 +67,13 @@ describe("ClassMatch", () => {
     ]);
   });
 
-  it("links the class pack row's See prices to Fitco's plans, in a new tab", () => {
+  it("links the class pack row's See prices to the Pricing page, in the same tab", () => {
     renderMatch();
     const seePrices = within(items()[3]).getByRole("link", {
       name: "TEST SEE PRICES",
     });
-    expect(seePrices.getAttribute("href")).toBe(fitcoPackagesUrl);
-    expect(seePrices.getAttribute("target")).toBe("_blank");
-    expect(seePrices.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(seePrices.getAttribute("href")).toBe("/en/pricing");
+    expect(seePrices.hasAttribute("target")).toBe(false);
   });
 
   it("leaves out a class row when that class has no section on the page", () => {

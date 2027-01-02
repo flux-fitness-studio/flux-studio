@@ -2,7 +2,7 @@
 // CoachDialog: the pop-up with one coach's details, on the Coaches page
 // (FLU-127, Kanami's mock-up). Opened by a coach card (CoachDirectory).
 // - Photo, name, "Teaches" with their classes, bio, fun fact (each only if
-//   there is one), and View schedule (Fitco, new tab)
+//   there is one), and View schedule (our Schedule page, same tab, FLU-142)
 // - Desktop: centred, 880px wide, photo on the left (5 parts to 7). Phones: a
 //   sheet near the bottom of the screen, the photo on top in 4:3 (its own
 //   4:3 cut, landscapePhotoUrl, so the face stays in view).
@@ -24,7 +24,6 @@ import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { keepTabInside, makeRestOfPageInert } from "@/lib/inert";
 import type { CoachProfile } from "@/lib/sanity/coachesPage";
-import { fitcoScheduleUrl } from "@/lib/site";
 
 type CoachDialogProps = {
   coach: CoachProfile;
@@ -34,12 +33,19 @@ type CoachDialogProps = {
     close: string;
     schedule: string;
   };
+  // Where View schedule goes: this language's Schedule page ("/en/schedule").
+  scheduleHref: string;
   // Keep the same function between renders (useCallback), or the Escape
   // listener is added again every time.
   onClose: () => void;
 };
 
-export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
+export function CoachDialog({
+  coach,
+  labels,
+  scheduleHref,
+  onClose,
+}: CoachDialogProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   // Names the dialog after the coach (aria-labelledby).
@@ -160,7 +166,7 @@ export function CoachDialog({ coach, labels, onClose }: CoachDialogProps) {
             </p>
           )}
           <div className="self-start">
-            <Button href={fitcoScheduleUrl}>{labels.schedule}</Button>
+            <Button href={scheduleHref}>{labels.schedule}</Button>
           </div>
         </div>
 

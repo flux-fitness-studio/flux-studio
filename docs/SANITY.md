@@ -92,6 +92,66 @@ The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds t
 
 Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
 
+## Weekly timetable (FLU-145): first-time setup
+
+The form `weeklySchedule` (Studio → **Schedule** → **Weekly timetable**) holds Flux's fixed weekly classes: one row per class, with the day, start time (24-hour, studio time), length in minutes, which of the 3 classes, and an optional focus in English and Spanish (like "Upper Body"). The `/schedule` page (FLU-142) reads it with `getWeeklySchedule` (`src/lib/sanity/schedule.ts`), so the page always has something to show even when Fitco doesn't answer. Bookings and spots stay in Fitco: **a change here doesn't change Fitco**, so change both.
+
+Instead of typing 25 rows, import the seed file `studio/seed/weeklySchedule.ndjson`: the timetable read from Fitco on 2027-01-02 (its test, `weeklySchedule.test.ts` next to it, checks it against that list). Do these after the PR is merged, in this order, from the `studio/` folder:
+
+1. **Back up** the dataset first (to the private backups folder, never this repo):
+
+   ```bash
+   npx sanity dataset export production <private-backups-folder>/sanity-YYYY-MM-DD-before-schedule.tar.gz
+   ```
+
+2. **Deploy the Studio**, so the Schedule folder shows up:
+
+   ```bash
+   npm run deploy
+   ```
+
+3. **Import the seed** (it publishes the entry straight away). `--missing` skips it if a `weeklySchedule` entry already exists, so it can't overwrite the owner's edits:
+
+   ```bash
+   npx sanity dataset import seed/weeklySchedule.ndjson production --missing
+   ```
+
+4. **Check** in the Studio: Schedule → Weekly timetable shows 25 rows, like "Monday 07:00 · Bike & Beats". The Spanish focus names are machine-translated placeholders (Tren inferior, Tren superior, Cuerpo completo, Funcional cuerpo completo, Glúteos + core, Hombros + abs, Funcional GAP): a native speaker checks them later.
+
+Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
+
+## Pricing page (FLU-144): first-time setup
+
+The form `pricingPage` (Studio → **Pricing** → **Packs and prices**) holds the Pricing page (`/en/pricing`, `/es/pricing`): a title and intro, then one entry per class pack or membership, with its name, price in pesos, an optional short description and "valid for" line, an optional Fitco buy link, and a **Highlight** switch (a black card with a "Most popular" label). Until its entry is published, the page shows the title and intro from `pricing` in `src/dictionaries/` and a "See prices on Fitco" button, so the code can go live first.
+
+Buying still happens on Fitco, in the same tab (FLU-143). **The prices here are what visitors see, so whenever a price changes on Fitco, change it here too.**
+
+`studio/seed/pricingPage.ndjson` has the first prices, read from the public Fitco plans page (flux.fitcolatam.com/plans) on 2027-01-02. It's a **draft**: nothing shows on the site until it's published. Do these after the PR is merged, in this order, from the `studio/` folder:
+
+1. **Back up** the dataset first (to the private backups folder, never this repo):
+
+   ```bash
+   npx sanity dataset export production <private-backups-folder>/sanity-YYYY-MM-DD-before-pricing.tar.gz
+   ```
+
+2. **Deploy the Studio**, so the Pricing folder shows up:
+
+   ```bash
+   npm run deploy
+   ```
+
+3. **Import the seed** as a draft. `--missing` skips it if a Pricing page entry already exists, so it never overwrites Charlotte's changes:
+
+   ```bash
+   npx sanity dataset import seed/pricingPage.ndjson production --missing
+   ```
+
+4. **Check it with Charlotte** in the Studio (Pricing → Packs and prices): the prices, which packs to show, the Spanish, and which pack (if any) gets **Highlight**. Fitco has **two different 6-month Member's Club plans**: the seed has "Flux Member's Club: 6 months" at $1,700 a month, and leaves out the separate 6-month subscription at $2,500 a month (the same per month as the 1-month Member's Club), for Charlotte to decide. Also left out of the seed on purpose, to add if she wants them: the Flux + Renace and Flux + Marea partner packs, and the Jingle Bell Rock Christmas class. What the "Flux card" (tarjeta Flux) in the 4, 8 and 10-class packs is, she can say in the description.
+5. **Buy links (optional):** on Fitco, open each pack's buy page and paste its address (`https://flux.fitcolatam.com/buy/<id>`, which works signed out) into **Fitco buy link**. Without one, the pack's Buy button opens the Fitco plans page.
+6. **Publish**, then check `/en/pricing` and `/es/pricing`: every pack with its price. Change a price in the Studio, publish, and see it on the site within a few minutes (it's cached for minutes, like the other pages).
+
+Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
+
 ## Rules
 
 - **Datasets are public** on our free plan. Nothing private goes in Sanity.

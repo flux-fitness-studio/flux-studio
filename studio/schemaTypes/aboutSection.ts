@@ -28,7 +28,8 @@ export const aboutSectionType = defineType({
     defineField({
       name: "introEn",
       title: "Intro",
-      description: "A few sentences shown under the title.",
+      description:
+        "A few sentences shown under the title. Leave a blank line between paragraphs.",
       type: "text",
       rows: 4,
       group: "en",
@@ -44,7 +45,8 @@ export const aboutSectionType = defineType({
     defineField({
       name: "introEs",
       title: "Introducción",
-      description: "Unas frases debajo del título.",
+      description:
+        "Unas frases debajo del título. Deja una línea en blanco entre párrafos.",
       type: "text",
       rows: 4,
       group: "es",
