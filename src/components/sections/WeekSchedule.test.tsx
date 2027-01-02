@@ -184,6 +184,73 @@ describe("WeekSchedule", () => {
       ]);
     });
 
+    // 01-02: the picked day is kept in the address (?day=2027-01-11), so
+    // Book on Fitco, then Back, reopens on it. replaceState: a tap adds no
+    // history entry, so Back still leaves the page.
+    describe("the picked day in the address", () => {
+      afterEach(() => window.history.replaceState(null, "", "/"));
+
+      function openAt(url: string) {
+        window.history.replaceState(null, "", url);
+      }
+
+      it("puts the picked day in the address without adding a history entry", async () => {
+        openAt("/en/schedule");
+        await renderSchedule();
+        const entries = window.history.length;
+        await pick("Monday, January 11");
+        expect(window.location.pathname).toBe("/en/schedule");
+        expect(window.location.search).toBe("?day=2027-01-11");
+        await pick("Thursday, January 7");
+        expect(window.location.search).toBe("?day=2027-01-07");
+        expect(window.history.length).toBe(entries);
+      });
+
+      it("keeps the address's other parts", async () => {
+        openAt("/en/schedule?utm_source=test#top");
+        await renderSchedule();
+        await pick("Friday, January 8");
+        const url = new URL(window.location.href);
+        expect(url.searchParams.get("utm_source")).toBe("test");
+        expect(url.searchParams.get("day")).toBe("2027-01-08");
+        expect(url.hash).toBe("#top");
+      });
+
+      it("opens on the day in the address (back from Fitco)", async () => {
+        openAt("/en/schedule?day=2027-01-11");
+        await renderSchedule();
+        expect(selectedDay()).toEqual([
+          screen.getByRole("button", { name: "Monday, January 11" }),
+        ]);
+        screen.getByRole("heading", { level: 2, name: "Monday, January 11" });
+      });
+
+      it("reopens on the picked day after leaving and coming back", async () => {
+        openAt("/en/schedule");
+        const { unmount } = render(schedule());
+        await act(async () => {});
+        await pick("Saturday, January 9");
+        unmount(); // off to Fitco…
+        await renderSchedule(); // …and Back
+        expect(selectedDay()).toEqual([
+          screen.getByRole("button", { name: "Saturday, January 9" }),
+        ]);
+      });
+
+      it.each([
+        ["a past day", "2027-01-05"],
+        ["a day after the 7", "2027-01-13"],
+        ["something that isn't a date", "monday"],
+        ["nothing", ""],
+      ])("opens on today for %s", async (_, day) => {
+        openAt(`/en/schedule?day=${day}`);
+        await renderSchedule();
+        expect(selectedDay()).toEqual([
+          screen.getByRole("button", { name: "Wednesday, January 6" }),
+        ]);
+      });
+    });
+
     // The server builds the page once, before anyone visits, so it can't
     // know today's date: its HTML shows Monday to Sunday, no dates, nothing
     // finished, until the browser starts.
