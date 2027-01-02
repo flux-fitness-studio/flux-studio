@@ -6,7 +6,7 @@ import type { LiveClass } from "../fitco";
 import {
   WEEK_ORDER,
   coachFor,
-  hasStarted,
+  classStatus,
   nextSevenDays,
   studioDate,
   studioTime,
@@ -66,15 +66,24 @@ describe("nextSevenDays", () => {
   });
 });
 
-describe("hasStarted", () => {
-  it("is true from the class's start time on", () => {
-    expect(hasStarted("07:00", "07:00")).toBe(true);
-    expect(hasStarted("07:00", "09:30")).toBe(true);
+// 01-02: a class is In progress from its start until start + its length,
+// then Finished.
+describe("classStatus", () => {
+  it("is upcoming before the start time", () => {
+    expect(classStatus("07:00", 50, "06:59")).toBe("upcoming");
+    expect(classStatus("18:00", 60, "09:00")).toBe("upcoming");
   });
 
-  it("is false before it", () => {
-    expect(hasStarted("07:00", "06:59")).toBe(false);
-    expect(hasStarted("18:00", "09:00")).toBe(false);
+  it("is in progress from the start time until its length is up", () => {
+    expect(classStatus("07:00", 50, "07:00")).toBe("inProgress");
+    expect(classStatus("07:00", 50, "07:49")).toBe("inProgress");
+    expect(classStatus("18:30", 45, "19:14")).toBe("inProgress");
+  });
+
+  it("is finished once its length is up", () => {
+    expect(classStatus("07:00", 50, "07:50")).toBe("finished");
+    expect(classStatus("18:30", 45, "19:15")).toBe("finished");
+    expect(classStatus("07:00", 50, "23:59")).toBe("finished");
   });
 });
 

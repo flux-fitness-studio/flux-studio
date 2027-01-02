@@ -1,7 +1,7 @@
 // WeekSchedule (FLU-142): the /schedule page's day picker and that day's
 // classes. The picker shows 7 days from today (studio time), each with its
-// date. On today, classes that have started are greyed out and say Finished
-// instead of offering Book. The timetable comes from Sanity; this week's
+// date. On today, a class that has started says In progress until its
+// length is up, then Finished, greyed out, instead of offering Book. The timetable comes from Sanity; this week's
 // coaches come from Fitco as a promise, joined on date + start time. No
 // spots are shown. The classes here are fake ones (CONTRIBUTING.md).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -304,6 +304,18 @@ describe("WeekSchedule", () => {
   });
 
   describe("classes that have started (today only)", () => {
+    // Wednesday 08:20: the 08:00 class (50 minutes) is on.
+    it("says In progress, not Book, while today's class is on, a little less grey", async () => {
+      setStudioNow(new Date("2027-01-06T14:20:00Z"));
+      await renderSchedule();
+      const on = rowAt("08:00");
+      within(on).getByText(labels.inProgress);
+      expect(within(on).queryByText(labels.finished)).toBeNull();
+      expect(within(on).queryByRole("link")).toBeNull();
+      expect(within(on).queryByRole("button")).toBeNull();
+      expect(on.className).toContain("text-brand-black/75");
+    });
+
     it("greys out today's started class and says Finished instead of Book", async () => {
       await renderSchedule(); // Wednesday 10:00
       const started = rowAt("08:00");
@@ -328,12 +340,17 @@ describe("WeekSchedule", () => {
       expect(screen.queryByText(labels.finished)).toBeNull();
     });
 
-    it("turns a class Finished when it starts while the page is open", async () => {
+    it("turns a class In progress when it starts, and Finished when it ends, while the page is open", async () => {
       setStudioNow(new Date("2027-01-06T23:59:00Z"), true); // Wed 17:59
       await renderSchedule();
       within(rowAt("18:00")).getByRole("link");
       await act(async () => {
         vi.advanceTimersByTime(60_000); // 18:00
+      });
+      within(rowAt("18:00")).getByText(labels.inProgress);
+      expect(within(rowAt("18:00")).queryByRole("link")).toBeNull();
+      await act(async () => {
+        vi.advanceTimersByTime(50 * 60_000); // 18:50: 50 minutes later
       });
       within(rowAt("18:00")).getByText(labels.finished);
       expect(within(rowAt("18:00")).queryByRole("link")).toBeNull();
@@ -345,6 +362,8 @@ describe("WeekSchedule", () => {
     expect(shown(dayButtons(es.schedule.chooseDay)[0])).toBe("mié 6");
     screen.getByRole("heading", { level: 2, name: "miércoles, 6 de enero" });
     within(rowAt("08:00")).getByText(es.schedule.finished);
+    expect(es.schedule.inProgress).toBe("En curso");
+    expect(en.schedule.inProgress).toBe("In progress");
     screen.getByRole("link", {
       name: `${es.schedule.book} ${es.schedule.classNames.bike} 18:00`,
     });
