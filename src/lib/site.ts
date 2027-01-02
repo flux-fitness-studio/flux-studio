@@ -10,6 +10,13 @@
 export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
 
+// Fitco's public class search, read on the server by src/lib/fitco.ts for this
+// week's coaches (FLU-146). Unofficial and undocumented: it can change or stop
+// without warning, so the schedule page must work without it.
+export const fitcoApiUrl = "https://api.fitcoapp.net";
+// Flux's studio number in Fitco.
+export const fitcoEstablishmentId = 2841;
+
 // The studio's WhatsApp chat, from its phone number (in Sanity, Studio
 // details): "+52 954 127 3792" → https://wa.me/529541273792 (wa.me wants
 // digits only, no "+"). The one place this link is built: About's WhatsApp
