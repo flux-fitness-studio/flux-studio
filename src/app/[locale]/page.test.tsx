@@ -102,8 +102,11 @@ vi.mock("@/lib/sanity/faq", () => ({
   ]),
 }));
 // jsdom (the fake browser the tests use) can't play videos, and the Video has
-// its own tests (Video.test.tsx), so here it's a stand-in that shows nothing.
-vi.mock("@/components/sections/Video", () => ({ Video: () => null }));
+// its own tests (Video.test.tsx), so here it's a stand-in that shows only
+// what goes on it (the Hero's motto).
+vi.mock("@/components/sections/Video", () => ({
+  Video: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+}));
 
 // The page is an async Server Component: call it like a function with the
 // URL's params, then render what it returns.

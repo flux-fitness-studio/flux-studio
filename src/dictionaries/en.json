@@ -14,8 +14,12 @@
     "closeMenu": "Close menu"
   },
   "hero": {
-    "title": "Fitness Powered By The Beat",
+    "motto": ["Échale Mami", "Dale Papi"],
+    "hook": "Fitness Powered By The Beat.",
+    "title": "Music-Driven Fitness Studio in La Punta, Puerto Escondido",
+    "body": "Spin, Pilates and functional training classes where every move is set to the beat. Book your class in seconds and train with coaches who make fitness feel like freedom, not punishment.",
     "book": "Book a class",
+    "prices": "See prices",
     "tagline": "Flux Fitness Studio in Puerto Escondido, Mexico.",
     "imageAlt": "Two people doing dumbbell planks at Flux Fitness Studio"
   },

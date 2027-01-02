@@ -10,6 +10,8 @@
 // - Plays by itself, with no sound, over and over
 // - Only a tiny pause button in its top-right corner, just below the Header
 //   (PauseButton, FLU-71)
+// - children: what goes on it (the Hero's motto), centered on the part of
+//   the screen you see when the page opens
 // - data-hero: the Header stays clear over its top half (useOverHero.ts).
 //   The chat button's pill marker (data-chat-pill) is on the Hero around it.
 // - Doesn't play by itself when the visitor asked for reduced motion, and
@@ -19,7 +21,13 @@
 // "use client" because waiting and playing only work in the visitor's browser.
 // Tests to write first: Video.test.tsx
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import { PauseButton } from "@/components/ui/PauseButton";
 
@@ -28,6 +36,8 @@ interface VideoProps {
   poster: string;
   // The pause button's labels, from the dictionary. No labels: no button.
   labels?: { pause: string; play: string };
+  // What goes on the video, centered (the Hero's motto).
+  children?: ReactNode;
 }
 
 // Has the visitor asked their device for less motion? Read like Marquee does,
@@ -48,7 +58,7 @@ const getReducedMotion = () => Boolean(reducedMotionQuery()?.matches);
 // The server can't know, so it guesses "no" (the still photo shows anyway).
 const getReducedMotionOnServer = () => false;
 
-export function Video({ src, poster, labels }: VideoProps) {
+export function Video({ src, poster, labels, children }: VideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const reducedMotion = useSyncExternalStore(
@@ -113,16 +123,17 @@ export function Video({ src, poster, labels }: VideoProps) {
     <>
       {/* The video is outside Section, whose side padding and max width would stop
           it from filling the whole width.
-          h-svh: the whole first screen, on phones and desktop (FLU-141). svh
-          is the screen's height with the phone browser's bars showing, so it
-          doesn't change when they hide and the page doesn't jump.
+          The whole first screen, with nothing peeking below it (FLU-141).
+          lvh: the tallest the screen gets on phones (browser bars hidden).
+          +120px on phones: some show the page behind their see-through
+          bottom bar, which lvh doesn't count (the old hero photo did the same).
           A set height saves the space before the video loads, so the page doesn't jump.
           data-dark: tells the chat button to be white over it.
           data-hero: tells the Header to stay clear over its top half. */}
       <div
         data-dark
         data-hero
-        className="relative h-svh w-full overflow-hidden bg-brand-black"
+        className="relative h-[calc(100lvh+120px)] w-full overflow-hidden bg-brand-black md:h-lvh"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.
             muted + playsInline: without them, phones won't play it by itself.
@@ -148,15 +159,15 @@ export function Video({ src, poster, labels }: VideoProps) {
             browser loads it before anything else (Next.js 16 prefers these to
             the old priority prop).
             sizes: the video is 16:9 and fills the screen, so on a tall phone
-            screen it's about 1.78 × the screen's height wide, with the sides
-            cut off. */}
+            it's about 1.78 × its own height wide (100lvh + 120px), with the
+            sides cut off. */}
         <Image
           src={poster}
           alt=""
           fill
           loading="eager"
           fetchPriority="high"
-          sizes="max(100vw, 178vh)"
+          sizes="(min-width: 768px) max(100vw, 178lvh), calc(178lvh + 214px)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
         {/* A light fade at the top only, under the Header (64px phones, 80px
@@ -166,6 +177,14 @@ export function Video({ src, poster, labels }: VideoProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-brand-black/45 to-transparent md:h-40"
         />
+        {/* What goes on the video, centered on the first screen you see
+            (svh: with the phone's browser bars showing). Above the top
+            fade, below the pause button. */}
+        {children && (
+          <div className="absolute inset-x-0 top-0 flex h-svh items-center justify-center">
+            {children}
+          </div>
+        )}
         {/* top-16 / md:top-20: just below the fixed Header. */}
         {labels && (
           <PauseButton

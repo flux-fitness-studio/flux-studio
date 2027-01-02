@@ -2,8 +2,9 @@
 
 One file per landing page section, in page order:
 
-1. `Hero`: the class video (`Video`) filling the first screen, then the hook,
-   centered: the page's h1 and Book a class (FLU-141). Words from Sanity, or
+1. `Hero`: the class video (`Video`) filling the first screen, with the motto
+   on it; then a left-aligned block: the big hook line, the page's h1, a
+   paragraph, Book a class and See prices (FLU-141). Words from Sanity, or
    the dictionaries until that's published
 2. `About`: the studio, address, map, opening hours
 3. `Classes`: sideways-scrolling class cards

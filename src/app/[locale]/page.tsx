@@ -1,6 +1,6 @@
 // The landing page (/en and /es). It stacks the sections from
 // src/components/sections/ in this order:
-//   1. Hero (the class video, then the hook)  2. About  3. Classes
+//   1. Hero (the class video and motto, then the intro)  2. About  3. Classes
 //   4. Coaches  5. FAQ  6. Call to action
 // Keep this file thin: each section's UI lives in its own component.
 // Each section gets its fixed text from the dictionary for the current language,
@@ -27,7 +27,7 @@ import { getFaq } from "@/lib/sanity/faq";
 import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
-import { fitcoScheduleUrl } from "@/lib/site";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -116,6 +116,7 @@ export default async function HomePage({ params }: HomePageProps) {
           },
         }}
         bookHref={fitcoScheduleUrl}
+        pricesHref={fitcoPackagesUrl}
       />
       {/* No About entry published yet (null): leave the section out. No
           Studio details yet: About leaves out Visit us. */}

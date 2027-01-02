@@ -40,19 +40,6 @@ describe("Heading", () => {
     expect(heading.className).toContain("md:text-heading-3-lg");
     expect(heading.className).not.toContain("text-heading-2");
   });
-  // FLU-141: the homepage's short hook. Big, but two lines at most: 40px on
-  // phones, 72px on tablets, 96px from 1024px. Still an h1.
-  it("keeps the h1 tag and uses 40px, 72px, then 96px when size is hook", () => {
-    render(
-      <Heading level={1} size="hook">
-        Hook
-      </Heading>,
-    );
-    const heading = screen.getByRole("heading", { level: 1, name: "Hook" });
-    expect(heading.className).toContain("text-heading-2");
-    expect(heading.className).toContain("md:text-heading-1-lg");
-    expect(heading.className).toContain("lg:text-heading-hero-lg");
-  });
   it("renders its text", () => {
     render(<Heading>Classes</Heading>);
     screen.getByRole("heading", { name: "Classes" });
