@@ -36,6 +36,16 @@ function needsBoth(other: string, message: string) {
     });
 }
 
+// One pack at most on the black "Most popular" card (01-02): with two, the
+// page would have two "Most popular" packs.
+export function oneHighlightAtMost(plans: unknown): true | string {
+  if (!Array.isArray(plans)) return true;
+  const highlighted = plans.filter(
+    (plan) => (plan as { highlight?: unknown } | null)?.highlight === true,
+  );
+  return highlighted.length > 1 ? "Only one pack can be highlighted." : true;
+}
+
 export const pricingPageType = defineType({
   name: "pricingPage",
   title: "Pricing page",
@@ -155,7 +165,7 @@ export const pricingPageType = defineType({
               name: "highlight",
               title: "Highlight",
               description:
-                'Shows this pack on a black card with a "Most popular" label. Use it for one pack at most.',
+                'Shows this pack on a black card with a "Most popular" label. Only one pack can have it.',
               type: "boolean",
               initialValue: false,
             }),
@@ -170,7 +180,7 @@ export const pricingPageType = defineType({
           },
         }),
       ],
-      validation: (rule) => rule.required().min(1),
+      validation: (rule) => rule.required().min(1).custom(oneHighlightAtMost),
     }),
   ],
   // How it's named in the Studio.
