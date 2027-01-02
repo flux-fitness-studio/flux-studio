@@ -153,6 +153,7 @@ async function answerOne(
       language,
       link: evalCase.link,
       serious: evalCase.serious,
+      general: evalCase.general,
     });
     return {
       ...base,

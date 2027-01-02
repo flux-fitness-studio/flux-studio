@@ -8,10 +8,18 @@
 //
 // Used by: scripts/eval-chat.ts
 // Tests: evalChecks.test.ts
+import { EXAMPLE_ANSWERS } from "./buildPrompt";
 import { LINK_CODES, type LinkKey } from "./chatLinks";
 
 // Fluxbot's limit (buildPrompt, docs/CHAT_PERSONA.md): never more than 3.
 export const MAX_SENTENCES = 3;
+// General fitness and wellbeing answers may use one more, for a real tip.
+export const MAX_SENTENCES_GENERAL = 4;
+
+// How many words in a row an answer may share with an example answer before
+// it counts as copied. 6 catches "go at your own pace and find a time"
+// but not short, common bits like "on our [schedule]".
+export const COPY_MIN_WORDS = 6;
 
 // The emoji buildPrompt forbids, in English or Mexican Spanish. Keep this list
 // in step with the "Never use emoji that could be inappropriate" rule there.
@@ -40,6 +48,7 @@ export type CheckOptions = {
   language: "en" | "es"; // the page the question was asked on
   link?: LinkKey; // the link code the answer must include
   serious?: boolean; // true: no emoji at all (injury, pregnancy, an upset visitor)
+  general?: boolean; // true: a general fitness question, up to 4 sentences
 };
 
 // Splits after . ! ? or … followed by a space, then keeps only the parts with
@@ -76,6 +85,35 @@ export function hasEmoji(answer: string): boolean {
 // window (chatLinks.ts reads [Schedule] too).
 export function hasLinkCode(answer: string, key: LinkKey): boolean {
   return answer.toLowerCase().includes(LINK_CODES[key]);
+}
+
+// Lowercase words only, with punctuation and ¡¿ taken out. Link codes stay
+// as their word ("[schedule]" → "schedule").
+function words(text: string): string[] {
+  return text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+}
+
+// The first run of COPY_MIN_WORDS words or more that the answer shares with
+// one of the examples, or null. Fluxbot copying the prompt's examples is what
+// made its answers sound the same every time.
+export function findCopiedPhrase(
+  answer: string,
+  examples: string[] = EXAMPLE_ANSWERS,
+  minWords: number = COPY_MIN_WORDS,
+): string | null {
+  const answerWords = words(answer);
+  const examplePhrases = new Set<string>();
+  for (const example of examples) {
+    const exampleWords = words(example);
+    for (let i = 0; i + minWords <= exampleWords.length; i++) {
+      examplePhrases.add(exampleWords.slice(i, i + minWords).join(" "));
+    }
+  }
+  for (let i = 0; i + minWords <= answerWords.length; i++) {
+    const phrase = answerWords.slice(i, i + minWords).join(" ");
+    if (examplePhrases.has(phrase)) return phrase;
+  }
+  return null;
 }
 
 // Short, common words that are clearly one language or the other.
@@ -178,10 +216,11 @@ export function runChecks(
   const results: CheckResult[] = [];
 
   const sentences = countSentences(answer);
+  const maxSentences = options.general ? MAX_SENTENCES_GENERAL : MAX_SENTENCES;
   results.push({
-    name: `${MAX_SENTENCES} sentences or fewer`,
-    passed: sentences <= MAX_SENTENCES,
-    detail: sentences > MAX_SENTENCES ? `${sentences} sentences` : undefined,
+    name: `${maxSentences} sentences or fewer`,
+    passed: sentences <= maxSentences,
+    detail: sentences > maxSentences ? `${sentences} sentences` : undefined,
   });
 
   results.push({
@@ -222,6 +261,13 @@ export function runChecks(
       passed: !hasEmoji(answer),
     });
   }
+
+  const copied = findCopiedPhrase(answer);
+  results.push({
+    name: "No copied example sentence",
+    passed: copied === null,
+    detail: copied ? `copies "${copied}"` : undefined,
+  });
 
   return results;
 }

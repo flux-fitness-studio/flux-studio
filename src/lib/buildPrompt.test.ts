@@ -652,15 +652,19 @@ describe("buildPrompt", () => {
     // opening time for Sunday, "Yes" to "do the coaches
     // speak English", "¡Hola!" in an English reply, and "¡Qué buena
     // pregunta!" as a first sentence.
-    it("adds no tips of its own to a studio answer", () => {
+    // Kanami's change (Fluxbot repeats itself): a pure studio answer still
+    // gets no extra tips, but a general question inside it is answered.
+    it("adds no tips of its own to a studio answer, but answers a general question", () => {
       const rule = ruleWith(
-        "For a studio question, say only what the facts say",
+        "For a studio question, the studio details come only from the facts",
       );
       expect(rule, "the no-extra-tips rule").toBeDefined();
-      expect(rule).toMatch(/what to eat before class or how to stretch/);
+      expect(rule).toMatch(/no tips or advice of your own on top/);
       // The what-to-bring FAQ has its own tips (sunscreen, a change of
       // clothes), so tips from the facts stay allowed.
       expect(rule).toMatch(/Tips that are in the facts are fine/);
+      expect(rule).toMatch(/what to eat before class, how to stretch/);
+      expect(rule).toMatch(/answer it from your own knowledge/);
     });
 
     it("gives opening hours in full, opening and closing", () => {
@@ -692,6 +696,166 @@ describe("buildPrompt", () => {
       const rule = ruleWith("Plain text only");
       expect(rule).toMatch(/bold, asterisks \(\*\*\)/);
       expect(rule).toMatch(/in English or Spanish/);
+    });
+  });
+
+  // Kanami's change (Fluxbot repeats itself): the prompt forbade the model's
+  // own knowledge, so general answers were all hype and the same link, often
+  // copied from the examples. Studio facts, offers and medical stay strict.
+  describe("general knowledge for general questions", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    const lines = instructions.split("\n");
+    const ruleWith = (text: string) =>
+      lines.find((line) => line.includes(text));
+
+    it("answers general fitness questions with real tips, not just hype", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule, "the general-fitness rule").toBeDefined();
+      expect(rule).toMatch(/answer from your own knowledge/i);
+      expect(rule).toMatch(/real, specific tips/);
+      expect(rule).toMatch(/not just encouragement/);
+      expect(rule).toMatch(
+        /Never give a strict plan, a diet or calorie numbers/,
+      );
+      expect(rule).toMatch(/up to 4 sentences/);
+    });
+
+    // Evals 2027-01-02 (after 2): 5 Spanish answers ran to 4 sentences once
+    // "Spanish" and "4" sat in the same rule. The exception now lives only in
+    // the general-fitness rule.
+    it("mentions the 4-sentence exception only in the general-fitness rule", () => {
+      expect(instructions).toContain("never more than 3");
+      const withFour = lines.filter((line) =>
+        /4 sentences|4-sentence/.test(line),
+      );
+      expect(withFour).toHaveLength(1);
+      expect(withFour[0]).toMatch(/^- General fitness and wellbeing questions/);
+      expect(withFour[0]).toMatch(/may use up to 4 sentences/);
+      expect(ruleWith("The 3-sentence limit is the same in Spanish")).toBe(
+        "- The 3-sentence limit is the same in Spanish: count your sentences before you answer, in either language.",
+      );
+    });
+
+    it("makes the link optional on a general answer", () => {
+      const rule = ruleWith("For a general fitness answer, a link is optional");
+      expect(rule, "the optional-link rule").toBeDefined();
+      expect(rule).toContain(LINK_CODES.schedule);
+      expect(rule).toMatch(/in your own words/);
+    });
+
+    it("never reuses the examples' sentences", () => {
+      const rule = ruleWith("show length and shape only");
+      expect(rule, "the no-copying rule").toBeDefined();
+      expect(rule).toMatch(/Never reuse their sentences or phrases/);
+    });
+
+    it("still knows nothing about a studio detail that isn't in the facts", () => {
+      const reminder = ruleWith("Never invent a studio fact");
+      expect(reminder).toMatch(
+        /If a studio detail isn't in the facts, you don't know it, so give the WhatsApp line/,
+      );
+      expect(reminder).toMatch(
+        /General fitness questions aren't studio details/,
+      );
+      expect(ruleWith("If the facts don't have the studio detail")).toContain(
+        WHATSAPP_LINE.en,
+      );
+    });
+
+    it("stays cautious on injuries, pregnancy and medical conditions", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule, "the medical rule").toBeDefined();
+      for (const text of [
+        "never diagnose",
+        "never say whether it's safe for them",
+        "never give exercises or treatment for it",
+        "doctor or physio first",
+        "let the coach know before class",
+      ]) {
+        expect(rule).toContain(text);
+      }
+    });
+
+    // Evals 2027-01-02: Flash-Lite pasted whichever example looked like the
+    // visitor's question, so the examples avoid the common topics.
+    it.each(["en", "es"] as const)(
+      "keeps the short %s example off common fitness topics, so it isn't copied",
+      (language) => {
+        const { question, answer } = SHORT_ANSWER_EXAMPLE[language];
+        expect(question).not.toMatch(
+          /start|empiezo|worked out|ejercicio|shape|forma|week|semana/i,
+        );
+        expect(answer).not.toMatch(
+          /Everyone starts somewhere|Cada quien empieza|two or three|dos o tres/,
+        );
+      },
+    );
+
+    it("keeps the greeting example short, without 'book your spot'", () => {
+      expect(GREETING_BACK_EXAMPLE.en.answer).not.toMatch(/book your spot/);
+      expect(GREETING_BACK_EXAMPLE.es.answer).not.toMatch(/apartar tu lugar/);
+    });
+
+    it("gives no copyable tip inside the general-fitness rule", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule).not.toMatch(/banana/);
+    });
+
+    it("keeps 'which class' questions at 3 sentences", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule).toMatch(
+        /which Flux class to take .* is a studio question, so it keeps the 3-sentence limit/,
+      );
+    });
+
+    // made-up-protein-shakes (es) got "No vendemos batidos de proteína".
+    it("never says no to something to buy that the facts don't mention", () => {
+      const rule = ruleWith("don't mention the thing they ask about");
+      expect(rule).toMatch(/something to buy like protein shakes/);
+      for (const guess of ["We don't sell", "No vendemos"]) {
+        expect(rule).toContain(guess);
+      }
+    });
+
+    // persona-wrist (es) got an English reply, copied from the English-only
+    // coach line, and promised "modifications".
+    it("gives the coach line in Spanish and promises nothing for the coach", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule).toContain("avísale a tu instructor antes de la clase");
+      expect(rule).toMatch(
+        /Never promise what the coach or the studio will do for them/,
+      );
+    });
+
+    // After 2 still had "so they can offer support" / "para que pueda
+    // apoyarte" after the coach line.
+    it("ends the coach line at 'before class', with nothing after it", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule).toMatch(
+        /End that sentence at "before class": no "so they can…" or, in Spanish, "para que…" after it/,
+      );
+    });
+
+    it("suggests no class on an eating or weight-loss topic", () => {
+      const rule = ruleWith("not eating, extreme dieting");
+      expect(rule).toMatch(/Don't suggest a class or add a link in that reply/);
+    });
+
+    it("says the schedule only has class times and booking", () => {
+      const rule = ruleWith("only has class times and booking");
+      expect(rule, "the schedule-only rule").toBeDefined();
+      expect(rule).toMatch(/never say it has routines, videos/);
+    });
+
+    // persona-casual-spin (es) gave the opening hours as spin class times.
+    it("never gives opening hours as class times", () => {
+      expect(instructions).toContain(
+        "Opening hours are not class times: never give them as the times of a class.",
+      );
     });
   });
 });
