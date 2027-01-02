@@ -1,24 +1,20 @@
 // 1. Hero: the top of the homepage (FLU-141, like the BLOK site): the class
-// video first, then the hook on white.
-// - Video: full width, 260px tall on phones and 480px on desktop, with no
-//   text on it (Video.tsx)
-// - Under it, the hook: a small line, the page's main heading (the only h1,
-//   with the search words Google reads), one line about the studio, and one
-//   button, Book a class, to the Fitco schedule. On desktop the heading is on
-//   the left and the line and the button on the right, starting level with
-//   the heading. Top, not bottom: a longer heading (the Spanish one takes
-//   four lines) would otherwise push the button down into the chat pill's
-//   corner. Columns 3:2 up to 1280px wide, then even (xl:grid-cols-2), which
-//   moves the button left, clear of the pill on 1280-1920px screens.
+// video fills the first screen, then the hook on white.
+// - Video: the whole first screen on phones and desktop, with no text on it
+//   (Video.tsx)
+// - Under it, one centered column: the page's main heading (the only h1), a
+//   short hook, and right under it one button, Book a class, to the Fitco
+//   schedule. No small line or class line: We are Flux, right below, says
+//   what the studio is. The search words stay in the Google title
+//   (meta.title in the dictionaries).
 // - The words come from Sanity (Studio → Hero), or from the dictionaries
 //   while that isn't published (page.tsx decides which).
-// - The motto "Échale Mami Dale Papi" left the hero (Kanami, 01-02).
 // - data-chat-pill: the chat button stays the "Chat with Fluxbot" pill over
 //   the whole hero, video and words (FLU-108). It's the second action, so
 //   there's only one button here.
-// - pb-[88px] on phones: the chat pill (56px tall, 16px from the bottom of
-//   the screen) plus a 16px gap, so it never covers Book a class at the end
-//   of the hero.
+// - pb-[88px] / md:pb-[104px]: the chat pill (56px tall, 16px from the
+//   bottom of the screen on phones, 30px from 768px) plus a 16px gap, so at
+//   the end of the hero the pill never covers the centered button.
 // Tests to write first: Hero.test.tsx
 
 import { Button } from "@/components/ui/Button";
@@ -44,26 +40,16 @@ export function Hero({ text, video, bookHref }: HeroProps) {
   return (
     <section data-chat-pill className="bg-brand-white text-brand-black">
       <Video src={video.src} poster={video.poster} labels={video.labels} />
-      <div className="px-gutter pt-8 pb-[88px] md:px-gutter-lg md:pt-14 md:pb-section-lg">
-        <div className="mx-auto grid max-w-content gap-3.5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start md:gap-16 xl:grid-cols-2 xl:gap-12">
-          <div className="flex flex-col gap-3.5 md:gap-5">
-            <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
-              {text.eyebrow}
-            </p>
-            {/* size="long": 40px on phones, 72px on desktop. */}
-            <Heading level={1} size="long">
-              {text.title}
-            </Heading>
-          </div>
-          {/* items-start: the button keeps its own width instead of
-              stretching across the column. md:pt-10: level with the heading,
-              under the small line. */}
-          <div className="flex flex-col items-start gap-6 md:pt-10">
-            <p>{text.body}</p>
-            <Button href={bookHref} size="large">
-              {text.book}
-            </Button>
-          </div>
+      <div className="px-gutter pt-section pb-[88px] md:px-gutter-lg md:pt-section-lg md:pb-[104px]">
+        {/* size="hook": 40px phones, 72px tablets, 96px from 1024px, so
+            the hook is two lines at most. */}
+        <div className="mx-auto flex max-w-content flex-col items-center gap-8 text-center md:gap-10">
+          <Heading level={1} size="hook">
+            {text.title}
+          </Heading>
+          <Button href={bookHref} size="large">
+            {text.book}
+          </Button>
         </div>
       </div>
     </section>

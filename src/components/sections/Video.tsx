@@ -1,6 +1,6 @@
 "use client";
-// Video: the wide, full-width class video at the very top of the homepage,
-// inside the Hero (FLU-141: it replaced the Hero photo).
+// Video: the class video that fills the first screen of the homepage,
+// inside the Hero (FLU-141: it replaced the Hero photo), like BLOK.
 // - Waits to download until the rest of the page has loaded, so the page
 //   itself shows first
 // - A still photo (the poster) covers it until it's really playing, then fades
@@ -113,16 +113,16 @@ export function Video({ src, poster, labels }: VideoProps) {
     <>
       {/* The video is outside Section, whose side padding and max width would stop
           it from filling the whole width.
-          h-[260px] (phones) and h-[480px] (desktop): short enough that the
-          hook and Book a class show on the first screen, 16px above the chat
-          pill on a 375 × 812 phone (FLU-141).
-          Set heights save the space before the video loads, so the page doesn't jump.
+          h-svh: the whole first screen, on phones and desktop (FLU-141). svh
+          is the screen's height with the phone browser's bars showing, so it
+          doesn't change when they hide and the page doesn't jump.
+          A set height saves the space before the video loads, so the page doesn't jump.
           data-dark: tells the chat button to be white over it.
           data-hero: tells the Header to stay clear over its top half. */}
       <div
         data-dark
         data-hero
-        className="relative h-[260px] w-full overflow-hidden bg-brand-black md:h-[480px]"
+        className="relative h-svh w-full overflow-hidden bg-brand-black"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.
             muted + playsInline: without them, phones won't play it by itself.
@@ -147,14 +147,16 @@ export function Video({ src, poster, labels }: VideoProps) {
             loading + fetchPriority: it's the first thing on the page, so the
             browser loads it before anything else (Next.js 16 prefers these to
             the old priority prop).
-            sizes: the video is 16:9, so at 260px tall it's 462px wide (480px: 853px), with the sides cut off. */}
+            sizes: the video is 16:9 and fills the screen, so on a tall phone
+            screen it's about 1.78 × the screen's height wide, with the sides
+            cut off. */}
         <Image
           src={poster}
           alt=""
           fill
           loading="eager"
           fetchPriority="high"
-          sizes="(min-width: 768px) 100vw, max(100vw, 462px)"
+          sizes="max(100vw, 178vh)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
         {/* A light fade at the top only, under the Header (64px phones, 80px

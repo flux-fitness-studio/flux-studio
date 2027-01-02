@@ -22,7 +22,7 @@ Group keys by the component that uses them:
 - `meta`: page title and description for search engines
 - `header`: "Schedule", "Prices", "Join Flux", and the phone menu's button
   labels. "EN / ES" is the same in both languages, so `LanguageToggle` holds it.
-- `hero`: the hook under the video (`eyebrow`, `title`, `body`, `book`), used
+- `hero`: the hook under the video (`title`, the h1, and `book`), used
   until the Studio's Hero entry is published (FLU-141); `tagline` (unused);
   `imageAlt`, the share picture's description (`og-image.jpg`, `src/lib/seo.ts`)
 - `video`, `about`, `classes`, `coaches`, `faq`: section titles (`about` also needs
