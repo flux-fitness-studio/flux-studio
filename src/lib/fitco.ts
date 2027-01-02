@@ -1,9 +1,9 @@
-// fitco: this week's coaches, live from Fitco (FLU-146).
+// fitco: the coming week's coaches, live from Fitco (FLU-146).
 // The /schedule page (FLU-142) shows the weekly timetable from Sanity, which
 // always works. This module is the optional live layer on top: for each class
-// this week, who is coaching it, read from Fitco's public class search (the
+// from today to today + 6 (the 7 days the page shows), who is coaching it, read from Fitco's public class search (the
 // same data flux.fitcolatam.com/classes shows). The page joins the two on
-// weekday + start time. We show no spots: bookings happen in Fitco.
+// date + start time, so next Monday's coach never shows on this Monday. We show no spots: bookings happen in Fitco.
 //
 // Fitco's search is unofficial and undocumented, so anything odd counts as
 // "no live data": getFitcoWeek() returns null and the page shows the Sanity
@@ -12,7 +12,7 @@
 import { cacheLife } from "next/cache";
 import { fitcoApiUrl, fitcoEstablishmentId } from "./site";
 
-// One class this week, as the schedule page needs it.
+// One class in the 7 days, as the schedule page needs it.
 export type LiveClass = {
   date: string; // "2027-01-05", studio time (America/Mexico_City)
   weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday, like Date#getDay()
@@ -58,14 +58,13 @@ function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-// The studio week `now` falls in: Monday to Sunday, as the studio's clock sees
-// it (Sunday 22:00 in La Punta is already Monday in UTC, but still this week).
+// Today and the next 6 days, as the studio's clock sees them (Sunday 22:00 in
+// La Punta is already Monday in UTC, but still Sunday here): the same 7 days
+// the /schedule page's picker shows.
 // Throws on an invalid date; getFitcoWeek() turns that into null.
-export function studioWeek(now: Date): { from: string; to: string } {
+export function studioDays(now: Date): { from: string; to: string } {
   const today = studioDay.format(now);
-  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  const from = addDays(today, -((weekday + 6) % 7)); // back to Monday
-  return { from, to: addDays(from, 6) };
+  return { from: today, to: addDays(today, 6) };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -113,7 +112,7 @@ function parseLesson(lesson: unknown): LiveClass | null {
   return result;
 }
 
-// Fitco's reply ({ lessons: [...] }) → this week's classes, by date and time.
+// Fitco's reply ({ lessons: [...] }) → its classes, by date and time.
 // null if the reply doesn't look like that any more.
 export function parseFitcoLessons(data: unknown): LiveClass[] | null {
   if (!isRecord(data) || !Array.isArray(data.lessons)) return null;
@@ -130,7 +129,7 @@ export function parseFitcoLessons(data: unknown): LiveClass[] | null {
 // ask Fitco. This repo uses Cache Components, where "use cache" + cacheLife
 // replace fetch's { next: { revalidate } } (docs:
 // node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md,
-// "fetch cache options"). The week's dates are the arguments, so each week is
+// "fetch cache options"). The dates are the arguments, so each 7-day range is
 // saved separately.
 // It throws when something goes wrong, instead of returning null, so that a
 // failure isn't saved for 10 minutes: the next visit tries Fitco again.
@@ -161,14 +160,14 @@ async function fetchFitcoWeek(from: string, to: string): Promise<LiveClass[]> {
   }
 }
 
-// This studio week's classes with their coaches, or null if Fitco can't be
+// The classes from today to today + 6 with their coaches, or null if Fitco can't be
 // read right now (down, slow, changed, or not JSON). Never throws.
 // today: for tests; the page leaves it out.
 export async function getFitcoWeek(
   today: Date = new Date(),
 ): Promise<LiveClass[] | null> {
   try {
-    const { from, to } = studioWeek(today);
+    const { from, to } = studioDays(today);
     return await fetchFitcoWeek(from, to);
   } catch (error) {
     // A note in the server logs (Vercel), so a broken Fitco is noticed.

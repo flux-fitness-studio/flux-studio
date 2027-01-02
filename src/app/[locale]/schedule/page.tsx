@@ -105,6 +105,7 @@ export default async function SchedulePage({ params }: SchedulePageProps) {
                 classes={classes}
                 coaches={coachesThisWeek()}
                 labels={labels}
+                locale={locale}
               />
               {note}
             </div>

@@ -73,8 +73,8 @@ async function renderSchedule(
 
 const labels = en.schedule;
 
-function dayButtons() {
-  const group = screen.getByRole("group", { name: labels.chooseDay });
+function dayButtons(name = labels.chooseDay) {
+  const group = screen.getByRole("group", { name });
   return within(group).getAllByRole("button");
 }
 
@@ -303,7 +303,7 @@ describe("WeekSchedule", () => {
     });
 
     it("turns a class Finished when it starts while the page is open", async () => {
-      setStudioNow(new Date("2027-01-07T00:59:00Z"), true); // Wed 17:59
+      setStudioNow(new Date("2027-01-06T23:59:00Z"), true); // Wed 17:59
       await renderSchedule();
       within(rowAt("18:00")).getByRole("link");
       await act(async () => {
@@ -316,8 +316,7 @@ describe("WeekSchedule", () => {
 
   it("uses the Spanish labels and dates on the Spanish page", async () => {
     await renderSchedule("es");
-    screen.getByRole("group", { name: es.schedule.chooseDay });
-    expect(shown(dayButtons()[0])).toBe("mié 6");
+    expect(shown(dayButtons(es.schedule.chooseDay)[0])).toBe("mié 6");
     screen.getByRole("heading", { level: 2, name: "miércoles, 6 de enero" });
     within(rowAt("08:00")).getByText(es.schedule.finished);
     screen.getByRole("link", {
