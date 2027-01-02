@@ -37,13 +37,14 @@ describe("Hero", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 
-  // Big: 48px on phones (two lines at most for a short hook), 96px on
-  // desktop (Kanami, 01-02).
-  it("uses the big hero size for the heading", () => {
+  // Big, and two lines at most: 40px on phones (48px takes three lines on a
+  // 375px phone), 72px on tablets, 96px from 1024px (Kanami, 01-02).
+  it("uses the hook size for the heading: 40px phones, 72px tablets, 96px desktop", () => {
     renderHero();
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.className).toContain("text-heading-1");
-    expect(heading.className).toContain("md:text-heading-hero-lg");
+    expect(heading.className).toContain("text-heading-2");
+    expect(heading.className).toContain("md:text-heading-1-lg");
+    expect(heading.className).toContain("lg:text-heading-hero-lg");
   });
 
   // Only the hook and the button: the small line and the line about the
