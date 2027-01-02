@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
 import es from "@/dictionaries/es.json";
 import { getAbout } from "@/lib/sanity/about";
@@ -398,19 +398,41 @@ describe("HomePage", () => {
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     });
 
-    it("sends Book a class to the Fitco schedule and See prices to the packages", async () => {
+    it("sends Book a class to our Schedule page and See prices to our Pricing page", async () => {
       await renderPage("en");
       expect(
         screen
           .getByRole("link", { name: "TEST HERO BOOK" })
           .getAttribute("href"),
-      ).toBe(fitcoScheduleUrl);
+      ).toBe("/en/schedule");
       expect(
         screen
           .getByRole("link", { name: "TEST HERO PRICES" })
           .getAttribute("href"),
-      ).toBe(fitcoPackagesUrl);
+      ).toBe("/en/pricing");
     });
+
+    it.each(["en", "es"] as const)(
+      "sends the closing band's View schedule and See prices to our own pages (%s)",
+      async (locale) => {
+        await renderPage(locale);
+        const dict = { en, es }[locale].callToAction;
+        const band = screen.getByText(dict.title).parentElement!;
+        expect(
+          within(band)
+            .getByRole("link", { name: dict.schedule })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/schedule`);
+        expect(
+          within(band)
+            .getByRole("link", { name: dict.cta })
+            .getAttribute("href"),
+        ).toBe(`/${locale}/pricing`);
+        for (const link of [fitcoScheduleUrl, fitcoPackagesUrl]) {
+          expect(document.querySelector(`a[href="${link}"]`)).toBeNull();
+        }
+      },
+    );
 
     it("puts the hero before About", async () => {
       await renderPage("en");

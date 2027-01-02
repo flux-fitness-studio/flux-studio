@@ -33,7 +33,45 @@ describe("Footer", () => {
     expect(logo.parentElement?.querySelector("p")).toBeNull();
   });
 
-  it("links to the Fitco schedule and packages, in a new tab", () => {
+  // Our own Schedule and Pricing pages (FLU-142/144), in the same tab: Fitco
+  // only opens from there, for the booking or purchase itself.
+  it.each([
+    ["en", "schedule", "/en/schedule"],
+    ["en", "pricing", "/en/pricing"],
+    ["es", "schedule", "/es/schedule"],
+    ["es", "pricing", "/es/pricing"],
+  ] as const)(
+    "links the %s %s label to our own page, in the same tab",
+    (locale, key, url) => {
+      const dict = { en, es }[locale].footer;
+      render(
+        <Footer
+          dict={dict}
+          locale={locale}
+          year={2026}
+          description="TEST BLURB"
+        />,
+      );
+      const link = screen.getByRole("link", { name: dict[key] });
+      expect(link.getAttribute("href")).toBe(url);
+      expect(link.getAttribute("target")).toBeNull();
+      // No ↗ arrow: that marks links to other websites.
+      expect(link.querySelector("svg")).toBeNull();
+    },
+  );
+
+  it("says Schedule and Prices, like the Header", () => {
+    expect([en.footer.schedule, en.footer.pricing]).toEqual([
+      en.header.schedule,
+      en.header.prices,
+    ]);
+    expect([es.footer.schedule, es.footer.pricing]).toEqual([
+      es.header.schedule,
+      es.header.prices,
+    ]);
+  });
+
+  it("sends no link to Fitco", () => {
     render(
       <Footer
         dict={en.footer}
@@ -42,39 +80,11 @@ describe("Footer", () => {
         description="TEST BLURB"
       />,
     );
-
-    const bookLink = screen.getByRole("link", { name: en.footer.bookClass });
-    expect(bookLink.getAttribute("href")).toBe(fitcoScheduleUrl);
-    expect(bookLink.getAttribute("target")).toBe("_blank");
-    expect(bookLink.getAttribute("rel")).toBe("noopener noreferrer");
-
-    const packagesLink = screen.getByRole("link", { name: en.footer.packages });
-    expect(packagesLink.getAttribute("href")).toBe(fitcoPackagesUrl);
-    expect(packagesLink.getAttribute("target")).toBe("_blank");
-    expect(packagesLink.getAttribute("rel")).toBe("noopener noreferrer");
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toBe(fitcoScheduleUrl);
+      expect(link.getAttribute("href")).not.toBe(fitcoPackagesUrl);
+    }
   });
-
-  // The ↗ character shows as a thin arrow on desktop but as a big grey emoji
-  // on phones (FLU-79). A drawn icon looks the same everywhere.
-  it.each(["bookClass", "packages"] as const)(
-    "gives the %s link a drawn arrow icon, not the ↗ character",
-    (key) => {
-      render(
-        <Footer
-          dict={en.footer}
-          locale="en"
-          year={2026}
-          description="TEST BLURB"
-        />,
-      );
-      const link = screen.getByRole("link", { name: en.footer[key] });
-      expect(link.textContent).not.toContain("↗");
-      const icon = link.querySelector("svg");
-      expect(icon).not.toBeNull();
-      // Decoration only: screen readers read just the link's words.
-      expect(icon?.getAttribute("aria-hidden")).toBe("true");
-    },
-  );
 
   it("links to Instagram, with a label for screen readers", () => {
     render(

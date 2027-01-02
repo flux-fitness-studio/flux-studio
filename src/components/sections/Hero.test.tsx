@@ -39,8 +39,8 @@ const video = {
   poster: "/images/landing-class-poster.webp",
   labels: { pause: en.motion.pauseVideo, play: en.motion.playVideo },
 };
-const bookHref = "https://flux.fitcolatam.com/classes";
-const pricesHref = "https://flux.fitcolatam.com/plans";
+const bookHref = "/en/schedule";
+const pricesHref = "/en/pricing";
 
 function renderHero() {
   return render(
@@ -142,7 +142,7 @@ describe("Hero", () => {
       expect(block?.className).not.toContain("text-center");
     });
 
-    it("has two buttons: Book a class (Fitco schedule), then See prices (Fitco packages)", () => {
+    it("has two buttons: Book a class (our Schedule page), then See prices (our Pricing page)", () => {
       renderHero();
       const links = screen.getAllByRole("link");
       expect(links.map((link) => link.textContent)).toEqual([
@@ -174,12 +174,11 @@ describe("Hero", () => {
       expect(row?.className).toContain("md:flex");
     });
 
-    // Today's behaviour for Fitco links, until the Fitco round (FLU-143).
-    it("opens both Fitco links in a new tab, like every Fitco link today", () => {
+    // Our own pages (FLU-142/144): Fitco only opens from there.
+    it("opens both pages in the same tab", () => {
       renderHero();
       for (const link of screen.getAllByRole("link")) {
-        expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+        expect(link.hasAttribute("target")).toBe(false);
       }
     });
   });

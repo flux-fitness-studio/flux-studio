@@ -118,18 +118,26 @@ describe("Header", () => {
     );
     expect(screen.getByRole("banner").className).toContain("bg-brand-white");
   });
-  // The Fitco links (FLU-107). Fake text, so a label typed straight into the
-  // component can't pass.
+  // Our own Schedule and Pricing pages (FLU-142/144), in the same tab: Fitco
+  // only opens from there, for the booking or purchase itself. Fake text, so
+  // a label typed straight into the component can't pass.
   it.each([
-    ["Schedule", "TEST SCHEDULE", fitcoScheduleUrl],
-    ["Prices", "TEST PRICES", fitcoPackagesUrl],
-    ["Join Flux", "TEST JOIN", fitcoPackagesUrl],
-  ])("%s opens its Fitco page in a new tab", (_name, label, url) => {
+    ["Schedule", "TEST SCHEDULE", "/en/schedule"],
+    ["Prices", "TEST PRICES", "/en/pricing"],
+    ["Join Flux", "TEST JOIN", "/en/schedule"],
+  ])("%s goes to our own page, in the same tab", (_name, label, url) => {
     renderWithFakeLabels();
     const link = screen.getByRole("link", { name: label });
     expect(link.getAttribute("href")).toBe(url);
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.hasAttribute("target")).toBe(false);
+  });
+
+  it("sends no link to Fitco", () => {
+    renderWithFakeLabels();
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toBe(fitcoScheduleUrl);
+      expect(link.getAttribute("href")).not.toBe(fitcoPackagesUrl);
+    }
   });
   it("has Classes, Coaches, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
@@ -227,14 +235,18 @@ describe("Header", () => {
       },
     );
 
-    // Schedule and Prices go to Fitco, so they're never the current page.
-    it("never marks Schedule or Prices as the current page", () => {
-      currentPath = "/en/classes";
+    // Schedule and Prices are our own pages now (FLU-142/144).
+    it.each([
+      ["/en/schedule", "TEST SCHEDULE"],
+      ["/en/pricing", "TEST PRICES"],
+    ])("marks only its own link as the current page on %s", (path, name) => {
+      currentPath = path;
       renderIn("en");
-      for (const name of ["TEST SCHEDULE", "TEST PRICES"]) {
-        expect(
-          screen.getByRole("link", { name }).hasAttribute("aria-current"),
-        ).toBe(false);
+      for (const other of ["TEST SCHEDULE", "TEST PRICES"]) {
+        const link = screen.getByRole("link", { name: other });
+        expect(link.getAttribute("aria-current")).toBe(
+          other === name ? "page" : null,
+        );
       }
     });
   });
