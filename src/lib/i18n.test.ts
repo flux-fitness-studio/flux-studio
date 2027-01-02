@@ -188,4 +188,19 @@ describe("i18n", () => {
       },
     );
   });
+
+  // FLU-141: the Google title matches the hero's heading, in both languages.
+  it.each(["en", "es"])(
+    "starts the %s Google title with the hero's heading",
+    async (locale) => {
+      const dict = await getDictionary(locale);
+      expect(dict?.meta.title.startsWith(dict.hero.title)).toBe(true);
+    },
+  );
+
+  // FLU-141: the motto left the hero (Kanami, 01-02).
+  it.each(["en", "es"])("has no motto in the %s hero text", async (locale) => {
+    const dict = await getDictionary(locale);
+    expect(dict?.hero).not.toHaveProperty("motto");
+  });
 });

@@ -21,6 +21,7 @@ describe("document menu actions", () => {
   // A section heading (and the studio details, footer, Privacy, Policies and
   // Classes, Coaches and Wellness pages) has only one entry, so it can't be copied.
   it.each([
+    "heroSection",
     "aboutSection",
     "studioDetails",
     "classesSection",
