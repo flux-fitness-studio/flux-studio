@@ -1,9 +1,10 @@
 // WeekSchedule (FLU-142): the /schedule page's day picker and that day's
 // classes. The picker shows 7 days from today (studio time), each with its
-// date. On today, a class that has started says In progress until its
-// length is up, then Finished, greyed out, instead of offering Book. The timetable comes from Sanity; this week's
-// coaches come from Fitco as a promise, joined on date + start time. No
-// spots are shown. The classes here are fake ones (CONTRIBUTING.md).
+// date, and the picked day is kept in the address (?day=). On today, a
+// class that has started says In progress until its length is up, then
+// Finished, greyed out, instead of offering Book. The timetable comes from
+// Sanity; the coaches come from Fitco as a promise, joined on date + start
+// time. No spots are shown. The classes here are fake ones (CONTRIBUTING.md).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
