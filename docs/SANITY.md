@@ -73,7 +73,7 @@ npm test -- --run
 
 ## The hero's words (FLU-141): first-time setup
 
-The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds the words under the homepage video. Until its entry is published, the homepage shows the same words from `src/dictionaries/`, so the code can go live first. Do these after the PR is merged, in this order, from the `studio/` folder:
+The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds the words under the homepage video: the hook (the page's main heading) and the button's words. Until its entry is published, the homepage shows the same words from `src/dictionaries/`, so the code can go live first. Do these after the PR is merged, in this order, from the `studio/` folder:
 
 1. **Back up** the dataset first (to the private backups folder, never this repo):
 
@@ -87,7 +87,7 @@ The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds t
    npm run deploy
    ```
 
-3. **Fill in the entry** in the Studio: Hero → Top of the homepage. Copy the words from `hero` in `src/dictionaries/en.json` (English tab) and `es.json` (Español tab), then **Publish**. The Spanish is a machine-translated placeholder: a native speaker checks it later.
+3. **Fill in the entry** in the Studio: Hero → Top of the homepage. Copy `hero.title` (Hook) and `hero.book` (Button) from `src/dictionaries/en.json` (English tab) and `es.json` (Español tab), then **Publish**. The Spanish is a machine-translated placeholder: a native speaker checks it later.
 4. **Check** `/en` and `/es`: the words match. Change one word in the Studio, publish, and see it on the site within a few minutes (it's cached for minutes, like the other sections).
 
 Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
