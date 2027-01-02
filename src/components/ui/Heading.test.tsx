@@ -40,6 +40,20 @@ describe("Heading", () => {
     expect(heading.className).toContain("md:text-heading-3-lg");
     expect(heading.className).not.toContain("text-heading-2");
   });
+  // FLU-141: the homepage's long search heading. 40px on phones (the h2
+  // size) so it takes four lines and Book a class fits on the first screen;
+  // the normal h1 size (72px) on desktop. Still an h1.
+  it("keeps the h1 tag but uses 40px on phones and 72px on desktop when size is long", () => {
+    render(
+      <Heading level={1} size="long">
+        Long
+      </Heading>,
+    );
+    const heading = screen.getByRole("heading", { level: 1, name: "Long" });
+    expect(heading.className).toContain("text-heading-2");
+    expect(heading.className).toContain("md:text-heading-1-lg");
+    expect(heading.className).not.toContain(" text-heading-1 ");
+  });
   it("renders its text", () => {
     render(<Heading>Classes</Heading>);
     screen.getByRole("heading", { name: "Classes" });

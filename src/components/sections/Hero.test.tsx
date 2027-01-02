@@ -39,12 +39,13 @@ describe("Hero", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 
-  it("uses the h1 size (40px phones, 72px desktop), not the old hero size", () => {
+  // 40px on phones (four lines, so Book a class fits on the first screen),
+  // 72px on desktop (Kanami, 01-02).
+  it("uses 40px on phones and 72px on desktop for the heading", () => {
     renderHero();
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.className).toContain("text-heading-1");
+    expect(heading.className).toContain("text-heading-2");
     expect(heading.className).toContain("md:text-heading-1-lg");
-    expect(heading.className).not.toContain("hero");
   });
 
   it("shows the small line above the heading as plain text, not a heading", () => {
