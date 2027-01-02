@@ -115,7 +115,7 @@ describe("PricingPage", () => {
       it("opens each pack's Fitco buy link in the same tab", async () => {
         await renderPage(locale);
         const buy = within(cardOf(`TEST ${LANG} PACK 1`)).getByRole("link", {
-          name: dict.buy,
+          name: `${dict.buy} TEST ${LANG} PACK 1`,
         });
         expect(buy.getAttribute("href")).toBe(
           "https://fitco.example.com/buy/1",
@@ -126,7 +126,7 @@ describe("PricingPage", () => {
       it("opens the Fitco plans page for a pack without a buy link", async () => {
         await renderPage(locale);
         const buy = within(cardOf(`TEST ${LANG} PACK 2`)).getByRole("link", {
-          name: dict.buy,
+          name: `${dict.buy} TEST ${LANG} PACK 2`,
         });
         expect(buy.getAttribute("href")).toBe(fitcoPackagesUrl);
         expect(buy.getAttribute("target")).toBeNull();

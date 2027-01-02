@@ -42,29 +42,81 @@ describe("PricingPlans", () => {
     card.getByText("TEST VALID 1");
   });
 
+  // One link per card. Its name says which pack (the pack name is read out,
+  // not shown), so a list of the page's links makes sense on its own.
+  function buyLink(name: string) {
+    return cardOf(name).getByRole("link", {
+      name: `${en.pricing.buy} ${name}`,
+    });
+  }
+
   it("opens the pack's buy link, or the Fitco plans page, in the same tab", () => {
     render(<PricingPlans plans={plans} labels={en.pricing} />);
-    const first = cardOf("TEST PACK 1").getByRole("link", {
-      name: en.pricing.buy,
-    });
-    const second = cardOf("TEST PACK 2").getByRole("link", {
-      name: en.pricing.buy,
-    });
+    const first = buyLink("TEST PACK 1");
+    const second = buyLink("TEST PACK 2");
     expect(first.getAttribute("href")).toBe("https://fitco.example.com/buy/1");
     expect(second.getAttribute("href")).toBe(fitcoPackagesUrl);
     expect(first.getAttribute("target")).toBeNull();
     expect(second.getAttribute("target")).toBeNull();
   });
 
+  it("has exactly one link in each card", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    for (const name of ["TEST PACK 1", "TEST PACK 2"]) {
+      expect(cardOf(name).getAllByRole("link")).toHaveLength(1);
+    }
+  });
+
   // The hand-off to Fitco is obvious: "Buy on Fitco ↗". The arrow is drawn,
   // and hidden from screen readers.
-  it("says Buy on Fitco with a drawn arrow that screen readers skip", () => {
+  it("shows Buy on Fitco with a drawn arrow that screen readers skip", () => {
     render(<PricingPlans plans={plans} labels={en.pricing} />);
     for (const link of screen.getAllByRole("link")) {
-      expect(link.textContent).toBe(en.pricing.buy);
+      const shown = link.cloneNode(true) as HTMLElement;
+      shown.querySelectorAll(".sr-only").forEach((hidden) => hidden.remove());
+      expect(shown.textContent?.trim()).toBe(en.pricing.buy);
       expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
         "true",
       );
+    }
+  });
+
+  // 01-02: a plain card's link is quiet, a small underlined label, and the
+  // whole card is the link (its ::after covers the card), with a focus ring
+  // around the card.
+  it("gives a plain card a quiet underlined label link that covers the whole card", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    const link = buyLink("TEST PACK 1");
+    for (const name of [
+      "text-label",
+      "tracking-label",
+      "uppercase",
+      "underline",
+      "after:absolute",
+      "after:inset-0",
+      "after:rounded-2xl",
+      "focus-visible:after:outline-2",
+    ]) {
+      expect(link.className).toContain(name);
+    }
+    expect(link.className).not.toContain("bg-brand-black");
+    expect(link.className).not.toContain("rounded-full");
+    expect(link.closest("li")?.className).toContain("relative");
+  });
+
+  // The black "Most popular" card keeps a solid white button.
+  it("keeps a solid light button on the highlighted card", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    const link = buyLink("TEST PACK 2");
+    expect(link.className).toContain("rounded-full");
+    expect(link.className).toContain("bg-brand-white/90");
+  });
+
+  // mt-auto: the links line up at the bottom of each row of cards.
+  it("puts the buy link at the bottom of each card", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    for (const name of ["TEST PACK 1", "TEST PACK 2"]) {
+      expect(buyLink(name).parentElement?.className).toContain("mt-auto");
     }
   });
 
