@@ -724,19 +724,19 @@ describe("buildPrompt", () => {
       expect(rule).toMatch(/up to 4 sentences/);
     });
 
-    it("allows 4 sentences only for general answers, and keeps 3 elsewhere", () => {
+    // Evals 2027-01-02 (after 2): 5 Spanish answers ran to 4 sentences once
+    // "Spanish" and "4" sat in the same rule. The exception now lives only in
+    // the general-fitness rule.
+    it("mentions the 4-sentence exception only in the general-fitness rule", () => {
       expect(instructions).toContain("never more than 3");
-      const first = ruleWith("Keep it short");
-      expect(first).toMatch(
-        /general fitness or wellbeing question .* may use up to 4 sentences/,
+      const withFour = lines.filter((line) =>
+        /4 sentences|4-sentence/.test(line),
       );
-      const reminder = ruleWith("The only exception is a general fitness");
-      expect(
-        reminder,
-        "the exception in the most important rules",
-      ).toBeDefined();
-      expect(ruleWith("The 3-sentence limit is the same in Spanish")).toMatch(
-        /4-sentence limit for a general fitness or wellbeing answer/,
+      expect(withFour).toHaveLength(1);
+      expect(withFour[0]).toMatch(/^- General fitness and wellbeing questions/);
+      expect(withFour[0]).toMatch(/may use up to 4 sentences/);
+      expect(ruleWith("The 3-sentence limit is the same in Spanish")).toBe(
+        "- The 3-sentence limit is the same in Spanish: count your sentences before you answer, in either language.",
       );
     });
 
@@ -831,6 +831,15 @@ describe("buildPrompt", () => {
       );
     });
 
+    // After 2 still had "so they can offer support" / "para que pueda
+    // apoyarte" after the coach line.
+    it("ends the coach line at 'before class', with nothing after it", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule).toMatch(
+        /End that sentence at "before class": no "so they can…" or, in Spanish, "para que…" after it/,
+      );
+    });
+
     it("suggests no class on an eating or weight-loss topic", () => {
       const rule = ruleWith("not eating, extreme dieting");
       expect(rule).toMatch(/Don't suggest a class or add a link in that reply/);
@@ -840,6 +849,13 @@ describe("buildPrompt", () => {
       const rule = ruleWith("only has class times and booking");
       expect(rule, "the schedule-only rule").toBeDefined();
       expect(rule).toMatch(/never say it has routines, videos/);
+    });
+
+    // persona-casual-spin (es) gave the opening hours as spin class times.
+    it("never gives opening hours as class times", () => {
+      expect(instructions).toContain(
+        "Opening hours are not class times: never give them as the times of a class.",
+      );
     });
   });
 });
