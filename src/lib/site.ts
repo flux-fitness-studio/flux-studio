@@ -2,10 +2,12 @@
 // - The Fitco booking (schedule) link
 // - The Fitco packages link
 // Bookings and payments happen on Fitco, not on this site.
-// Every link to Fitco must open in a NEW browser tab, never on this page:
-// target="_blank" rel="noopener noreferrer". (rel stops the Fitco tab from
-// controlling the Flux tab.) Button does this automatically; plain links
-// (like the Footer's) need it added.
+// Since 01-02 (FLU-142/143/144) the site's own buttons and menu go to our
+// Schedule and Pricing pages (/en/schedule, /en/pricing), and only those
+// pages link to Fitco, for the booking or purchase itself, in the SAME tab
+// (Button's newTab={false}), so the phone's Back button returns to Flux. The
+// pages say "Booking opens on Fitco." next to those buttons.
+// Fluxbot's chat links (src/lib/chatLinks.ts) still open Fitco directly.
 
 export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";

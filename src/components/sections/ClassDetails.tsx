@@ -10,8 +10,8 @@
 //   "Who it's for" (an h3, between sand lines) and a Book button
 // - A sand line above each section, inside the 1200px column (the same
 //   gutters and max-w-content as Section), like the page's top line
-// - Book goes to Fitco's schedule for every class (there's no per-class
-//   link), in a new tab: Button does that for any outside link
+// - Book goes to our Schedule page for every class (bookHref, FLU-142), in
+//   the same tab; Fitco only opens from there
 // - Phones: the photo, then the text. Desktop: side by side, the photo
 //   switching sides from one class to the next (left, right, left…). The
 //   photos are 4:5, like the cards.
@@ -23,16 +23,17 @@ import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
 import { classSlug } from "@/lib/classSlug";
 import type { ClassDetail } from "@/lib/sanity/classesPage";
-import { fitcoScheduleUrl } from "@/lib/site";
 
 type ClassDetailsProps = {
   classes: ClassDetail[];
   // From the dictionary: "Who it's for", "Book" (before the class name) and
   // "min" (after the length).
   labels: { whoFor: string; book: string; minutes: string };
+  // Where Book goes: this language's Schedule page ("/en/schedule").
+  bookHref: string;
 };
 
-export function ClassDetails({ classes, labels }: ClassDetailsProps) {
+export function ClassDetails({ classes, labels, bookHref }: ClassDetailsProps) {
   // "Book " with its space, built outside the JSX (the lint rule only allows
   // dictionary text there). In the button it's wrapped in one <span> with the
   // class name: Button is inline-flex, and as two flex items the space was
@@ -88,7 +89,7 @@ export function ClassDetails({ classes, labels }: ClassDetailsProps) {
                     <Heading level={3}>{labels.whoFor}</Heading>
                     <p>{item.whoFor}</p>
                   </div>
-                  <Button href={fitcoScheduleUrl}>
+                  <Button href={bookHref}>
                     <span>
                       {bookLabel}
                       <span translate="no">{item.name}</span>

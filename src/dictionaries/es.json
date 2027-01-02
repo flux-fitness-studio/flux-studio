@@ -105,8 +105,8 @@
   },
   "footer": {
     "book": "Reserva",
-    "bookClass": "Reserva",
-    "packages": "Paquetes",
+    "schedule": "Horarios",
+    "pricing": "Precios",
     "terms": "Términos y condiciones",
     "privacy": "Políticas de privacidad",
     "follow": "Síguenos en",

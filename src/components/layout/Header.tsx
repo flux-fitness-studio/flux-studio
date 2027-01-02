@@ -4,13 +4,15 @@
 // - Classes: our own Classes page (/en/classes, FLU-118), same tab. On that
 //   page it's marked as the current one (aria-current, underlined).
 // - Coaches: our own Coaches page (/en/coaches, FLU-127), the same way
-// - Schedule: Fitco's class schedule, in a new tab (FLU-107)
-// - Prices: Fitco's plans page, in a new tab (FLU-74)
+// - Schedule: our own Schedule page (/en/schedule, FLU-142), the same way
+// - Prices: our own Pricing page (/en/pricing, FLU-144), the same way.
+//   Fitco only opens from those pages, for the booking or purchase itself
+//   (FLU-143)
 // - Wellness: our own Wellness page (/en/wellness, FLU-130), the last link,
 //   only once it's published in Sanity (wellnessLabel; layout.tsx leaves it
 //   out before that), so it never leads to "page not found"
-// - Join Flux: the main button, on phones too. It opens the plans page, like
-//   Prices: one is for visitors ready to start, the other for "how much?"
+// - Join Flux: the main button, on phones too. It opens the Schedule page:
+//   a visitor ready to start picks a class there (01-02; it was Fitco's plans)
 // - Language toggle (EN/ES)
 // - Below 1024px (phones and tablets), everything but the logo and Join Flux
 //   is inside the menu (MobileMenu.tsx), because the whole row doesn't fit.
@@ -29,7 +31,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
 import { MobileMenu } from "./MobileMenu";
@@ -85,27 +86,12 @@ export function Header({
     );
   }
   // In the desktop row and in the phone menu, so they're written once here.
-  // Plain links: Fitco opens in a new tab (see src/lib/site.ts).
   const links = (
     <>
       {pageLink("/classes", classesLabel)}
       {pageLink("/coaches", coachesLabel)}
-      <a
-        href={fitcoScheduleUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={linkClasses}
-      >
-        {scheduleLabel}
-      </a>
-      <a
-        href={fitcoPackagesUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={linkClasses}
-      >
-        {pricesLabel}
-      </a>
+      {pageLink("/schedule", scheduleLabel)}
+      {pageLink("/pricing", pricesLabel)}
       {wellnessLabel && pageLink("/wellness", wellnessLabel)}
     </>
   );
@@ -133,7 +119,7 @@ export function Header({
             flex-none: the button keeps its size, so its text never wraps. */}
         <div className="flex-none">
           <Button
-            href={fitcoPackagesUrl}
+            href={`/${locale}/schedule`}
             variant={clear ? "secondary" : "primary"}
             size="small"
             tone={clear ? "light" : "dark"}

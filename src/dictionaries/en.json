@@ -105,8 +105,8 @@
   },
   "footer": {
     "book": "Book",
-    "bookClass": "Book a class",
-    "packages": "Packages",
+    "schedule": "Schedule",
+    "pricing": "Prices",
     "terms": "Terms and conditions",
     "privacy": "Privacy policy",
     "follow": "Follow us",
