@@ -3,9 +3,9 @@
 // Fitco. Top to bottom:
 //   1. A small "Schedule" label and a sand line, the title (the only h1) with
 //      the intro beside it on desktop (like the Pricing page)
-//   2. The day picker and that day's classes (WeekSchedule), each with a
-//      Book button
-//   3. A small note: booking opens on Fitco (FLU-143)
+//   2. A note at body size: booking opens on Fitco (FLU-143), above the list
+//   3. The day picker and that day's classes (WeekSchedule), each with a
+//      "Book on Fitco" button
 // Two layers of data:
 // - The weekly timetable from Sanity (getWeeklySchedule, FLU-145): the same
 //   every week, cached, so it's in the page's first HTML and always works
@@ -74,7 +74,8 @@ export default async function SchedulePage({ params }: SchedulePageProps) {
   const labels = dict.schedule;
   // null until the timetable is published in the Studio.
   const classes = await getWeeklySchedule(locale);
-  const note = <p className="text-[17px] md:text-[18px]">{labels.fitcoNote}</p>;
+  // Body text size, above the list or button, so it's read before Book/Buy.
+  const note = <p>{labels.fitcoNote}</p>;
 
   return (
     // pt-16 md:pt-20: the fixed Header's height, so the title never sits
@@ -99,6 +100,7 @@ export default async function SchedulePage({ params }: SchedulePageProps) {
           </div>
           {classes ? (
             <div className="flex flex-col gap-6">
+              {note}
               {/* Not awaited: the promise streams to WeekSchedule, which
                   shows the classes now and the coaches when Fitco answers. */}
               <WeekSchedule
@@ -107,14 +109,13 @@ export default async function SchedulePage({ params }: SchedulePageProps) {
                 labels={labels}
                 locale={locale}
               />
-              {note}
             </div>
           ) : (
             <div className="flex flex-col items-start gap-4">
+              {note}
               <Button href={fitcoScheduleUrl} newTab={false}>
                 {labels.seeSchedule}
               </Button>
-              {note}
             </div>
           )}
         </div>

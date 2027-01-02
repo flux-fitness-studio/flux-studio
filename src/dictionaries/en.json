@@ -159,7 +159,7 @@
     "seoTitle": "Class Packs & Drop-In Classes | Flux Puerto Escondido",
     "description": "Prices for drop-in classes, class packs and unlimited memberships at Flux Fitness Studio in La Punta, Puerto Escondido.",
     "currency": "MXN",
-    "buy": "Buy",
+    "buy": "Buy on Fitco",
     "highlight": "Most popular",
     "seePrices": "See prices on Fitco",
     "fitcoNote": "Booking and payment open on Fitco."
@@ -189,7 +189,7 @@
     },
     "minutes": "min",
     "with": "with",
-    "book": "Book",
+    "book": "Book on Fitco",
     "finished": "Finished",
     "noClasses": "No classes on this day.",
     "seeSchedule": "See the schedule on Fitco",

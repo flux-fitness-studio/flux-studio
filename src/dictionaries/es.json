@@ -159,7 +159,7 @@
     "seoTitle": "Paquetes de clases y clases sueltas | Flux Puerto Escondido",
     "description": "Precios de clases sueltas, paquetes de clases y membresías ilimitadas en Flux Fitness Studio, La Punta, Puerto Escondido.",
     "currency": "MXN",
-    "buy": "Comprar",
+    "buy": "Compra en Fitco",
     "highlight": "Más popular",
     "seePrices": "Ver precios en Fitco",
     "fitcoNote": "La reserva y el pago se abren en Fitco."
@@ -189,7 +189,7 @@
     },
     "minutes": "min",
     "with": "con",
-    "book": "Reservar",
+    "book": "Reserva en Fitco",
     "finished": "Terminada",
     "noClasses": "No hay clases este día.",
     "seeSchedule": "Ver los horarios en Fitco",

@@ -22,8 +22,9 @@
 //   and on desktop one wide list reads better than 7 narrow columns of 3-4
 //   classes each, with a Book button in every one.
 // - No spots left: bookings and spots live in Fitco.
-// - Book opens the Fitco schedule in the SAME tab (FLU-143), so the Back
-//   button returns here. Its name includes the class and time ("Book Bike &
+// - "Book on Fitco ↗" opens the Fitco schedule in the SAME tab (FLU-143), so
+//   the Back button returns here. The arrow is drawn and hidden from screen
+//   readers; the name includes the class and time ("Book on Fitco Bike &
 //   Beats 07:00") so screen readers can tell the buttons apart.
 // - coaches: a promise from the page (Fitco, at request time, today to today
 //   + 6). The timetable shows straight away; each coach name appears once it
@@ -45,6 +46,7 @@ import {
   studioTime,
 } from "@/lib/schedule/week";
 import { fitcoScheduleUrl } from "@/lib/site";
+import { FitcoArrow } from "./FitcoArrow";
 
 type Labels = Dictionary["schedule"];
 
@@ -267,6 +269,7 @@ function ClassRow({
             <span className="sr-only">
               {name} {scheduled.startTime}
             </span>
+            <FitcoArrow />
           </Button>
         )}
       </div>

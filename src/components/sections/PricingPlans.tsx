@@ -4,8 +4,9 @@
 // touching the rest of the page.
 // - Each card: name (h2), price in pesos, "valid for" line, description and
 //   a Buy button. The highlighted pack is black, with a "Most popular" label
-// - Buy opens the pack's Fitco buy link, or the Fitco plans page without
-//   one, in the SAME tab (FLU-143), so the Back button returns to Flux
+// - "Buy on Fitco ↗" opens the pack's Fitco buy link, or the Fitco plans
+//   page without one, in the SAME tab (FLU-143), so the Back button returns
+//   to Flux. The arrow is drawn and hidden from screen readers
 // - Phones: one column. 768px: two. 1024px: three
 // Tests: PricingPlans.test.tsx (the page's own tests cover it too)
 
@@ -14,6 +15,7 @@ import { Heading } from "@/components/ui/Heading";
 import type { Dictionary } from "@/lib/i18n";
 import type { PricingPlan } from "@/lib/sanity/pricing";
 import { fitcoPackagesUrl } from "@/lib/site";
+import { FitcoArrow } from "./FitcoArrow";
 
 type Labels = Dictionary["pricing"];
 
@@ -68,6 +70,7 @@ function PlanCard({ plan, labels }: { plan: PricingPlan; labels: Labels }) {
           tone={plan.highlight ? "light" : "dark"}
         >
           {labels.buy}
+          <FitcoArrow />
         </Button>
       </div>
     </li>

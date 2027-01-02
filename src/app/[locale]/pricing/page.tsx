@@ -3,10 +3,11 @@
 // straight onto Fitco. Top to bottom:
 //   1. A small "Prices" label and a sand line, the title (the only h1) with
 //      the intro beside it on desktop (like the Classes page)
-//   2. A card per pack: name, price in pesos, "valid for" line, description
-//      and a Buy button. The highlighted pack is a black card with a "Most
-//      popular" label
-//   3. A small note: booking and payment open on Fitco (FLU-143)
+//   2. A note at body size: booking and payment open on Fitco (FLU-143),
+//      above the cards
+//   3. A card per pack (PricingPlans): name, price in pesos, "valid for"
+//      line, description and a "Buy on Fitco" button. The highlighted pack
+//      is a black card with a "Most popular" label
 // The title, intro and packs are written in Sanity (the pricingPage entry);
 // the labels come from the dictionary (pricing).
 // - Buying still happens on Fitco, in the SAME tab (FLU-143): each Buy button
@@ -62,7 +63,8 @@ export default async function PricingPage({ params }: PricingPageProps) {
   const labels = dict.pricing;
   // null until Charlotte publishes the prices in the Studio.
   const content = await getPricingPage(locale);
-  const note = <p className="text-[17px] md:text-[18px]">{labels.fitcoNote}</p>;
+  // Body text size, above the list or button, so it's read before Book/Buy.
+  const note = <p>{labels.fitcoNote}</p>;
 
   return (
     // pt-16 md:pt-20: the fixed Header's height, so the title never sits
@@ -87,17 +89,17 @@ export default async function PricingPage({ params }: PricingPageProps) {
           </div>
           {content ? (
             <div className="flex flex-col gap-6">
+              {note}
               {/* The cards, in their own component, so a Fitco widget
                   (Web Integrada) could take their place later. */}
               <PricingPlans plans={content.plans} labels={labels} />
-              {note}
             </div>
           ) : (
             <div className="flex flex-col items-start gap-4">
+              {note}
               <Button href={fitcoPackagesUrl} newTab={false}>
                 {labels.seePrices}
               </Button>
-              {note}
             </div>
           )}
         </div>
