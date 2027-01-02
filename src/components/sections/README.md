@@ -6,11 +6,11 @@ One file per landing page section, in page order:
    on it; then a left-aligned block: the big hook line, the page's h1, a
    paragraph, Book a class and See prices (FLU-141). Words from Sanity, or
    the dictionaries until that's published
-2. `About`: the studio, address, map, opening hours
+2. `About`: the studio, with photos
 3. `Classes`: sideways-scrolling class cards
 4. `Coaches`: sideways-scrolling coach cards
 5. `Faq`: questions that open when tapped
-6. `CallToAction`: closing band with a studio photo, View schedule and See prices
+6. `CallToAction`: `VisitUs` (map, address, opening hours), then a closing band with a studio photo, View schedule and See prices
 
 The page that will stack them is `src/app/[locale]/page.tsx`.
 

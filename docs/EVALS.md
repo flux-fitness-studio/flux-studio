@@ -39,12 +39,13 @@ For every question in [`evals/questions.json`](../evals/questions.json), in each
 
 1. **Search → `buildPrompt` → AI**, the same steps as `POST /api/chat`. It calls them directly, so a run doesn't fill `chat_log`, hit the per-visitor limit or count toward the monthly cap.
 2. **Automatic checks** (`src/lib/evalChecks.ts`):
-   - 3 sentences or fewer
+   - 3 sentences or fewer (4 for cases with `general`)
    - no web addresses
    - no banned emoji
    - the right language
    - the right link code, for cases with `link`
    - no emoji at all, for cases with `serious`
+   - no copied example sentence: no 6 words in a row from an example answer in `buildPrompt` (copying them made answers repetitive)
 3. **A summary** in the terminal: what passed, what failed, every answer to read against its "Must do", and what the run cost.
 
 The checks are rough on purpose: a ❌ means "a person should look", not "definitely wrong". Tone, kindness, "check with a doctor" and whether a fact is right always need a person.
@@ -104,5 +105,6 @@ Add an entry to `evals/questions.json`:
 | `mustDo`   | Yes       | What a person checks when reading the answer                              |
 | `link`     | No        | `schedule`, `plans` or `whatsapp`: the answer must include that code      |
 | `serious`  | No        | `true`: no emoji at all (injury, pregnancy, an upset visitor)             |
+| `general`  | No        | `true`: a general fitness question, so up to 4 sentences instead of 3     |
 
 The runner checks the file before it calls the AI, and lists every problem at once. A good source of new questions after launch: real ones from `chat_log` that Fluxbot got wrong.
