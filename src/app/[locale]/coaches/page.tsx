@@ -24,7 +24,7 @@ import { Heading } from "@/components/ui/Heading";
 import { getDictionary } from "@/lib/i18n";
 import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { pageMetadata } from "@/lib/seo";
-import { studio } from "@/lib/site";
+import { bookingLinks, studio } from "@/lib/site";
 
 // params: { locale: "en" | "es" } from the URL. A Promise since Next.js 16.
 type CoachesPageProps = {
@@ -58,7 +58,7 @@ export async function generateMetadata({
 export default async function CoachesPage({ params }: CoachesPageProps) {
   const { locale, dict, content } = await loadPage(params);
   const text = dict.coachesPage;
-  const scheduleHref = `/${locale}/schedule`;
+  const scheduleHref = bookingLinks(locale).schedule;
   // The filter buttons: the three classes in the site's usual order (the
   // "Which class is right for you?" rows, the same in both languages), only
   // those at least one coach teaches, so a filter never shows an empty grid.

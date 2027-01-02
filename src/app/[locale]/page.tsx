@@ -28,6 +28,7 @@ import { getFaq } from "@/lib/sanity/faq";
 import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
 import { pageMetadata, studioJsonLd, toJsonLdHtml } from "@/lib/seo";
+import { bookingLinks } from "@/lib/site";
 
 // params: the variable parts of the URL. The folder is named [locale], so for
 // /es Next.js passes { locale: "es" }. Since Next.js 16 it's a Promise (a value
@@ -53,8 +54,7 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!dict) notFound(); // /fr → "page not found"
   // The Hero's and closing band's buttons: our own Schedule and Pricing
   // pages (FLU-142/144), in the same tab. Fitco only opens from there.
-  const scheduleHref = `/${locale}/schedule`;
-  const pricesHref = `/${locale}/pricing`;
+  const { schedule: scheduleHref, pricing: pricesHref } = bookingLinks(locale);
   // The owner's content, from Sanity. Promise.all asks for all of it at once
   // instead of one after the other.
   const [

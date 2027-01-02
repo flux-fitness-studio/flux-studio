@@ -11,7 +11,7 @@
 // Tests: sitemap.test.ts
 // Docs: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/01-metadata/sitemap.md
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/site";
+import { bookingPaths, siteUrl } from "@/lib/site";
 
 // After the language: "" is the home page (/en), "/privacy" is /en/privacy.
 const paths = [
@@ -21,8 +21,8 @@ const paths = [
   "/classes",
   "/coaches",
   "/wellness",
-  "/schedule",
-  "/pricing",
+  bookingPaths.schedule,
+  bookingPaths.pricing,
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

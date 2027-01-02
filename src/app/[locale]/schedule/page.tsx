@@ -34,7 +34,7 @@ import { getFitcoWeek } from "@/lib/fitco";
 import { getDictionary } from "@/lib/i18n";
 import { getWeeklySchedule } from "@/lib/sanity/schedule";
 import { pageMetadata } from "@/lib/seo";
-import { fitcoScheduleUrl } from "@/lib/site";
+import { bookingPaths, fitcoScheduleUrl } from "@/lib/site";
 
 // params: { locale: "en" | "es" } from the URL. A Promise since Next.js 16.
 type SchedulePageProps = {
@@ -56,7 +56,7 @@ export async function generateMetadata({
 }: SchedulePageProps): Promise<Metadata> {
   const { locale, dict } = await loadDictionary(params);
   return pageMetadata(locale, dict, {
-    path: "/schedule",
+    path: bookingPaths.schedule,
     title: dict.schedule.seoTitle,
     description: dict.schedule.description,
   });

@@ -31,6 +31,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { bookingLinks, bookingPaths } from "@/lib/site";
 import { HomeLink } from "./HomeLink";
 import { LanguageToggle } from "./LanguageToggle";
 import { MobileMenu } from "./MobileMenu";
@@ -90,8 +91,8 @@ export function Header({
     <>
       {pageLink("/classes", classesLabel)}
       {pageLink("/coaches", coachesLabel)}
-      {pageLink("/schedule", scheduleLabel)}
-      {pageLink("/pricing", pricesLabel)}
+      {pageLink(bookingPaths.schedule, scheduleLabel)}
+      {pageLink(bookingPaths.pricing, pricesLabel)}
       {wellnessLabel && pageLink("/wellness", wellnessLabel)}
     </>
   );
@@ -119,7 +120,7 @@ export function Header({
             flex-none: the button keeps its size, so its text never wraps. */}
         <div className="flex-none">
           <Button
-            href={`/${locale}/schedule`}
+            href={bookingLinks(locale).schedule}
             variant={clear ? "secondary" : "primary"}
             size="small"
             tone={clear ? "light" : "dark"}

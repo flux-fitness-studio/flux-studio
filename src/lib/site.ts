@@ -12,6 +12,24 @@
 export const fitcoScheduleUrl = "https://flux.fitcolatam.com/classes";
 export const fitcoPackagesUrl = "https://flux.fitcolatam.com/plans";
 
+// Where the site's own "book" and "buy" buttons go: our Schedule and Pricing
+// pages. Every button, menu link, the sitemap and the pages' own metadata
+// read them from here (site.test.ts checks nobody writes them out), so if
+// Fitco's official widgets (Web Integrada) later replace a page or a target,
+// it changes in one place.
+export const bookingPaths = {
+  schedule: "/schedule",
+  pricing: "/pricing",
+} as const;
+
+// The same, in one language: bookingLinks("es").schedule is "/es/schedule".
+export function bookingLinks(locale: string) {
+  return {
+    schedule: `/${locale}${bookingPaths.schedule}`,
+    pricing: `/${locale}${bookingPaths.pricing}`,
+  };
+}
+
 // Fitco's public class search, read on the server by src/lib/fitco.ts for this
 // week's coaches (FLU-146). Unofficial and undocumented: it can change or stop
 // without warning, so the schedule page must work without it.

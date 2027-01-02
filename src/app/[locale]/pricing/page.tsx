@@ -22,20 +22,19 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PricingPlans } from "@/components/sections/PricingPlans";
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
-import { type Dictionary, getDictionary } from "@/lib/i18n";
-import { getPricingPage, type PricingPlan } from "@/lib/sanity/pricing";
+import { getDictionary } from "@/lib/i18n";
+import { getPricingPage } from "@/lib/sanity/pricing";
 import { pageMetadata } from "@/lib/seo";
-import { fitcoPackagesUrl } from "@/lib/site";
+import { bookingPaths, fitcoPackagesUrl } from "@/lib/site";
 
 // params: { locale: "en" | "es" } from the URL. A Promise since Next.js 16.
 type PricingPageProps = {
   params: Promise<{ locale: string }>;
 };
-
-type Labels = Dictionary["pricing"];
 
 // The dictionary for this language, or "page not found" (/fr/pricing).
 async function loadDictionary(params: PricingPageProps["params"]) {
@@ -52,52 +51,10 @@ export async function generateMetadata({
 }: PricingPageProps): Promise<Metadata> {
   const { locale, dict } = await loadDictionary(params);
   return pageMetadata(locale, dict, {
-    path: "/pricing",
+    path: bookingPaths.pricing,
     title: dict.pricing.seoTitle,
     description: dict.pricing.description,
   });
-}
-
-// "$1,750": pesos with a comma every three digits, as Mexico writes them.
-function formatPrice(price: number) {
-  return `$${price.toLocaleString("en-US")}`;
-}
-
-// One pack's card. Highlighted: black, with white text and button.
-function PlanCard({ plan, labels }: { plan: PricingPlan; labels: Labels }) {
-  const colors = plan.highlight
-    ? "bg-brand-black text-brand-white"
-    : "border border-brand-sand";
-  return (
-    <li className={`flex flex-col gap-4 rounded-2xl p-6 md:p-8 ${colors}`}>
-      {plan.highlight && (
-        <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
-          {labels.highlight}
-        </p>
-      )}
-      <Heading level={2} size="small">
-        {plan.name}
-      </Heading>
-      <p className="flex items-baseline gap-2">
-        <span className="font-heading text-heading-2 md:text-heading-2-lg">
-          {formatPrice(plan.price)}
-        </span>
-        <span className="font-bold">{labels.currency}</span>
-      </p>
-      {plan.validFor && <p className="font-bold">{plan.validFor}</p>}
-      {plan.description && <p>{plan.description}</p>}
-      {/* mt-auto: the buttons line up at the bottom of each row of cards. */}
-      <div className="mt-auto pt-2">
-        <Button
-          href={plan.buyUrl ?? fitcoPackagesUrl}
-          newTab={false}
-          tone={plan.highlight ? "light" : "dark"}
-        >
-          {labels.buy}
-        </Button>
-      </div>
-    </li>
-  );
 }
 
 export default async function PricingPage({ params }: PricingPageProps) {
@@ -130,11 +87,9 @@ export default async function PricingPage({ params }: PricingPageProps) {
           </div>
           {content ? (
             <div className="flex flex-col gap-6">
-              <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {content.plans.map((plan) => (
-                  <PlanCard key={plan.key} plan={plan} labels={labels} />
-                ))}
-              </ul>
+              {/* The cards, in their own component, so a Fitco widget
+                  (Web Integrada) could take their place later. */}
+              <PricingPlans plans={content.plans} labels={labels} />
               {note}
             </div>
           ) : (

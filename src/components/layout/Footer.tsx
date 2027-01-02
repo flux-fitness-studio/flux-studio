@@ -30,7 +30,7 @@
 // Tests to write first: Footer.test.tsx
 
 import type { Dictionary } from "@/lib/i18n";
-import { studio } from "@/lib/site";
+import { bookingLinks, studio } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -75,13 +75,13 @@ export function Footer({ dict, locale, year, description }: FooterProps) {
                 {dict.book}
               </p>
               <Link
-                href={`/${locale}/schedule`}
+                href={bookingLinks(locale).schedule}
                 className="flex min-h-11 items-center hover:underline"
               >
                 {dict.schedule}
               </Link>
               <Link
-                href={`/${locale}/pricing`}
+                href={bookingLinks(locale).pricing}
                 className="flex min-h-11 items-center hover:underline"
               >
                 {dict.pricing}
