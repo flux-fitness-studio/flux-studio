@@ -92,6 +92,34 @@ The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds t
 
 Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
 
+## Weekly timetable (FLU-145): first-time setup
+
+The form `weeklySchedule` (Studio → **Schedule** → **Weekly timetable**) holds Flux's fixed weekly classes: one row per class, with the day, start time (24-hour, studio time), length in minutes, which of the 3 classes, and an optional focus in English and Spanish (like "Upper Body"). The `/schedule` page (FLU-142) reads it with `getWeeklySchedule` (`src/lib/sanity/schedule.ts`), so the page always has something to show even when Fitco doesn't answer. Bookings and spots stay in Fitco: **a change here doesn't change Fitco**, so change both.
+
+Instead of typing 25 rows, import the seed file `studio/seed/weeklySchedule.ndjson`: the timetable read from Fitco on 2027-01-02 (its test, `weeklySchedule.test.ts` next to it, checks it against that list). Do these after the PR is merged, in this order, from the `studio/` folder:
+
+1. **Back up** the dataset first (to the private backups folder, never this repo):
+
+   ```bash
+   npx sanity dataset export production <private-backups-folder>/sanity-YYYY-MM-DD-before-schedule.tar.gz
+   ```
+
+2. **Deploy the Studio**, so the Schedule folder shows up:
+
+   ```bash
+   npm run deploy
+   ```
+
+3. **Import the seed** (it publishes the entry straight away). `--missing` skips it if a `weeklySchedule` entry already exists, so it can't overwrite the owner's edits:
+
+   ```bash
+   npx sanity dataset import seed/weeklySchedule.ndjson production --missing
+   ```
+
+4. **Check** in the Studio: Schedule → Weekly timetable shows 25 rows, like "Monday 07:00 · Bike & Beats". The Spanish focus names are machine-translated placeholders (Tren inferior, Tren superior, Cuerpo completo, Funcional cuerpo completo, Glúteos + core, Hombros + abs, Funcional GAP): a native speaker checks them later.
+
+Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
+
 ## Rules
 
 - **Datasets are public** on our free plan. Nothing private goes in Sanity.

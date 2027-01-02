@@ -12,6 +12,7 @@ import { heroSectionType } from "./heroSection";
 import { policiesPageType } from "./policiesPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
+import { weeklyScheduleType } from "./weeklySchedule";
 import { wellnessPageType } from "./wellnessPage";
 
 export const schemaTypes = [
@@ -29,4 +30,5 @@ export const schemaTypes = [
   classesPageType,
   coachesPageType,
   wellnessPageType,
+  weeklyScheduleType,
 ];

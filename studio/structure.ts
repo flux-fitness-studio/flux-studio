@@ -12,12 +12,13 @@
 //   Privacy → Privacy notice (its own page, /en/privacy)
 //   Policies → Studio policies (its own page, /en/policies)
 //   Wellness → Wellness page (Feral Flow, its own page, /en/wellness)
+//   Schedule → Weekly timetable (its own page, /en/schedule, FLU-145)
 import type { DocumentActionsResolver } from "sanity";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 // The forms that have only one entry: the hero, each section's heading, the
-// studio details, the footer, and the Privacy, Policies, Classes, Coaches and
-// Wellness pages.
+// studio details, the footer, the Privacy, Policies, Classes, Coaches and
+// Wellness pages, and the weekly schedule.
 export const singleEntries = [
   "heroSection",
   "aboutSection",
@@ -30,6 +31,7 @@ export const singleEntries = [
   "classesPage",
   "coachesPage",
   "wellnessPage",
+  "weeklySchedule",
 ];
 
 // The buttons in a document's menu. A section heading has no Duplicate, so a
@@ -102,5 +104,8 @@ export const structure: StructureResolver = (S) =>
       ]),
       folder(S, "Wellness", [
         singleEntry(S, "Wellness page (Feral Flow)", "wellnessPage"),
+      ]),
+      folder(S, "Schedule", [
+        singleEntry(S, "Weekly timetable", "weeklySchedule"),
       ]),
     ]);
