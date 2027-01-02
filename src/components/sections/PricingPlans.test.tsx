@@ -120,6 +120,23 @@ describe("PricingPlans", () => {
     }
   });
 
+  // 01-02: desktop keeps the phone sizes: a 24px pack name, a 40px price, and
+  // MXN and the valid-for line at normal weight.
+  it("uses the phone sizes at every width", () => {
+    render(<PricingPlans plans={plans} labels={en.pricing} />);
+    const card = cardOf("TEST PACK 1");
+    const name = card.getByRole("heading", { name: "TEST PACK 1" });
+    expect(name.className).toContain("text-heading-3");
+    expect(name.className).not.toContain("md:text-heading");
+    const price = card.getByText("$1,750");
+    expect(price.className).toContain("text-heading-2");
+    expect(price.className).not.toContain("md:text-heading");
+    expect(card.getByText(en.pricing.currency).className).not.toContain(
+      "font-bold",
+    );
+    expect(card.getByText("TEST VALID 1").className).not.toContain("font-bold");
+  });
+
   it("marks only the highlighted pack", () => {
     render(<PricingPlans plans={plans} labels={en.pricing} />);
     cardOf("TEST PACK 2").getByText(en.pricing.highlight);
