@@ -22,7 +22,9 @@ Group keys by the component that uses them:
 - `meta`: page title and description for search engines
 - `header`: "Schedule", "Prices", "Join Flux", and the phone menu's button
   labels. "EN / ES" is the same in both languages, so `LanguageToggle` holds it.
-- `hero`: motto, tagline, photo description
+- `hero`: the hook under the video (`eyebrow`, `title`, `body`, `book`), used
+  until the Studio's Hero entry is published (FLU-141); `tagline` (unused);
+  `imageAlt`, the share picture's description (`og-image.jpg`, `src/lib/seo.ts`)
 - `video`, `about`, `classes`, `coaches`, `faq`: section titles (`about` also needs
   "Address" and "Opening hours")
 - `callToAction`: closing line, "View schedule" and "See prices", photo description
@@ -32,5 +34,6 @@ Group keys by the component that uses them:
 ## Rules
 
 - Add every key to **both** files, in the same place.
-- The motto "Échale Mami Dale Papi" stays in Spanish in both files on purpose.
-  It's a list of two lines (`hero.motto`).
+- **Machine-translated placeholder:** the Spanish `hero` words and
+  `meta.title` (FLU-141) are a machine translation until a native speaker
+  checks them. Keep this note until they have.

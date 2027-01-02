@@ -2,13 +2,14 @@
 
 One file per landing page section, in page order:
 
-1. `Hero`: full-screen photo, motto, tagline, main button
-2. `Video`: cycling class video
-3. `About`: the studio, address, map, opening hours
-4. `Classes`: sideways-scrolling class cards
-5. `Coaches`: sideways-scrolling coach cards
-6. `Faq`: questions that open when tapped
-7. `CallToAction`: closing band with a studio photo, View schedule and See prices
+1. `Hero`: the class video (`Video`), then the hook: small line, the page's
+   h1, one line and Book a class (FLU-141). Words from Sanity, or the
+   dictionaries until that's published
+2. `About`: the studio, address, map, opening hours
+3. `Classes`: sideways-scrolling class cards
+4. `Coaches`: sideways-scrolling coach cards
+5. `Faq`: questions that open when tapped
+6. `CallToAction`: closing band with a studio photo, View schedule and See prices
 
 The page that will stack them is `src/app/[locale]/page.tsx`.
 

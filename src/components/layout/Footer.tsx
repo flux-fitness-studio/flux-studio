@@ -5,8 +5,8 @@
 // only sand section background outside the Footer. (Sand also appears in
 // smaller places: divider lines, tags, Button's hover.)
 // - Logo + a short description of the studio (FLU-72), in the page's
-//   language, like BLOK's. It replaced the motto, which is already the Hero's
-//   heading. The owner edits it in Sanity (Studio → Footer, FLU-79); the
+//   language, like BLOK's. It replaced the motto (no longer on the site
+//   since FLU-141). The owner edits it in Sanity (Studio → Footer, FLU-79); the
 //   layout gets it with getFooter. None published yet: just the logo.
 // - Book: "Book a class" and "Packages" (links to Fitco, from src/lib/site.ts).
 //   Fitco links (booking and payment) must open in a NEW browser tab, never on
