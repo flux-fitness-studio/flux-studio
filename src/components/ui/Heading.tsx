@@ -3,7 +3,7 @@
 // - 1: the page's main title (only one per page)
 // - 2: section titles (the default)
 // - 3: card titles
-// Size "hero" makes the Hero's title bigger on desktop.
+// Size "hero" makes a title bigger on desktop (96px). Not used since FLU-141.
 // Size "small" keeps the level's tag but uses the h3 size: subheadings inside
 // a text page (RichText), so they stay h2 for screen readers without
 // competing with the page title.

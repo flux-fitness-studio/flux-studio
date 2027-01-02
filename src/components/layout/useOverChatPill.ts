@@ -1,6 +1,6 @@
 // useOverChatPill: should the chat launcher be a pill right now? (FLU-108)
-// True while the launcher is over a section marked data-chat-pill: the Hero
-// and the video, at the top of the home page. False everywhere else:
+// True while the launcher is over a section marked data-chat-pill: the whole
+// Hero at the top of the home page, its video and the hook under it (FLU-141). False everywhere else:
 // - from "We Are Flux" (About) down, even over dark sections like the
 //   Classes photo (being over something dark isn't enough on its own)
 // - on pages without those sections (Policies, Privacy)

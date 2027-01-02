@@ -71,6 +71,27 @@ npm run dev
 npm test -- --run
 ```
 
+## The hero's words (FLU-141): first-time setup
+
+The form `heroSection` (Studio → **Hero** → **Top of the homepage**) holds the hero's words: the motto on the video, the hook line, the page's main heading (the H1), the paragraph, and the two buttons' words. Until its entry is published, the homepage shows the same words from `src/dictionaries/`, so the code can go live first. Do these after the PR is merged, in this order, from the `studio/` folder:
+
+1. **Back up** the dataset first (to the private backups folder, never this repo):
+
+   ```bash
+   npx sanity dataset export production <private-backups-folder>/sanity-YYYY-MM-DD-before-hero.tar.gz
+   ```
+
+2. **Deploy the Studio**, so the Hero folder shows up:
+
+   ```bash
+   npm run deploy
+   ```
+
+3. **Fill in the entry** in the Studio: Hero → Top of the homepage. Copy the words from `hero` in `src/dictionaries/en.json` (English tab) and `es.json` (Español tab): `motto` (Motto, lines 1 and 2), `hook` (Hook), `title` (Heading), `body` (Paragraph), `book` (Button 1) and `prices` (Button 2). Then **Publish**. The Spanish is a machine-translated placeholder: a native speaker checks it later.
+4. **Check** `/en` and `/es`: the words match. Change one word in the Studio, publish, and see it on the site within a few minutes (it's cached for minutes, like the other sections).
+
+Fluxbot doesn't read this entry, so the chat webhook's filter doesn't change.
+
 ## Rules
 
 - **Datasets are public** on our free plan. Nothing private goes in Sanity.

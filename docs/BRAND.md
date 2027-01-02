@@ -58,6 +58,12 @@ Phone → desktop (desktop starts at 768px wide, Tailwind's `md:`).
 | h3    | 24px  | 32px    | `text-heading-3 md:text-heading-3-lg` |
 | Small | 24px  | 32px    | `<Heading size="small">`              |
 
+`size="hero"` isn't used since FLU-141. The homepage hero uses the same sizes
+on plain text instead: the motto on the video (`text-heading-1
+md:text-heading-hero-lg`, a `<p>`), and the hook line under it (`text-heading-2
+md:text-heading-1-lg lg:text-heading-hero-lg`, a `<p>`, two lines at most). The
+page's h1 there is `size="small"`, a subheading under the hook.
+
 `size="small"` keeps the level's tag (h2 by default) at the h3 size: the
 subheadings on text pages like Privacy, so they don't compete with the h1.
 
@@ -127,7 +133,7 @@ rules added 2026-11-28):
   needs); the icon at least 3.4:1. Same `::before`, clipping and
   reduced-motion rules. It replaced the plain sand hover
   (`hover:bg-brand-sand`).
-- **Large (`size="large"`, Hero):** on desktop, 64px tall with 28px side padding
+- **Large (`size="large"`, Book a class and See prices in the Hero):** on desktop, 64px tall with 28px side padding
   and 19px text. Same as normal on phones.
 - **Secondary:** 2px black outline (`border-2`), black text; sand background on
   hover
@@ -206,8 +212,10 @@ color would be invisible against the page: black for the default tone, white for
   `rounded-[50%_50%_16px_16px/40%_40%_16px_16px]` (CSS:
   `border-radius: 50% 50% 16px 16px / 40% 40% 16px 16px`). Use `ArchPhoto`
   (`src/components/ui/ArchPhoto.tsx`) rather than repeating the class.
-- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity). The Hero
-  uses 55%.
+- Dark overlay on photos: `bg-brand-black/45` (`/45` = 45% opacity). The
+  homepage video has none: only a fade at the top behind the Header
+  (`bg-linear-to-b from-brand-black/45 to-transparent`) and a soft radial
+  fade behind the motto (FLU-141).
 - Divider lines: 1px sand, `border-brand-sand`
 
 ## Open questions
