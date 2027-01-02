@@ -151,5 +151,17 @@
       "saved": "Se guarda 90 días",
       "link": "Privacidad"
     }
+  },
+  "pricing": {
+    "label": "Precios",
+    "title": "Paquetes de clases y membresías",
+    "intro": "Ven a una clase suelta, ahorra con un paquete o entrena sin límite con el Flux Member's Club. Precios en pesos mexicanos.",
+    "seoTitle": "Paquetes de clases y clases sueltas | Flux Puerto Escondido",
+    "description": "Precios de clases sueltas, paquetes de clases y membresías ilimitadas en Flux Fitness Studio, La Punta, Puerto Escondido.",
+    "currency": "MXN",
+    "buy": "Comprar",
+    "highlight": "Más popular",
+    "seePrices": "Ver precios en Fitco",
+    "fitcoNote": "La reserva y el pago se abren en Fitco."
   }
 }

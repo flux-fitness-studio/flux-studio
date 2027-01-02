@@ -10,6 +10,8 @@ Only files named `page.tsx` become URLs; the folders around them decide the URL.
 - `classes/page.tsx`: the Classes page (`/en/classes`, `/es/classes`): the class cards,
   a section per class, and "Which class is right for you?" (content from Sanity)
 - `policies/page.tsx`, `privacy/page.tsx`: simple text pages
+- `pricing/page.tsx`: the Pricing page (`/en/pricing`, `/es/pricing`, FLU-144): a card
+  per class pack or membership (prices from Sanity); Buy opens Fitco in the same tab
 
 Each file is a starting point: comments describing what to build, plus the smallest
 code Next.js needs so the site still runs. `/` will redirect to `/en` once

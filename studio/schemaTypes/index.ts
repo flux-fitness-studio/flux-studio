@@ -10,6 +10,7 @@ import { faqType } from "./faq";
 import { footerType } from "./footer";
 import { heroSectionType } from "./heroSection";
 import { policiesPageType } from "./policiesPage";
+import { pricingPageType } from "./pricingPage";
 import { privacyPageType } from "./privacyPage";
 import { studioDetailsType } from "./studioDetails";
 import { wellnessPageType } from "./wellnessPage";
@@ -29,4 +30,5 @@ export const schemaTypes = [
   classesPageType,
   coachesPageType,
   wellnessPageType,
+  pricingPageType,
 ];
