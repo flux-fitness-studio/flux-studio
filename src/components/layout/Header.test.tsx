@@ -139,7 +139,9 @@ describe("Header", () => {
       expect(link.getAttribute("href")).not.toBe(fitcoPackagesUrl);
     }
   });
-  it("has Classes, Coaches, Schedule, Prices and the language toggle in the phone menu, but not Join Flux", async () => {
+  // New order (01-02, like BLOK): Classes, Schedule, Prices, Coaches, then
+  // Wellness when it's published.
+  it("has Classes, Schedule, Prices, Coaches and the language toggle in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
     const button = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(button);
@@ -148,9 +150,9 @@ describe("Header", () => {
     const links = menu.getAllByRole("link").map((link) => link.textContent);
     expect(links).toEqual([
       "TEST CLASSES",
-      "TEST COACHES",
       "TEST SCHEDULE",
       "TEST PRICES",
+      "TEST COACHES",
       "EN",
       "ES",
     ]);
@@ -291,16 +293,17 @@ describe("Header", () => {
       },
     );
 
-    it("comes right after Classes, before Schedule", () => {
+    it("comes after Schedule and Prices", () => {
       renderIn("en");
       const names = screen
         .getAllByRole("link")
         .map((link) => link.textContent)
         .filter((name) => name?.startsWith("TEST "));
-      expect(names.slice(0, 3)).toEqual([
+      expect(names.slice(0, 4)).toEqual([
         "TEST CLASSES",
-        "TEST COACHES",
         "TEST SCHEDULE",
+        "TEST PRICES",
+        "TEST COACHES",
       ]);
     });
 
@@ -377,7 +380,7 @@ describe("Header", () => {
       },
     );
 
-    it("comes last, after Prices", () => {
+    it("comes last, after Coaches", () => {
       renderIn("en", "TEST WELLNESS");
       const row = screen.getByRole("link", {
         name: "TEST COACHES",
@@ -388,9 +391,9 @@ describe("Header", () => {
           .map((link) => link.textContent),
       ).toEqual([
         "TEST CLASSES",
-        "TEST COACHES",
         "TEST SCHEDULE",
         "TEST PRICES",
+        "TEST COACHES",
         "TEST WELLNESS",
       ]);
     });
@@ -431,7 +434,7 @@ describe("Header", () => {
 
     // With Wellness, the Spanish row only clears the logo at 1024px if
     // things sit a little closer until 1280px (checked in Chrome: 33px).
-    it("puts the links, Join Flux and the toggle a little closer from 1024px to 1279px", () => {
+    it("puts the links a little closer from 1024px to 1279px", () => {
       renderIn("es", "TEST WELLNESS");
       const row = screen.getByRole("link", {
         name: "TEST COACHES",
@@ -439,13 +442,29 @@ describe("Header", () => {
       for (const name of ["gap-6", "xl:gap-8"]) {
         expect(row.classList.contains(name), `links: ${name}`).toBe(true);
       }
-      const right = row.parentElement!;
-      for (const name of ["md:gap-8", "lg:gap-6", "xl:gap-8"]) {
-        expect(right.classList.contains(name), `right side: ${name}`).toBe(
-          true,
-        );
-      }
     });
+  });
+
+  // Desktop, like BLOK (01-02): the logo, then the links, on the left; only
+  // Join Flux and EN/ES on the right.
+  it("puts the links beside the logo on the left, and Join Flux and the toggle on the right", () => {
+    renderWithFakeLabels();
+    const logo = screen.getByRole("img", { name: "Flux Fitness Studio" });
+    const row = screen.getByRole("link", {
+      name: "TEST COACHES",
+    }).parentElement!;
+    const left = row.parentElement!;
+    expect(left.contains(logo)).toBe(true);
+    const join = screen.getByRole("link", { name: "TEST JOIN" });
+    const toggle = screen.getAllByRole("link", { name: "EN" })[0];
+    expect(left.contains(join)).toBe(false);
+    expect(left.contains(toggle)).toBe(false);
+    const right = join.closest("header > div:last-child")!;
+    expect(right.contains(toggle)).toBe(true);
+    expect(right.contains(row)).toBe(false);
+    expect(
+      logo.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   // FLU-127: the row of links only shows from 1024px (lg:); below that, the
