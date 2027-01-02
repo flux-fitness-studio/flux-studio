@@ -2,7 +2,8 @@
 // - studioDate / studioTime: the date ("2027-01-06") and time ("10:00") on
 //   the studio's clock (La Punta), not the visitor's or the server's
 // - nextSevenDays: the day picker's days, today first, with their weekdays
-// - hasStarted: whether a class's start time has come (on today)
+// - classStatus: whether today's class is upcoming, in progress (from its
+//   start until its length is up) or finished
 // - coachFor: the coach Fitco has for a class on a date, joined on date +
 //   start time (Fitco's class names vary week to week, so never on the name,
 //   and never on the weekday alone: that would mix up two Mondays)
@@ -54,10 +55,25 @@ export function nextSevenDays(today: string): PickerDay[] {
   });
 }
 
-// "07:00" vs "09:30": times always have two-digit hours, so text order is
-// time order.
-export function hasStarted(startTime: string, now: string): boolean {
-  return now >= startTime;
+export type ClassStatus = "upcoming" | "inProgress" | "finished";
+
+// "07:00" → 420: minutes since midnight.
+function minutesOf(time: string): number {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+// startTime and now: "HH:MM" on the studio's clock, on the same day.
+export function classStatus(
+  startTime: string,
+  durationMinutes: number,
+  now: string,
+): ClassStatus {
+  const start = minutesOf(startTime);
+  const current = minutesOf(now);
+  if (current < start) return "upcoming";
+  if (current < start + durationMinutes) return "inProgress";
+  return "finished";
 }
 
 // undefined: Fitco didn't answer (null), doesn't have the class that day, or

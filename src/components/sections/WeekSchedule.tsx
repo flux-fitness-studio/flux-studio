@@ -10,14 +10,15 @@
 //   before anyone visits (Cache Components), so it can't know the date. The
 //   first HTML shows Monday to Sunday without dates, and the browser switches
 //   to the 7 days as soon as it starts (useSyncExternalStore, no hydration
-//   error). It checks the clock every 30 seconds, so a class turns Finished
-//   while the page stays open.
+//   error). It checks the clock every 30 seconds, so a class turns In
+//   progress, then Finished, while the page stays open.
 // - Below: the chosen day's name (h2) and its classes, one row each: time and
 //   length, the class name (by kind, from the dictionary), its focus, the
 //   coach Fitco has for that date if it knows, and a Book button.
-// - Today's classes that have started are greyed out, and say Finished (plain
-//   text: not a link or a button) instead of Book, so they don't look
-//   bookable.
+// - Today's classes that have started say In progress until their length is
+//   up, then Finished, instead of Book (plain text: not a link or a button),
+//   so they don't look bookable. Both are greyed out, In progress a little
+//   less (01-02).
 // - Same layout on phones and desktop: 7 days fit in a row on a 375px phone,
 //   and on desktop one wide list reads better than 7 narrow columns of 3-4
 //   classes each, with a Book button in every one.
@@ -37,10 +38,11 @@ import { Heading } from "@/components/ui/Heading";
 import type { LiveClass } from "@/lib/fitco";
 import type { Dictionary } from "@/lib/i18n";
 import type { ScheduledClass, Weekday } from "@/lib/schedule/types";
+import type { ClassStatus } from "@/lib/schedule/week";
 import {
   WEEK_ORDER,
+  classStatus,
   coachFor,
-  hasStarted,
   nextSevenDays,
   studioDate,
   studioTime,
@@ -198,10 +200,14 @@ export function WeekSchedule({
                 key={`${scheduled.weekday}-${scheduled.startTime}`}
                 scheduled={scheduled}
                 date={selected.date}
-                finished={
-                  selectedIsToday &&
-                  nowTime !== undefined &&
-                  hasStarted(scheduled.startTime, nowTime)
+                status={
+                  selectedIsToday && nowTime !== undefined
+                    ? classStatus(
+                        scheduled.startTime,
+                        scheduled.durationMinutes,
+                        nowTime,
+                      )
+                    : "upcoming"
                 }
                 coaches={coaches}
                 labels={labels}
@@ -218,25 +224,32 @@ export function WeekSchedule({
 
 // One class. Phones: time on the left, the rest beside it, Book below the
 // name. Desktop: time, name, Book in one row.
-// finished: today's class has started. Greyed out (black at 60%, still
-// readable), and "Finished" as plain text instead of the Book button.
+// status: upcoming (Book), or today's class in progress or finished: plain
+// text instead of the Book button, greyed out (black at 75% or 60%, still
+// readable).
+const statusGrey: Record<ClassStatus, string> = {
+  upcoming: "",
+  inProgress: "text-brand-black/75",
+  finished: "text-brand-black/60",
+};
+
 function ClassRow({
   scheduled,
   date,
-  finished,
+  status,
   coaches,
   labels,
 }: {
   scheduled: ScheduledClass;
   date: string | undefined;
-  finished: boolean;
+  status: ClassStatus;
   coaches: Promise<LiveClass[] | null>;
   labels: Labels;
 }) {
   const name = labels.classNames[scheduled.kind];
   return (
     <li
-      className={`grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-t border-brand-sand py-5 last:border-b md:grid-cols-[8rem_1fr_auto] md:items-center md:gap-x-8 md:py-6 ${finished ? "text-brand-black/60" : ""}`}
+      className={`grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-t border-brand-sand py-5 last:border-b md:grid-cols-[8rem_1fr_auto] md:items-center md:gap-x-8 md:py-6 ${statusGrey[status]}`}
     >
       <div>
         <p className="font-bold">{scheduled.startTime}</p>
@@ -260,9 +273,9 @@ function ClassRow({
         )}
       </div>
       <div className="col-start-2 md:col-start-auto">
-        {finished ? (
+        {status !== "upcoming" ? (
           <p className="text-[15px] font-bold tracking-button uppercase">
-            {labels.finished}
+            {status === "inProgress" ? labels.inProgress : labels.finished}
           </p>
         ) : (
           <Button href={fitcoScheduleUrl} newTab={false} size="small">
