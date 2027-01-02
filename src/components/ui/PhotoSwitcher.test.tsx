@@ -51,6 +51,53 @@ describe("PhotoSwitcher", () => {
     expect(description()).toBe("SECOND PHOTO");
   });
 
+  // A swipe: the finger goes down at one point and lifts at another.
+  // changedTouches is where the browser puts the finger that moved.
+  function swipe(
+    element: HTMLElement,
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+  ) {
+    fireEvent.touchStart(element, {
+      changedTouches: [{ clientX: from.x, clientY: from.y }],
+    });
+    fireEvent.touchEnd(element, {
+      changedTouches: [{ clientX: to.x, clientY: to.y }],
+    });
+  }
+
+  it("shows the next photo on a swipe left", () => {
+    render(<PhotoSwitcher photos={photos} nextLabel="Next photo" />);
+    const button = screen.getByRole("button", { name: "Next photo" });
+    swipe(button, { x: 200, y: 100 }, { x: 100, y: 100 });
+    expect(visiblePhoto()).toBe("SECOND PHOTO");
+  });
+
+  it("shows the previous photo on a swipe right, wrapping to the last", () => {
+    render(<PhotoSwitcher photos={photos} nextLabel="Next photo" />);
+    const button = screen.getByRole("button", { name: "Next photo" });
+    swipe(button, { x: 100, y: 100 }, { x: 200, y: 100 });
+    expect(visiblePhoto()).toBe("THIRD PHOTO");
+  });
+
+  // Scrolling the page up or down must not switch photos.
+  it("doesn't switch on a mostly up-and-down move", () => {
+    render(<PhotoSwitcher photos={photos} nextLabel="Next photo" />);
+    const button = screen.getByRole("button", { name: "Next photo" });
+    swipe(button, { x: 200, y: 100 }, { x: 190, y: 250 });
+    expect(visiblePhoto()).toBe("FIRST PHOTO");
+  });
+
+  // Some browsers send a click after a swipe. Counting it too would skip a
+  // photo.
+  it("doesn't count the click after a swipe as a tap", () => {
+    render(<PhotoSwitcher photos={photos} nextLabel="Next photo" />);
+    const button = screen.getByRole("button", { name: "Next photo" });
+    swipe(button, { x: 200, y: 100 }, { x: 100, y: 100 });
+    fireEvent.click(button);
+    expect(visiblePhoto()).toBe("SECOND PHOTO");
+  });
+
   it("has no button when there's only one photo", () => {
     render(<PhotoSwitcher photos={[photos[0]]} nextLabel="Next photo" />);
     expect(screen.queryByRole("button")).toBeNull();
