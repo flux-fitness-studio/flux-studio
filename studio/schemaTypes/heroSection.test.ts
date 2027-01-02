@@ -48,29 +48,21 @@ describe("Hero section form (FLU-141)", () => {
     ]);
   });
 
-  // The small line, the page's main heading, the line under it and the
-  // button's words. No link: the button always opens the Fitco schedule.
-  it("has the four hero texts in each language, and nothing else", () => {
+  // The hook (the page's main heading) and the button's words. No link:
+  // the button always opens the Fitco schedule.
+  it("has the hook and the button in each language, and nothing else", () => {
     expect(fields.map((field) => field.name)).toEqual([
-      "eyebrowEn",
       "titleEn",
-      "bodyEn",
       "buttonEn",
-      "eyebrowEs",
       "titleEs",
-      "bodyEs",
       "buttonEs",
     ]);
   });
 
   it.each([
-    ["eyebrowEn", "en"],
     ["titleEn", "en"],
-    ["bodyEn", "en"],
     ["buttonEn", "en"],
-    ["eyebrowEs", "es"],
     ["titleEs", "es"],
-    ["bodyEs", "es"],
     ["buttonEs", "es"],
   ])("has a required %s field on the %s tab", (name, tab) => {
     const field = getField(name);
@@ -78,17 +70,11 @@ describe("Hero section form (FLU-141)", () => {
     expect(rulesOf(field)).toContain("required");
   });
 
-  it.each(["bodyEn", "bodyEs"])("%s is a paragraph box", (name) => {
-    expect(getField(name).type).toBe("text");
-  });
-
-  // Longer text pushes Book a class down on phones, under the chat button,
-  // or doesn't fit the button. A warning, so it can still be published.
+  // A longer hook takes more than two lines on phones, or the words don't
+  // fit the button. A warning, so it can still be published.
   it.each([
-    ["titleEn", 70],
-    ["titleEs", 70],
-    ["bodyEn", 240],
-    ["bodyEs", 240],
+    ["titleEn", 40],
+    ["titleEs", 40],
     ["buttonEn", 20],
     ["buttonEs", 20],
   ])("warns when %s is over %i characters", (name, max) => {

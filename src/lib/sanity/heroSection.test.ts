@@ -14,13 +14,9 @@ const fetchFromSanity = vi.mocked(sanityClient.fetch);
 
 // The heroSection entry the way Sanity sends it.
 const entry = {
-  eyebrowEn: "TEST EN EYEBROW",
   titleEn: "TEST EN TITLE",
-  bodyEn: "TEST EN BODY",
   buttonEn: "TEST EN BUTTON",
-  eyebrowEs: "TEST ES EYEBROW",
   titleEs: "TEST ES TITLE",
-  bodyEs: "TEST ES BODY",
   buttonEs: "TEST ES BUTTON",
 };
 
@@ -32,27 +28,24 @@ beforeEach(() => {
 describe("getHeroSection", () => {
   it("returns the English words for en", async () => {
     expect(await getHeroSection("en")).toEqual({
-      eyebrow: "TEST EN EYEBROW",
       title: "TEST EN TITLE",
-      body: "TEST EN BODY",
       book: "TEST EN BUTTON",
     });
   });
 
   it("returns the Spanish words for es", async () => {
     expect(await getHeroSection("es")).toEqual({
-      eyebrow: "TEST ES EYEBROW",
       title: "TEST ES TITLE",
-      body: "TEST ES BODY",
       book: "TEST ES BUTTON",
     });
   });
 
-  it("asks Sanity for the one heroSection entry and its eight fields", async () => {
+  it("asks Sanity for the one heroSection entry and its four fields", async () => {
     await getHeroSection("en");
     const query = fetchFromSanity.mock.calls[0][0] as string;
     expect(query).toContain('_id == "heroSection"');
     for (const field of Object.keys(entry)) expect(query).toContain(field);
+    for (const gone of ["eyebrow", "body"]) expect(query).not.toContain(gone);
   });
 
   // Until the entry is published, the page uses the dictionary's words.

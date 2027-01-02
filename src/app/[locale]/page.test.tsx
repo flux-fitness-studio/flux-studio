@@ -88,9 +88,7 @@ vi.mock("@/lib/sanity/coachesPage", () => ({
 // page uses the dictionary's words.
 vi.mock("@/lib/sanity/heroSection", () => ({
   getHeroSection: vi.fn(async () => ({
-    eyebrow: "TEST HERO EYEBROW",
     title: "TEST HERO TITLE",
-    body: "TEST HERO BODY",
     book: "TEST HERO BOOK",
   })),
 }));
@@ -336,8 +334,6 @@ describe("HomePage", () => {
       await renderPage("es");
       expect(getHeroSection).toHaveBeenCalledWith("es");
       screen.getByRole("heading", { level: 1, name: "TEST HERO TITLE" });
-      screen.getByText("TEST HERO EYEBROW");
-      screen.getByText("TEST HERO BODY");
       screen.getByRole("link", { name: "TEST HERO BOOK" });
     });
 
@@ -350,8 +346,6 @@ describe("HomePage", () => {
         vi.mocked(getHeroSection).mockResolvedValueOnce(null);
         await renderPage(locale);
         screen.getByRole("heading", { level: 1, name: dict.hero.title });
-        screen.getByText(dict.hero.eyebrow);
-        screen.getByText(dict.hero.body);
         screen.getByRole("link", { name: dict.hero.book });
       },
     );
@@ -380,7 +374,8 @@ describe("HomePage", () => {
     });
   });
 
-  // The Google title matches the new heading (FLU-141).
+  // The Google title keeps the search words (FLU-141); the short hook is
+  // the h1.
   it.each([
     ["en", en],
     ["es", es],

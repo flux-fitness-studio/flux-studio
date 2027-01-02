@@ -1,6 +1,6 @@
-// Tests for the Hero (FLU-141): the class video first, then the hook on
-// white: a small line, the page's main heading, a line about the studio and
-// one button, Book a class.
+// Tests for the Hero (FLU-141): the class video fills the first screen, then
+// the hook on white, centered: a short main heading and one button, Book a
+// class.
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
@@ -16,9 +16,7 @@ vi.mock("./Video", () => ({
 }));
 
 const text = {
-  eyebrow: "TEST EYEBROW",
   title: "TEST TITLE",
-  body: "TEST BODY",
   book: "TEST BOOK",
 };
 const video = {
@@ -39,30 +37,35 @@ describe("Hero", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 
-  // 40px on phones (four lines, so Book a class fits on the first screen),
-  // 72px on desktop (Kanami, 01-02).
-  it("uses 40px on phones and 72px on desktop for the heading", () => {
+  // Big: 48px on phones (two lines at most for a short hook), 96px on
+  // desktop (Kanami, 01-02).
+  it("uses the big hero size for the heading", () => {
     renderHero();
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.className).toContain("text-heading-2");
-    expect(heading.className).toContain("md:text-heading-1-lg");
+    expect(heading.className).toContain("text-heading-1");
+    expect(heading.className).toContain("md:text-heading-hero-lg");
   });
 
-  it("shows the small line above the heading as plain text, not a heading", () => {
-    renderHero();
-    const eyebrow = screen.getByText("TEST EYEBROW");
-    expect(eyebrow.tagName).toBe("P");
-    expect(eyebrow.compareDocumentPosition(screen.getByRole("heading"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
+  // Only the hook and the button: the small line and the line about the
+  // classes left the hero, so it doesn't repeat We are Flux right below it.
+  it("shows only the heading and the button under the video", () => {
+    const { container } = renderHero();
+    expect(container.querySelector("section")?.textContent).toBe(
+      "TEST TITLE" + "TEST BOOK",
     );
   });
 
-  it("shows the line about the studio under the heading", () => {
+  it("puts Book a class right under the heading, both centered", () => {
     renderHero();
-    const body = screen.getByText("TEST BODY");
-    expect(screen.getByRole("heading").compareDocumentPosition(body)).toBe(
+    const heading = screen.getByRole("heading");
+    const book = screen.getByRole("link");
+    expect(heading.compareDocumentPosition(book)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
+    const column = heading.parentElement;
+    expect(column?.contains(book)).toBe(true);
+    expect(column?.className).toContain("items-center");
+    expect(column?.className).toContain("text-center");
   });
 
   // One button: the Fitco schedule. Join Flux is in the Header, and the chat
@@ -88,9 +91,9 @@ describe("Hero", () => {
     const shown = screen.getByTestId("video");
     expect(shown.dataset.src).toBe(video.src);
     expect(shown.dataset.poster).toBe(video.poster);
-    expect(
-      shown.compareDocumentPosition(screen.getByText("TEST EYEBROW")),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(shown.compareDocumentPosition(screen.getByRole("heading"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   // The motto "Échale Mami Dale Papi" left the hero (Kanami, 01-02).
@@ -112,10 +115,13 @@ describe("Hero", () => {
     expect(section?.hasAttribute("data-hero")).toBe(false);
   });
 
-  // 56px chat pill + 16px from the screen's edge + a 16px gap.
-  it("leaves 88px under Book a class on phones, so the chat pill never covers it", () => {
+  // The pill is 56px tall, 16px from the screen's bottom on phones and 30px
+  // from 768px up; plus a 16px gap. Centered, the button sits right under
+  // the pill on phones and tablets when the hero's end is on screen.
+  it("leaves room under Book a class for the chat pill: 88px on phones, 104px from 768px", () => {
     renderHero();
-    const book = screen.getByRole("link");
-    expect(book.closest('[class*="pb-[88px]"]')).not.toBeNull();
+    const room = screen.getByRole("link").closest('[class*="pb-[88px]"]');
+    expect(room).not.toBeNull();
+    expect(room?.className).toContain("md:pb-[104px]");
   });
 });

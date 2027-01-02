@@ -189,14 +189,28 @@ describe("i18n", () => {
     );
   });
 
-  // FLU-141: the Google title matches the hero's heading, in both languages.
+  // FLU-141: the hero's h1 is a short hook, "Fitness Powered By The Beat",
+  // and the Google title keeps the search words.
+  it("has the short hook as the hero's heading", async () => {
+    const en = await getDictionary("en");
+    expect(en?.hero.title).toBe("Fitness Powered By The Beat");
+  });
+
   it.each(["en", "es"])(
-    "starts the %s Google title with the hero's heading",
+    "keeps the place in the %s Google title, not the hook",
     async (locale) => {
       const dict = await getDictionary(locale);
-      expect(dict?.meta.title.startsWith(dict.hero.title)).toBe(true);
+      expect(dict?.meta.title).toContain("La Punta, Puerto Escondido");
+      expect(dict?.meta.title.startsWith(dict.hero.title)).toBe(false);
     },
   );
+
+  // The small line and the class line left the hero (FLU-141).
+  it.each(["en", "es"])("has no hero eyebrow or body in %s", async (locale) => {
+    const dict = await getDictionary(locale);
+    expect(dict?.hero).not.toHaveProperty("eyebrow");
+    expect(dict?.hero).not.toHaveProperty("body");
+  });
 
   // FLU-141: the motto left the hero (Kanami, 01-02).
   it.each(["en", "es"])("has no motto in the %s hero text", async (locale) => {

@@ -141,13 +141,14 @@ describe("Video", () => {
     expect(still.className).toContain("opacity-0");
   });
 
-  // FLU-141: short enough that the hook and Book a class show on the first
-  // screen of a 375×812 phone, 16px above the chat pill.
-  it("is 260px tall on phones and 480px on desktop", () => {
+  // FLU-141: the whole first screen, like BLOK. svh (the screen's height
+  // with the phone browser's bars showing) doesn't change when the bars
+  // hide, so the page doesn't jump.
+  it("fills the first screen on phones and desktop", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const frame = container.querySelector("video")?.closest("[data-dark]");
-    expect(frame?.className).toContain("h-[260px]");
-    expect(frame?.className).toContain("md:h-[480px]");
+    expect(frame?.className).toContain("h-svh");
+    expect(frame?.className).not.toMatch(/h-\[\d+px\]/);
   });
   // FLU-71: a tiny pause button in the video's top-right corner. Its label
   // always says what the next tap does (no aria-pressed).
