@@ -9,6 +9,8 @@
 // - "Buy on Fitco ↗" opens the pack's Fitco buy link, or the Fitco plans
 //   page without one, in the SAME tab (FLU-143), so the Back button returns
 //   to Flux. The arrow is drawn and hidden from screen readers
+// - The same sizes on phones and desktops (01-02): a 24px name, a 40px
+//   price, MXN and the valid-for line at normal weight
 // - Phones: one column. 768px: two. 1024px: three
 // Tests: PricingPlans.test.tsx (the page's own tests cover it too)
 
@@ -74,16 +76,16 @@ function PlanCard({ plan, labels }: { plan: PricingPlan; labels: Labels }) {
           {labels.highlight}
         </p>
       )}
-      <Heading level={2} size="small">
+      <Heading level={2} size="card">
         {plan.name}
       </Heading>
       <p className="flex items-baseline gap-2">
-        <span className="font-heading text-heading-2 md:text-heading-2-lg">
+        <span className="font-heading text-heading-2">
           {formatPrice(plan.price)}
         </span>
-        <span className="font-bold">{labels.currency}</span>
+        <span>{labels.currency}</span>
       </p>
-      {plan.validFor && <p className="font-bold">{plan.validFor}</p>}
+      {plan.validFor && <p>{plan.validFor}</p>}
       {plan.description && <p>{plan.description}</p>}
       {/* mt-auto: the links line up at the bottom of each row of cards. */}
       <div className="mt-auto pt-2">
