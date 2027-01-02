@@ -104,7 +104,11 @@ async function pick(name: string) {
 }
 
 beforeEach(() => setStudioNow(WEDNESDAY_10AM));
-afterEach(() => vi.useRealTimers());
+// A picked day stays in the address (?day=), so every test starts clean.
+afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("WeekSchedule", () => {
   describe("day picker", () => {
@@ -188,8 +192,6 @@ describe("WeekSchedule", () => {
     // Book on Fitco, then Back, reopens on it. replaceState: a tap adds no
     // history entry, so Back still leaves the page.
     describe("the picked day in the address", () => {
-      afterEach(() => window.history.replaceState(null, "", "/"));
-
       function openAt(url: string) {
         window.history.replaceState(null, "", url);
       }

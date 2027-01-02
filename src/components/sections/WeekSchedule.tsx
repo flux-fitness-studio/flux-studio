@@ -6,6 +6,14 @@
 //   ("Saturday, January 2"). The chosen one has aria-pressed (screen readers
 //   say "pressed"), today's aria-current="date". Today is chosen when the
 //   page opens, with a "Today" label above its name.
+// - The picked day is kept in the address as a date, /en/schedule?day=
+//   2027-01-11 (01-02), so Book on Fitco, then Back, reopens on it. A date,
+//   not a weekday: it can't mean two days, and an old link runs out by
+//   itself. The address is read in the browser, like "now", so the page is
+//   still built once (no searchParams on the server). A day that isn't one
+//   of the 7 (past, too far, not a date) opens on today. A tap replaces the
+//   address (replaceState) instead of adding to the history, so Back from
+//   the schedule still leaves the page.
 // - "Now" is read in the browser, not on the server: the page is built once
 //   before anyone visits (Cache Components), so it can't know the date. The
 //   first HTML shows Monday to Sunday without dates, and the browser switches
@@ -68,6 +76,21 @@ function subscribe(onChange: () => void) {
 }
 const currentMinute = () => Math.floor(Date.now() / MINUTE);
 const unknownOnServer = () => null;
+
+// The address's ?day=, read in the browser only (null on the server). The
+// address only changes by our own taps, which update the state too, so
+// there's nothing to listen to.
+const noChanges = () => () => {};
+const dayInAddress = () =>
+  new URLSearchParams(window.location.search).get("day");
+
+// Puts the picked day in the address, keeping the rest of it, without a new
+// history entry.
+function rememberDay(date: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("day", date);
+  window.history.replaceState(null, "", url);
+}
 
 // Intl's languages for the day names: "sáb" in Mexican Spanish.
 const intlLocales: Record<string, string> = { en: "en-US", es: "es-MX" };
@@ -136,9 +159,16 @@ export function WeekSchedule({
   const days: Day[] = today
     ? nextSevenDays(today).map((d) => ({ key: d.date, ...d }))
     : WEEK_ORDER.map((weekday) => ({ key: String(weekday), weekday }));
-  // null until the visitor picks a day: then it's today (the first day).
+  // null until the visitor picks a day: then it's the day in the address if
+  // it's one of the 7, or else today (the first day).
   const [picked, setPicked] = useState<string | null>(null);
-  const selected = days.find((d) => d.key === picked) ?? days[0];
+  const addressDay = useSyncExternalStore(
+    noChanges,
+    dayInAddress,
+    unknownOnServer,
+  );
+  const selected =
+    days.find((d) => d.key === (picked ?? addressDay)) ?? days[0];
   const selectedIsToday = today !== undefined && selected.date === today;
   const dayClasses = classes.filter((c) => c.weekday === selected.weekday);
   const selectedName = names(selected).long;
@@ -159,7 +189,10 @@ export function WeekSchedule({
               type="button"
               aria-pressed={day.key === selected.key}
               aria-current={isToday ? "date" : undefined}
-              onClick={() => setPicked(day.key)}
+              onClick={() => {
+                setPicked(day.key);
+                if (day.date) rememberDay(day.date);
+              }}
               className={dayButtonClasses}
             >
               {/* The day on top, its date under it. */}
