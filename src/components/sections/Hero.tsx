@@ -1,77 +1,63 @@
-// 1. Hero: the first screen.
-// - Full-screen photo of the studio with a dark overlay
-// - The motto "Échale Mami Dale Papi" as the page's main heading (stays in
-//   Spanish on both languages)
-// - No tagline for now (it didn't look right). The text stays in the
-//   dictionaries as hero.tagline in case we bring it back.
-// - No button here: the main button ("Join Flux") is in the Header.
-// - data-dark tells the chat button this section is dark.
-// - data-chat-pill keeps the chat button a pill over it (FLU-108).
+// 1. Hero: the top of the homepage (FLU-141, like the BLOK site): the class
+// video first, then the hook on white.
+// - Video: full width, 260px tall on phones and 480px on desktop, with no
+//   text on it (Video.tsx)
+// - Under it, the hook: a small line, the page's main heading (the only h1,
+//   with the search words Google reads), one line about the studio, and one
+//   button, Book a class, to the Fitco schedule. On desktop the heading is on
+//   the left and the line and the button on the right, lined up at the
+//   bottom.
+// - The words come from Sanity (Studio → Hero), or from the dictionaries
+//   while that isn't published (page.tsx decides which).
+// - The motto "Échale Mami Dale Papi" left the hero (Kanami, 01-02).
+// - data-chat-pill: the chat button stays the "Chat with Fluxbot" pill over
+//   the whole hero, video and words (FLU-108). It's the second action, so
+//   there's only one button here.
+// - pb-[88px] on phones: the chat pill (56px tall, 16px from the bottom of
+//   the screen) plus a 16px gap, so it never covers Book a class at the end
+//   of the hero.
 // Tests to write first: Hero.test.tsx
 
-import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
-import type { Dictionary } from "@/lib/i18n";
+import type { HeroText } from "@/lib/sanity/heroSection";
+import { Video } from "./Video";
 
 interface HeroProps {
-  dict: Dictionary["hero"];
-  // The photo comes in as a prop because it moves to Sanity later.
-  image: { src: string; alt: string };
+  // The hook's words, from Sanity or the dictionary.
+  text: HeroText;
+  // The video and its still photo move to Sanity later, so they come in as
+  // props. labels: the pause button's words.
+  video: {
+    src: string;
+    poster: string;
+    labels?: { pause: string; play: string };
+  };
+  // Where Book a class goes: the Fitco schedule (src/lib/site.ts).
+  bookHref: string;
 }
 
-export function Hero({ dict, image }: HeroProps) {
+export function Hero({ text, video, bookHref }: HeroProps) {
   return (
-    // relative: lets the photo (fill) and the overlay sit inside this section.
-    // bg-brand-black: without it, the overlay on the white page looks gray until the
-    // photo loads.
-    // min-h-lvh: the tallest the screen gets on phones (browser bars hidden), so the
-    // next section never peeks out below the photo. +120px on phones: some show the
-    // page behind their see-through bottom bar, which lvh doesn't count.
-    <section
-      data-dark
-      // data-hero tells the Header to stay clear over the top half of this section
-      data-hero
-      // data-chat-pill: the chat button stays a pill over this section and the
-      // video (FLU-108, useOverChatPill.ts)
-      data-chat-pill
-      className="relative flex min-h-[calc(100lvh+120px)] bg-brand-black text-brand-white md:min-h-lvh"
-    >
-      {/* fill + object-cover: the photo covers the whole section, cropped, not stretched.
-          sizes: the photo is 1.42x as wide as it's tall, so on a tall phone it's really
-          142% of the screen height wide. 100vw alone would load one too small (blurry).
-          fetchPriority: tells the browser to load this before other things, like the video.
-          object-[35%_20%]: phones show the person on the left.
-          md:object-[center_24%]: wider screens show both, with their heads in view. */}
-      <Image
-        src={image.src}
-        alt={image.alt}
-        fill
-        loading="eager"
-        fetchPriority="high"
-        sizes="(min-width: 768px) max(100vw, 142lvh), calc(142lvh + 170px)"
-        className="object-cover object-[35%_20%] md:object-[center_24%]"
-      />
-      {/* Dark overlay so the white text is readable on the photo. */}
-      <div className="absolute inset-0 bg-brand-black/55" />
-      {/* relative: keeps the text above the overlay.
-          pt (phones): starts the motto 36% of the way down the photo, just below the
-          face. It uses the photo's own height (100lvh + 120px), so the two always line up.
-          md: on desktop the motto sits in the middle of the screen. */}
-      <div className="relative flex w-full items-start justify-center px-gutter pt-[calc(36lvh+43px)] md:h-svh md:items-center md:px-gutter-lg md:pt-0">
-        {/* block: each line of the motto is on its own line. The {" "} keeps a space
-            between them for screen readers. Line 2 is brand sand.
-            The motto is Spanish on every page, so:
-            lang="es": screen readers say it with a Spanish voice, even on /en.
-            translate="no": Chrome and Google Translate leave it as it is when a
-            visitor translates the page (otherwise "Go for it, Mommy"). */}
-        <Heading level={1} size="hero">
-          <span className="block" lang="es" translate="no">
-            {dict.motto[0]}
-          </span>{" "}
-          <span className="block text-brand-sand" lang="es" translate="no">
-            {dict.motto[1]}
-          </span>
-        </Heading>
+    <section data-chat-pill className="bg-brand-white text-brand-black">
+      <Video src={video.src} poster={video.poster} labels={video.labels} />
+      <div className="px-gutter pt-8 pb-[88px] md:px-gutter-lg md:pt-14 md:pb-section-lg">
+        <div className="mx-auto grid max-w-content gap-3.5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-end md:gap-16">
+          <div className="flex flex-col gap-3.5 md:gap-5">
+            <p className="text-label font-bold tracking-label uppercase md:text-label-lg">
+              {text.eyebrow}
+            </p>
+            <Heading level={1}>{text.title}</Heading>
+          </div>
+          {/* items-start: the button keeps its own width instead of
+              stretching across the column. */}
+          <div className="flex flex-col items-start gap-6 md:pb-2">
+            <p>{text.body}</p>
+            <Button href={bookHref} size="large">
+              {text.book}
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );

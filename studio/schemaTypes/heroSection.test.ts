@@ -87,8 +87,8 @@ describe("Hero section form (FLU-141)", () => {
   it.each([
     ["titleEn", 70],
     ["titleEs", 70],
-    ["bodyEn", 220],
-    ["bodyEs", 220],
+    ["bodyEn", 240],
+    ["bodyEs", 240],
     ["buttonEn", 20],
     ["buttonEs", 20],
   ])("warns when %s is over %i characters", (name, max) => {

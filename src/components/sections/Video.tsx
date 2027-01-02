@@ -1,12 +1,17 @@
 "use client";
-// 2. Video: a wide, full-width video of the classes, right after the Hero.
-// - Waits to download until the rest of the page has loaded, so it doesn't slow
-//   down the Hero photo
-// - A still photo (the poster) covers it until it's really playing, then fades out
+// Video: the wide, full-width class video at the very top of the homepage,
+// inside the Hero (FLU-141: it replaced the Hero photo).
+// - Waits to download until the rest of the page has loaded, so the page
+//   itself shows first
+// - A still photo (the poster) covers it until it's really playing, then fades
+//   out. It's the first thing visitors see, so it loads before anything else.
+// - No text on it, and no dark layer over it: only a light fade at the top, so
+//   the Header's white logo and links stay readable over a bright frame
 // - Plays by itself, with no sound, over and over
-// - No title under it (the "We Are Flux" title was removed 12-03; About
-//   follows right after it). Only a tiny pause button in its top-right corner
+// - Only a tiny pause button in its top-right corner, just below the Header
 //   (PauseButton, FLU-71)
+// - data-hero: the Header stays clear over its top half (useOverHero.ts).
+//   The chat button's pill marker (data-chat-pill) is on the Hero around it.
 // - Doesn't play by itself when the visitor asked for reduced motion, and
 //   stays paused once they pause it, even when it scrolls back into view
 // The video is in public/videos for now and moves to Sanity later, so its
@@ -108,15 +113,16 @@ export function Video({ src, poster, labels }: VideoProps) {
     <>
       {/* The video is outside Section, whose side padding and max width would stop
           it from filling the whole width.
-          h-[340px] (phones, almost square) and h-[670px] (desktop), like the BLOK site.
+          h-[260px] (phones) and h-[480px] (desktop): short enough that the
+          hook and Book a class show on the first screen, 16px above the chat
+          pill on a 375 × 812 phone (FLU-141).
           Set heights save the space before the video loads, so the page doesn't jump.
           data-dark: tells the chat button to be white over it.
-          data-chat-pill: and to stay a pill, like over the Hero. It shrinks
-          where the video ends and "We Are Flux" starts (FLU-108). */}
+          data-hero: tells the Header to stay clear over its top half. */}
       <div
         data-dark
-        data-chat-pill
-        className="relative h-[340px] w-full overflow-hidden bg-brand-black md:h-[670px]"
+        data-hero
+        className="relative h-[260px] w-full overflow-hidden bg-brand-black md:h-[480px]"
       >
         {/* preload="none" and no autoPlay: nothing downloads until play() above.
             muted + playsInline: without them, phones won't play it by itself.
@@ -138,20 +144,33 @@ export function Video({ src, poster, labels }: VideoProps) {
         {/* Our own photo instead of the video's poster setting: browsers drop that one
             as soon as the video starts, before there's a frame to show (a black flash).
             alt="": decoration, like the video.
-            sizes: the video is 16:9, so at 340px tall it's 605px wide (670px: 1192px), with the sides cut off. */}
+            loading + fetchPriority: it's the first thing on the page, so the
+            browser loads it before anything else (Next.js 16 prefers these to
+            the old priority prop).
+            sizes: the video is 16:9, so at 260px tall it's 462px wide (480px: 853px), with the sides cut off. */}
         <Image
           src={poster}
           alt=""
           fill
-          sizes="(min-width: 768px) max(100vw, 1192px), max(100vw, 605px)"
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 768px) 100vw, max(100vw, 462px)"
           className={`object-cover transition-opacity duration-500 ${isPlaying ? "opacity-0" : "opacity-100"}`}
         />
+        {/* A light fade at the top only, under the Header (64px phones, 80px
+            desktop), so its white logo and links stay readable. */}
+        <div
+          data-testid="top-fade"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-brand-black/45 to-transparent md:h-40"
+        />
+        {/* top-16 / md:top-20: just below the fixed Header. */}
         {labels && (
           <PauseButton
             paused={paused}
             onToggle={togglePaused}
             labels={labels}
-            className="absolute top-0 right-0 z-10 text-brand-white"
+            className="absolute top-16 right-0 z-10 text-brand-white md:top-20"
           />
         )}
       </div>
