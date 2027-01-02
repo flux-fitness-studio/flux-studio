@@ -71,6 +71,16 @@ describe("About section form", () => {
     ]);
   });
 
+  // The website splits the intro on blank lines (01-02), so the form says so.
+  it.each([
+    ["introEn", "Leave a blank line between paragraphs."],
+    ["introEs", "Deja una línea en blanco entre párrafos."],
+  ])("%s says to leave a blank line between paragraphs", (name, hint) => {
+    const description = (getField(name) as { description?: string })
+      .description;
+    expect(description).toContain(hint);
+  });
+
   // The intro is a few sentences, so a paragraph box.
   it.each(["introEn", "introEs"])("%s is a plain paragraph box", (name) => {
     expect(getField(name)?.type).toBe("text");
