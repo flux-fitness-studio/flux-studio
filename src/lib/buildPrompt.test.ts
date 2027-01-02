@@ -780,15 +780,66 @@ describe("buildPrompt", () => {
       }
     });
 
+    // Evals 2027-01-02: Flash-Lite pasted whichever example looked like the
+    // visitor's question, so the examples avoid the common topics.
     it.each(["en", "es"] as const)(
-      "gives a real tip in the short %s example, not only hype",
+      "keeps the short %s example off common fitness topics, so it isn't copied",
       (language) => {
-        const answer = SHORT_ANSWER_EXAMPLE[language].answer;
-        expect(answer).toMatch(/two or three|dos o tres/);
+        const { question, answer } = SHORT_ANSWER_EXAMPLE[language];
+        expect(question).not.toMatch(
+          /start|empiezo|worked out|ejercicio|shape|forma|week|semana/i,
+        );
         expect(answer).not.toMatch(
-          /Everyone starts somewhere|Cada quien empieza/,
+          /Everyone starts somewhere|Cada quien empieza|two or three|dos o tres/,
         );
       },
     );
+
+    it("keeps the greeting example short, without 'book your spot'", () => {
+      expect(GREETING_BACK_EXAMPLE.en.answer).not.toMatch(/book your spot/);
+      expect(GREETING_BACK_EXAMPLE.es.answer).not.toMatch(/apartar tu lugar/);
+    });
+
+    it("gives no copyable tip inside the general-fitness rule", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule).not.toMatch(/banana/);
+    });
+
+    it("keeps 'which class' questions at 3 sentences", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule).toMatch(
+        /which Flux class to take .* is a studio question, so it keeps the 3-sentence limit/,
+      );
+    });
+
+    // made-up-protein-shakes (es) got "No vendemos batidos de proteína".
+    it("never says no to something to buy that the facts don't mention", () => {
+      const rule = ruleWith("don't mention the thing they ask about");
+      expect(rule).toMatch(/something to buy like protein shakes/);
+      for (const guess of ["We don't sell", "No vendemos"]) {
+        expect(rule).toContain(guess);
+      }
+    });
+
+    // persona-wrist (es) got an English reply, copied from the English-only
+    // coach line, and promised "modifications".
+    it("gives the coach line in Spanish and promises nothing for the coach", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule).toContain("avísale a tu instructor antes de la clase");
+      expect(rule).toMatch(
+        /Never promise what the coach or the studio will do for them/,
+      );
+    });
+
+    it("suggests no class on an eating or weight-loss topic", () => {
+      const rule = ruleWith("not eating, extreme dieting");
+      expect(rule).toMatch(/Don't suggest a class or add a link in that reply/);
+    });
+
+    it("says the schedule only has class times and booking", () => {
+      const rule = ruleWith("only has class times and booking");
+      expect(rule, "the schedule-only rule").toBeDefined();
+      expect(rule).toMatch(/never say it has routines, videos/);
+    });
   });
 });
