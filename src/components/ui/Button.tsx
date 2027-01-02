@@ -28,6 +28,8 @@
 // for the chat launcher's looping peek on phones (useLauncherPeek.ts).
 // What's inside follows with group-data-peek:.
 // Links to other websites (like Fitco) open in a new tab automatically.
+// newTab={false} keeps one in the same tab: the Pricing page's buy buttons
+// (FLU-143/144), so the Back button returns to Flux.
 // Tests to write first: Button.test.tsx
 
 import Link from "next/link";
@@ -44,6 +46,8 @@ interface SharedProps {
 // With href: a link.
 interface LinkButtonProps extends SharedProps {
   href: string;
+  // Links to other websites open in a new tab unless this is false.
+  newTab?: boolean;
 }
 
 // Without href: a native <button>, with everything a <button> accepts
@@ -127,11 +131,12 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  const { href, children } = props;
+  const { href, children, newTab = true } = props;
 
   // Links to other websites (like Fitco) open in a new tab, so visitors keep
-  // the Flux site open. rel stops the new tab from controlling this one.
-  const isOutsideLink = href.startsWith("http");
+  // the Flux site open, unless newTab is false. rel stops the new tab from
+  // controlling this one.
+  const isOutsideLink = href.startsWith("http") && newTab;
 
   return (
     <Link
