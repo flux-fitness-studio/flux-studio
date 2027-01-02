@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
 import { Faq } from "./Faq";
 
 const items = [
@@ -72,6 +73,39 @@ describe("Faq show more", () => {
     fireEvent.click(button);
     expect(screen.getAllByRole("group")).toHaveLength(4);
     screen.getByRole("button", { name: "TEST SHOW MORE" });
+  });
+
+  it("looks like a drop-down row, not a pill button", () => {
+    render(<Faq dict={dict} items={eightItems} />);
+    const button = screen.getByRole("button", { name: "TEST SHOW MORE" });
+    expect(button.getAttribute("type")).toBe("button");
+    // Button's pill and outline would make it look like it goes somewhere.
+    expect(button.className).not.toContain("rounded-full");
+    expect(button.className).not.toContain("border-2");
+    expect(button.className).toContain("w-full");
+  });
+
+  it("has a chevron that turns to point up when open", () => {
+    render(<Faq dict={dict} items={eightItems} />);
+    const button = screen.getByRole("button", { name: "TEST SHOW MORE" });
+    const chevron = button.querySelector("svg");
+    expect(chevron?.getAttribute("class")).not.toContain("rotate-180");
+
+    fireEvent.click(button);
+    expect(chevron?.getAttribute("class")).toContain("rotate-180");
+  });
+
+  it("uses the question wording from the dictionaries", () => {
+    const { unmount } = render(<Faq dict={en.faq} items={eightItems} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show more questions" }),
+    );
+    screen.getByRole("button", { name: "Show fewer questions" });
+    unmount();
+
+    render(<Faq dict={es.faq} items={eightItems} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver más preguntas" }));
+    screen.getByRole("button", { name: "Ver menos preguntas" });
   });
 
   it("has no button with 4 questions, and shows them all", () => {

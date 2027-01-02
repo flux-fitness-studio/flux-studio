@@ -89,8 +89,8 @@
   "faq": {
     "label": "Preguntas frecuentes",
     "title": "Lo que debes saber",
-    "showMore": "Ver más",
-    "showLess": "Ver menos"
+    "showMore": "Ver más preguntas",
+    "showLess": "Ver menos preguntas"
   },
   "callToAction": {
     "title": "¿De visita en Puerto Escondido? Clases sueltas bienvenidas.",

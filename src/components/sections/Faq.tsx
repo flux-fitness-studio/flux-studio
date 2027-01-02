@@ -1,8 +1,8 @@
 // 6. FAQ: common questions that open and close when tapped (an "accordion").
 // Questions and answers will come from Sanity. Later this can also feed
 // structured data (JSON-LD) for search.
-// Only the first 4 questions show at first; FaqShowMore adds a "Show more"
-// button for the rest. This file stays a server component; FaqShowMore
+// Only the first 4 questions show at first; FaqShowMore adds a "Show more
+// questions" row (like a drop-down) for the rest. This file stays a server component; FaqShowMore
 // is the small client part.
 
 import { Heading } from "@/components/ui/Heading";
