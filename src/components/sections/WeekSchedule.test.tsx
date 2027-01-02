@@ -142,6 +142,20 @@ describe("WeekSchedule", () => {
       screen.getByText(labels.today);
     });
 
+    // Measured 01-02: a dot placed over the button's bottom edge touched the
+    // date. It sits in the label's own column instead, under the date.
+    it("puts today's dot under the date, in the label, not over the button's edge", async () => {
+      await renderSchedule();
+      const label = dayButtons()[0].querySelector('[aria-hidden="true"]')!;
+      const dot = label.lastElementChild!;
+      expect(dot.className).toContain("rounded-full");
+      expect(dot.className).not.toContain("absolute");
+      expect(dot.className).not.toContain("invisible");
+      // Every other day keeps the same space, so the dates line up.
+      const other = dayButtons()[1].querySelector('[aria-hidden="true"]')!;
+      expect(other.lastElementChild!.className).toContain("invisible");
+    });
+
     it("starts on Sunday late on Sunday night, though UTC is already Monday", async () => {
       setStudioNow(new Date("2027-01-04T04:00:00Z")); // Sun 3, 22:00 in La Punta
       await renderSchedule();
