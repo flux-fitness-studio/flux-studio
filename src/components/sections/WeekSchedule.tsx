@@ -52,8 +52,12 @@ const labelClasses =
 // The day buttons: sand outline, black when chosen (aria-pressed). The focus
 // outline is set to black, because the chosen button's white text colour
 // would be invisible against the page.
+// Phones: the 14px label size with normal letter spacing, because 7 buttons
+// share 335px (44px each, 37px on a 320px phone) and "MON" in the 15px
+// button style fills a whole button (measured 01-02). Desktop: the button
+// style.
 const dayButtonClasses =
-  "relative flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-brand-sand text-[15px] font-bold tracking-button uppercase transition-colors duration-200 hover:bg-brand-sand focus-visible:outline-brand-black motion-reduce:transition-none aria-pressed:border-brand-black aria-pressed:bg-brand-black aria-pressed:text-brand-white md:min-h-14";
+  "relative flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-brand-sand text-label font-bold tracking-normal uppercase md:text-[15px] md:tracking-button transition-colors duration-200 hover:bg-brand-sand focus-visible:outline-brand-black motion-reduce:transition-none aria-pressed:border-brand-black aria-pressed:bg-brand-black aria-pressed:text-brand-white md:min-h-14";
 
 export function WeekSchedule({ classes, coaches, labels }: WeekScheduleProps) {
   const today = useSyncExternalStore(subscribe, todayInStudio, unknownOnServer);
@@ -67,7 +71,7 @@ export function WeekSchedule({ classes, coaches, labels }: WeekScheduleProps) {
       <div
         role="group"
         aria-label={labels.chooseDay}
-        className="grid grid-cols-7 gap-1.5 md:gap-3"
+        className="grid grid-cols-7 gap-1 md:gap-3"
       >
         {WEEK_ORDER.map((day) => (
           <button
