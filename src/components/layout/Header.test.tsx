@@ -141,7 +141,9 @@ describe("Header", () => {
   });
   // New order (01-02, like BLOK): Classes, Schedule, Prices, Coaches, then
   // Wellness when it's published.
-  it("has Classes, Schedule, Prices, Coaches and the language toggle in the phone menu, but not Join Flux", async () => {
+  // The language toggle comes first in the phone menu (01-02), with a thin
+  // line under it, then the pages.
+  it("has the language toggle, then Classes, Schedule, Prices and Coaches in the phone menu, but not Join Flux", async () => {
     renderWithFakeLabels();
     const button = screen.getByRole("button", { name: "Open menu" });
     await userEvent.click(button);
@@ -149,13 +151,32 @@ describe("Header", () => {
     const menu = within(button.parentElement as HTMLElement);
     const links = menu.getAllByRole("link").map((link) => link.textContent);
     expect(links).toEqual([
+      "EN",
+      "ES",
       "TEST CLASSES",
       "TEST SCHEDULE",
       "TEST PRICES",
       "TEST COACHES",
-      "EN",
-      "ES",
     ]);
+  });
+
+  it("puts a thin sand line between the toggle and the pages in the phone menu", async () => {
+    renderWithFakeLabels();
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(button);
+    const menu = within(button.parentElement as HTMLElement);
+    const es = menu.getByRole("link", { name: "ES" });
+    const classes = menu.getByRole("link", { name: "TEST CLASSES" });
+    const line = button.parentElement!.querySelector("[data-menu-divider]")!;
+    expect(line.getAttribute("aria-hidden")).toBe("true");
+    expect(line.className).toContain("h-px");
+    expect(line.className).toContain("bg-brand-sand");
+    expect(es.compareDocumentPosition(line)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(line.compareDocumentPosition(classes)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   // FLU-118: a Classes link to our own Classes page, in the desktop row and
