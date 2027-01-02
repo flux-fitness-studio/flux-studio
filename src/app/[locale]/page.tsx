@@ -1,6 +1,7 @@
 // The landing page (/en and /es). It stacks the sections from
 // src/components/sections/ in this order:
 //   1. Hero  2. Video  3. About  4. Classes  5. Coaches  6. FAQ  7. Call to action
+//   (Visit us, with the map, at the top of 7 since 01-02)
 // Keep this file thin: each section's UI lives in its own component.
 // Each section gets its fixed text from the dictionary for the current language,
 // and the owner's content from Sanity (src/lib/sanity/).
@@ -104,9 +105,8 @@ export default async function HomePage({ params }: HomePageProps) {
         poster="/images/landing-class-poster.webp"
         labels={{ pause: dict.motion.pauseVideo, play: dict.motion.playVideo }}
       />
-      {/* No About entry published yet (null): leave the section out. No
-          Studio details yet: About leaves out Visit us. */}
-      {about && <About dict={dict.about} content={about} details={details} />}
+      {/* No About entry published yet (null): leave the section out. */}
+      {about && <About dict={dict.about} content={about} />}
       {/* No Classes heading published yet (null): leave the section out. */}
       {classes && (
         <Classes
@@ -127,7 +127,12 @@ export default async function HomePage({ params }: HomePageProps) {
         />
       )}
       <Faq dict={dict.faq} items={faq} />
-      <CallToAction dict={dict.callToAction} />
+      {/* Visit us (the map) opens the closing Call to Action. No Studio
+          details published yet (null): the band alone. */}
+      <CallToAction
+        dict={dict.callToAction}
+        visitUs={details ? { dict: dict.about, details } : undefined}
+      />
     </main>
   );
 }

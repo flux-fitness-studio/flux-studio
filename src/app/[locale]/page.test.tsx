@@ -140,12 +140,39 @@ describe("HomePage", () => {
   });
 
   // getStudioDetails returns null until the entry is published in the Studio.
-  it("leaves out Visit us, but still shows About, when there are no Studio details", async () => {
+  it("leaves out Visit us, but still shows About and the Call to Action, when there are no Studio details", async () => {
     vi.mocked(getStudioDetails).mockResolvedValueOnce(null);
     const { container } = await renderPage("es");
     expect(screen.queryByText(es.about.visitTitle)).toBeNull();
     screen.getByText("TEST ABOUT TITLE");
+    screen.getByText(es.callToAction.title);
     expect(jsonLdIn(container)).not.toHaveProperty("telephone");
+  });
+
+  // The map moved from About to the end of the page (01-02, a web
+  // developer's review): Visit us sits after the FAQ, directly above the
+  // Call to Action line, with nothing between them (the owner's SEO doc:
+  // "Find us", then the closing call to action).
+  it("puts Visit us after the FAQ, directly above the Call to Action", async () => {
+    await renderPage("es");
+    const faq = screen.getByRole("heading", { name: es.faq.title });
+    const visit = screen.getByRole("heading", { name: es.about.visitTitle });
+    const callToAction = screen.getByText(es.callToAction.title);
+    expect(faq.compareDocumentPosition(visit)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(visit.compareDocumentPosition(callToAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // One closing area: the same <section> holds both.
+    expect(visit.closest("section")).toBe(callToAction.closest("section"));
+  });
+
+  // Visit us no longer depends on the About entry.
+  it("still shows Visit us when there's no About entry", async () => {
+    vi.mocked(getAbout).mockResolvedValueOnce(null);
+    await renderPage("es");
+    screen.getByRole("heading", { name: es.about.visitTitle });
   });
 
   it("shows the Coaches section from Sanity, in the page's language", async () => {
