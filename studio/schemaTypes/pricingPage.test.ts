@@ -91,6 +91,32 @@ describe("Pricing page form (FLU-144)", () => {
     expect(rulesOf(plans)).toEqual(expect.arrayContaining(["required", "min"]));
   });
 
+  // 01-02: only one pack can have the black "Most popular" card.
+  describe("highlight: one pack at most", () => {
+    const plans = getField("plans");
+    const pack = (highlight?: boolean) => ({ _key: "k", highlight });
+
+    it("accepts no highlighted pack, or one", () => {
+      expect(customCheck(plans, [pack(), pack(false)], {})).toBe(true);
+      expect(customCheck(plans, [pack(true), pack(false), pack()], {})).toBe(
+        true,
+      );
+      expect(customCheck(plans, undefined, {})).toBe(true);
+    });
+
+    it("rejects more than one highlighted pack, with a clear message", () => {
+      expect(customCheck(plans, [pack(true), pack(), pack(true)], {})).toBe(
+        "Only one pack can be highlighted.",
+      );
+    });
+
+    it("still needs at least one pack", () => {
+      expect(rulesOf(plans)).toEqual(
+        expect.arrayContaining(["required", "min", "custom"]),
+      );
+    });
+  });
+
   describe("each pack", () => {
     it("has a name, price, description, valid-for line, buy link and highlight", () => {
       expect(planFields.map((field) => field.name)).toEqual([
