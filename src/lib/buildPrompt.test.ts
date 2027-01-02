@@ -652,15 +652,19 @@ describe("buildPrompt", () => {
     // opening time for Sunday, "Yes" to "do the coaches
     // speak English", "¡Hola!" in an English reply, and "¡Qué buena
     // pregunta!" as a first sentence.
-    it("adds no tips of its own to a studio answer", () => {
+    // Kanami's change (Fluxbot repeats itself): a pure studio answer still
+    // gets no extra tips, but a general question inside it is answered.
+    it("adds no tips of its own to a studio answer, but answers a general question", () => {
       const rule = ruleWith(
-        "For a studio question, say only what the facts say",
+        "For a studio question, the studio details come only from the facts",
       );
       expect(rule, "the no-extra-tips rule").toBeDefined();
-      expect(rule).toMatch(/what to eat before class or how to stretch/);
+      expect(rule).toMatch(/no tips or advice of your own on top/);
       // The what-to-bring FAQ has its own tips (sunscreen, a change of
       // clothes), so tips from the facts stay allowed.
       expect(rule).toMatch(/Tips that are in the facts are fine/);
+      expect(rule).toMatch(/what to eat before class, how to stretch/);
+      expect(rule).toMatch(/answer it from your own knowledge/);
     });
 
     it("gives opening hours in full, opening and closing", () => {
@@ -693,5 +697,98 @@ describe("buildPrompt", () => {
       expect(rule).toMatch(/bold, asterisks \(\*\*\)/);
       expect(rule).toMatch(/in English or Spanish/);
     });
+  });
+
+  // Kanami's change (Fluxbot repeats itself): the prompt forbade the model's
+  // own knowledge, so general answers were all hype and the same link, often
+  // copied from the examples. Studio facts, offers and medical stay strict.
+  describe("general knowledge for general questions", () => {
+    const { instructions } = buildPrompt({
+      question,
+      chunks,
+      pageLanguage: "en",
+    });
+    const lines = instructions.split("\n");
+    const ruleWith = (text: string) =>
+      lines.find((line) => line.includes(text));
+
+    it("answers general fitness questions with real tips, not just hype", () => {
+      const rule = ruleWith("General fitness and wellbeing questions");
+      expect(rule, "the general-fitness rule").toBeDefined();
+      expect(rule).toMatch(/answer from your own knowledge/i);
+      expect(rule).toMatch(/real, specific tips/);
+      expect(rule).toMatch(/not just encouragement/);
+      expect(rule).toMatch(
+        /Never give a strict plan, a diet or calorie numbers/,
+      );
+      expect(rule).toMatch(/up to 4 sentences/);
+    });
+
+    it("allows 4 sentences only for general answers, and keeps 3 elsewhere", () => {
+      expect(instructions).toContain("never more than 3");
+      const first = ruleWith("Keep it short");
+      expect(first).toMatch(
+        /general fitness or wellbeing question .* may use up to 4 sentences/,
+      );
+      const reminder = ruleWith("The only exception is a general fitness");
+      expect(
+        reminder,
+        "the exception in the most important rules",
+      ).toBeDefined();
+      expect(ruleWith("The 3-sentence limit is the same in Spanish")).toMatch(
+        /4-sentence limit for a general fitness or wellbeing answer/,
+      );
+    });
+
+    it("makes the link optional on a general answer", () => {
+      const rule = ruleWith("For a general fitness answer, a link is optional");
+      expect(rule, "the optional-link rule").toBeDefined();
+      expect(rule).toContain(LINK_CODES.schedule);
+      expect(rule).toMatch(/in your own words/);
+    });
+
+    it("never reuses the examples' sentences", () => {
+      const rule = ruleWith("show length and shape only");
+      expect(rule, "the no-copying rule").toBeDefined();
+      expect(rule).toMatch(/Never reuse their sentences or phrases/);
+    });
+
+    it("still knows nothing about a studio detail that isn't in the facts", () => {
+      const reminder = ruleWith("Never invent a studio fact");
+      expect(reminder).toMatch(
+        /If a studio detail isn't in the facts, you don't know it, so give the WhatsApp line/,
+      );
+      expect(reminder).toMatch(
+        /General fitness questions aren't studio details/,
+      );
+      expect(ruleWith("If the facts don't have the studio detail")).toContain(
+        WHATSAPP_LINE.en,
+      );
+    });
+
+    it("stays cautious on injuries, pregnancy and medical conditions", () => {
+      const rule = ruleWith("You're a coach, not a doctor");
+      expect(rule, "the medical rule").toBeDefined();
+      for (const text of [
+        "never diagnose",
+        "never say whether it's safe for them",
+        "never give exercises or treatment for it",
+        "doctor or physio first",
+        "let the coach know before class",
+      ]) {
+        expect(rule).toContain(text);
+      }
+    });
+
+    it.each(["en", "es"] as const)(
+      "gives a real tip in the short %s example, not only hype",
+      (language) => {
+        const answer = SHORT_ANSWER_EXAMPLE[language].answer;
+        expect(answer).toMatch(/two or three|dos o tres/);
+        expect(answer).not.toMatch(
+          /Everyone starts somewhere|Cada quien empieza/,
+        );
+      },
+    );
   });
 });

@@ -31,7 +31,13 @@ describe("parseQuestions", () => {
 
   it("lists every problem at once, naming the case", () => {
     const bad = [
-      { ...good, id: "Prices Class", link: "whatsap", serious: "yes" },
+      {
+        ...good,
+        id: "Prices Class",
+        link: "whatsap",
+        serious: "yes",
+        general: 1,
+      },
       { ...good, group: "", mustDo: undefined },
       { ...good, question: { fr: "Combien?" } },
       { ...good, id: "empty-es", question: { en: "Hi", es: " " } },
@@ -49,6 +55,9 @@ describe("parseQuestions", () => {
     expect(message).toContain('Case 1 (Prices Class): unknown link "whatsap"');
     expect(message).toContain(
       'Case 1 (Prices Class): "serious" must be true or false',
+    );
+    expect(message).toContain(
+      'Case 1 (Prices Class): "general" must be true or false',
     );
     expect(message).toContain('Case 2 (prices-class): "group" is missing');
     expect(message).toContain('Case 2 (prices-class): "mustDo" is missing');
