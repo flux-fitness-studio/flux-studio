@@ -14,6 +14,9 @@ One file per landing page section, in page order:
 
 The page that will stack them is `src/app/[locale]/page.tsx`.
 
+Used on other pages: `ClassDetails` and `ClassMatch` (Classes), `CoachDialog` (Coaches),
+and `WeekSchedule` (Schedule: the day picker and that day's classes, FLU-142).
+
 ## Rules
 
 - Build sections from `components/ui` (`Section`, `Heading`, `Button`). Don't restyle them by hand.
