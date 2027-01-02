@@ -163,5 +163,35 @@
     "highlight": "Más popular",
     "seePrices": "Ver precios en Fitco",
     "fitcoNote": "La reserva y el pago se abren en Fitco."
+  },
+  "schedule": {
+    "label": "Horarios",
+    "title": "Horario semanal de clases",
+    "intro": "Las mismas clases cada semana. Elige un día para ver sus clases y reserva en Fitco. Horarios en hora de La Punta.",
+    "seoTitle": "Horario de clases en Puerto Escondido | Flux",
+    "description": "El horario semanal de clases de Flux Fitness Studio en La Punta, Puerto Escondido: Bike & Beats, Strength & Tempo y Sculpt & Pulse, con los instructores de esta semana.",
+    "chooseDay": "Elige un día",
+    "days": [
+      "Domingo",
+      "Lunes",
+      "Martes",
+      "Miércoles",
+      "Jueves",
+      "Viernes",
+      "Sábado"
+    ],
+    "daysShort": ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+    "today": "Hoy",
+    "classNames": {
+      "bike": "Bike & Beats",
+      "strength": "Strength & Tempo",
+      "sculpt": "Sculpt & Pulse"
+    },
+    "minutes": "min",
+    "with": "con",
+    "book": "Reservar",
+    "noClasses": "No hay clases este día.",
+    "seeSchedule": "Ver los horarios en Fitco",
+    "fitcoNote": "La reserva se abre en Fitco."
   }
 }
