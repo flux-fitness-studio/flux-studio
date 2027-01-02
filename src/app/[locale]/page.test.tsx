@@ -10,7 +10,7 @@ import { getCoachesPage } from "@/lib/sanity/coachesPage";
 import { getFaq } from "@/lib/sanity/faq";
 import { getHeroSection } from "@/lib/sanity/heroSection";
 import { getStudioDetails } from "@/lib/sanity/studioDetails";
-import { fitcoScheduleUrl } from "@/lib/site";
+import { fitcoPackagesUrl, fitcoScheduleUrl } from "@/lib/site";
 import HomePage, { generateMetadata } from "./page";
 
 // Fake getAbout, getStudioDetails, getClasses, getClassesPage, getCoaches,
@@ -88,8 +88,12 @@ vi.mock("@/lib/sanity/coachesPage", () => ({
 // page uses the dictionary's words.
 vi.mock("@/lib/sanity/heroSection", () => ({
   getHeroSection: vi.fn(async () => ({
+    motto: ["TEST HERO MOTTO 1", "TEST HERO MOTTO 2"],
+    hook: "TEST HERO HOOK",
     title: "TEST HERO TITLE",
+    body: "TEST HERO BODY",
     book: "TEST HERO BOOK",
+    prices: "TEST HERO PRICES",
   })),
 }));
 vi.mock("@/lib/sanity/faq", () => ({
@@ -334,7 +338,11 @@ describe("HomePage", () => {
       await renderPage("es");
       expect(getHeroSection).toHaveBeenCalledWith("es");
       screen.getByRole("heading", { level: 1, name: "TEST HERO TITLE" });
+      screen.getByText("TEST HERO MOTTO 1");
+      screen.getByText("TEST HERO HOOK");
+      screen.getByText("TEST HERO BODY");
       screen.getByRole("link", { name: "TEST HERO BOOK" });
+      screen.getByRole("link", { name: "TEST HERO PRICES" });
     });
 
     it.each([
@@ -346,7 +354,12 @@ describe("HomePage", () => {
         vi.mocked(getHeroSection).mockResolvedValueOnce(null);
         await renderPage(locale);
         screen.getByRole("heading", { level: 1, name: dict.hero.title });
-        screen.getByRole("link", { name: dict.hero.book });
+        screen.getByText(dict.hero.motto[0]);
+        screen.getByText(dict.hero.hook);
+        screen.getByText(dict.hero.body);
+        expect(
+          screen.getAllByRole("link", { name: dict.hero.book }).length,
+        ).toBeGreaterThan(0);
       },
     );
 
@@ -355,13 +368,18 @@ describe("HomePage", () => {
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     });
 
-    it("sends Book a class to the Fitco schedule", async () => {
+    it("sends Book a class to the Fitco schedule and See prices to the packages", async () => {
       await renderPage("en");
       expect(
         screen
           .getByRole("link", { name: "TEST HERO BOOK" })
           .getAttribute("href"),
       ).toBe(fitcoScheduleUrl);
+      expect(
+        screen
+          .getByRole("link", { name: "TEST HERO PRICES" })
+          .getAttribute("href"),
+      ).toBe(fitcoPackagesUrl);
     });
 
     it("puts the hero before About", async () => {
@@ -374,8 +392,7 @@ describe("HomePage", () => {
     });
   });
 
-  // The Google title keeps the search words (FLU-141); the short hook is
-  // the h1.
+  // The Google title matches the keyword h1 (FLU-141).
   it.each([
     ["en", en],
     ["es", es],

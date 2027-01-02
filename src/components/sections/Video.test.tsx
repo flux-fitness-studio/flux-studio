@@ -141,15 +141,36 @@ describe("Video", () => {
     expect(still.className).toContain("opacity-0");
   });
 
-  // FLU-141: the whole first screen, like BLOK. svh (the screen's height
-  // with the phone browser's bars showing) doesn't change when the bars
-  // hide, so the page doesn't jump.
-  it("fills the first screen on phones and desktop", () => {
+  // FLU-141: the whole first screen, like BLOK, with nothing peeking below
+  // it on phones. lvh is the screen's height with the phone browser's bars
+  // hidden (the tallest it gets). +120px on phones: some show the page
+  // behind their see-through bottom bar, which lvh doesn't count (the old
+  // hero photo did the same).
+  it("fills the first screen, with nothing peeking below it on phones", () => {
     const { container } = render(<Video src={src} poster={poster} />);
     const frame = container.querySelector("video")?.closest("[data-dark]");
-    expect(frame?.className).toContain("h-svh");
-    expect(frame?.className).not.toMatch(/h-\[\d+px\]/);
+    expect(frame?.className).toContain("h-[calc(100lvh+120px)]");
+    expect(frame?.className).toContain("md:h-lvh");
+    expect(frame?.className).not.toContain("h-svh");
   });
+
+  // What goes on the video (the Hero's motto), centered on the part of the
+  // screen you see when the page opens.
+  it("shows what it's given on the video, centered on the first screen", () => {
+    const { container } = render(
+      <Video src={src} poster={poster}>
+        <p>TEST ON VIDEO</p>
+      </Video>,
+    );
+    const onVideo = screen.getByText("TEST ON VIDEO");
+    expect(onVideo.closest("[data-hero]")).not.toBeNull();
+    const box = onVideo.parentElement;
+    expect(box?.className).toContain("h-svh");
+    expect(box?.className).toContain("items-center");
+    expect(box?.className).toContain("justify-center");
+    expect(container.querySelector("[data-hero]")?.contains(box!)).toBe(true);
+  });
+
   // FLU-71: a tiny pause button in the video's top-right corner. Its label
   // always says what the next tap does (no aria-pressed).
   const labels = { pause: "Pause video", play: "Play video" };
