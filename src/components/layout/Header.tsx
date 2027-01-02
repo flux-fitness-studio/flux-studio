@@ -14,13 +14,19 @@
 // - Join Flux: the main button, on phones too. It opens the Schedule page:
 //   a visitor ready to start picks a class there (01-02; it was Fitco's plans)
 // - Language toggle (EN/ES)
+// - Link order (01-02): Classes, Schedule, Prices, Coaches, Wellness. The
+//   phone menu uses the same order.
+// - From 1024px, like BLOK (01-02): the logo and the links on the left, only
+//   Join Flux and EN/ES on the right.
 // - Below 1024px (phones and tablets), everything but the logo and Join Flux
 //   is inside the menu (MobileMenu.tsx), because the whole row doesn't fit.
 //   From 1024px (lg:), the row shows instead. It was 768px (md:) until
 //   FLU-127: with Coaches and Wellness, the row is too long for a 768px
-//   tablet. From 1024px to 1279px the links, Join Flux and EN/ES sit a little
-//   closer (24px apart, 32px from 1280px), so the Spanish row ("Bienestar")
-//   still clears the logo at 1024px (FLU-130).
+//   tablet. From 1024px to 1279px everything sits closer: 32px from the logo
+//   to the links and 20px between links (56px and 32px from 1280px). Measured
+//   01-02 with the real fonts: at 1024px in Spanish ("Instructores",
+//   "Bienestar"), the last link ends 37px before Únete; 24px between links
+//   left only 21px.
 // - No sign-in: Fitco handles accounts.
 // - Stays at the top while scrolling (fixed).
 // - Clear (white logo and toggle) over the top half of the Hero, then white.
@@ -90,9 +96,9 @@ export function Header({
   const links = (
     <>
       {pageLink("/classes", classesLabel)}
-      {pageLink("/coaches", coachesLabel)}
       {pageLink(bookingPaths.schedule, scheduleLabel)}
       {pageLink(bookingPaths.pricing, pricesLabel)}
+      {pageLink("/coaches", coachesLabel)}
       {wellnessLabel && pageLink("/wellness", wellnessLabel)}
     </>
   );
@@ -100,20 +106,24 @@ export function Header({
     <header
       className={`fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b px-gutter transition-colors duration-200 motion-reduce:transition-none md:h-20 md:px-gutter-lg ${colors}`}
     >
-      <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
-        <Image
-          className="h-[22px] w-auto md:h-7"
-          src={clear ? "/flux-logo-white.svg" : "/flux-logo-black.svg"}
-          alt="Flux Fitness Studio"
-          width={74}
-          height={28}
-        />
-      </HomeLink>
-      <div className="flex items-center gap-4 md:gap-8 lg:gap-6 xl:gap-8">
+      {/* Left: the logo, then (from 1024px) the links, like BLOK. */}
+      <div className="flex items-center gap-8 xl:gap-14">
+        <HomeLink href={`/${locale}`} className="flex min-h-11 items-center">
+          <Image
+            className="h-[22px] w-auto md:h-7"
+            src={clear ? "/flux-logo-white.svg" : "/flux-logo-black.svg"}
+            alt="Flux Fitness Studio"
+            width={74}
+            height={28}
+          />
+        </HomeLink>
         {/* From 1024px only: below that, these links are in the menu. */}
-        <div className="hidden items-center gap-6 lg:flex xl:gap-8">
+        <div className="hidden items-center gap-5 lg:flex xl:gap-8">
           {links}
         </div>
+      </div>
+      {/* Right: only Join Flux and EN/ES (and the menu button on phones). */}
+      <div className="flex items-center gap-4 md:gap-8 lg:gap-6 xl:gap-8">
         {/* Over the Hero: a white outline, so it doesn't look like the white
             chat pill. On the white bar: solid black with white text, like the
             chat circle (FLU-110).

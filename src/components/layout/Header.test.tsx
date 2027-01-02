@@ -439,8 +439,14 @@ describe("Header", () => {
       const row = screen.getByRole("link", {
         name: "TEST COACHES",
       }).parentElement!;
-      for (const name of ["gap-6", "xl:gap-8"]) {
+      for (const name of ["gap-5", "xl:gap-8"]) {
         expect(row.classList.contains(name), `links: ${name}`).toBe(true);
+      }
+      const left = row.parentElement!;
+      for (const name of ["gap-8", "xl:gap-14"]) {
+        expect(left.classList.contains(name), `logo to links: ${name}`).toBe(
+          true,
+        );
       }
     });
   });
