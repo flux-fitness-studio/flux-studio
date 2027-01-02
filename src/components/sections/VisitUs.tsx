@@ -46,12 +46,12 @@ export function VisitUs({ dict, details }: VisitUsProps) {
 
   return (
     // The CallToAction section has no side margins on phones (its photo goes
-    // edge to edge), so this adds its own 20px (px-gutter), and 48px above
-    // and below. Desktop: the section's 40px margins and the 1200px column;
-    // 96px above, the usual gap after the FAQ, and 48px before the band, the
-    // same white as under it, so the map and the band read as one closing
-    // area rather than two sections.
-    <div className="flex flex-col gap-8 px-gutter py-section md:mx-auto md:max-w-content md:gap-12 md:px-0 md:pt-section-lg md:pb-section">
+    // edge to edge), so this adds its own 20px (px-gutter). Above and below,
+    // the same padding as Section: 48px on phones, 96px on desktop. The band
+    // under it adds a section's top padding too, so the map and the photo
+    // are as far apart as any two sections (01-02: 48px put the photo right
+    // on top of the map).
+    <div className="flex flex-col gap-8 px-gutter py-section md:mx-auto md:max-w-content md:gap-12 md:px-0 md:py-section-lg">
       <div className="flex flex-col gap-3 md:gap-5">
         <p className={labelStyle}>{dict.visitLabel}</p>
         <Heading>{dict.visitTitle}</Heading>

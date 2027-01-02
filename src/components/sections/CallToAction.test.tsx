@@ -130,10 +130,9 @@ describe("CallToAction", () => {
     expect(row.classList.contains("md:flex-wrap")).toBe(true);
   });
 
-  // At 768px the text column is taller than a 4:3 photo, which left a white
-  // gap under the photo. A spacer keeps 4:3 as the smallest shape, and the
-  // photo can grow taller to fill the band. aspect-[4/3] would stop it growing.
-  it("keeps the photo at least 4:3, but lets it grow to fill the band", () => {
+  // Phones: a 4:3 photo across the screen, kept by a spacer (padding in % is
+  // a share of the width), not aspect-[4/3].
+  it("keeps the photo 4:3 on phones", () => {
     render(<CallToAction dict={dict} />);
     const box = screen.getByRole("img", { name: "TEST PHOTO" })
       .parentElement as HTMLElement;
@@ -150,6 +149,38 @@ describe("CallToAction", () => {
     const box = screen.getByRole("img", { name: "TEST PHOTO" })
       .parentElement as HTMLElement;
     expect(box.querySelector(".md\\:pt-\\[100\\%\\]")).not.toBeNull();
+  });
+
+  // Desktop: smaller than half the 1200px column (01-02, Kanami: "It doesn't
+  // need to be this big"). At most 448px (max-w-md) instead of 600px, centred
+  // up and down beside the text, on the right edge of the column. Still a
+  // square, so her whole body fits (a 4:3 box cut through her legs, 12-24).
+  it("keeps the photo at most 448px on desktop, centred beside the text", () => {
+    render(<CallToAction dict={dict} />);
+    const photo = screen.getByRole("img", { name: "TEST PHOTO" });
+    const box = photo.parentElement as HTMLElement;
+    for (const name of [
+      "md:w-full",
+      "md:max-w-md",
+      "md:self-center",
+      "md:justify-self-end",
+    ]) {
+      expect(box.classList.contains(name), `missing class ${name}`).toBe(true);
+    }
+    // The browser downloads a photo no bigger than it shows.
+    expect(photo.getAttribute("sizes")).toBe(
+      "(min-width: 768px) min(50vw, 448px), 100vw",
+    );
+  });
+
+  // Without Visit us (the Classes page, or no Studio details), the band
+  // starts at the top, as before: the section above gives the space.
+  it("adds no space above the band without Visit us", () => {
+    render(<CallToAction dict={dict} />);
+    const band = screen.getByText("TEST TITLE").parentElement
+      ?.parentElement as HTMLElement;
+    expect(band.classList.contains("pt-section")).toBe(false);
+    expect(band.classList.contains("md:pt-section-lg")).toBe(false);
   });
 
   // Her head near the top of the photo, not a strip of mirror above her
@@ -351,9 +382,8 @@ describe("CallToAction", () => {
 
     // Phones: the section has no side margins (the photo goes edge to edge),
     // so Visit us adds its own 20px, and 48px above and below. Desktop: the
-    // section's 40px margins and the 1200px column; 96px above (after the
-    // FAQ, like any section) and 48px before the photo, the same white as
-    // under the band, so the map and the band read as one closing area.
+    // section's 40px margins and the 1200px column, and 96px above and below,
+    // like Section.
     it("keeps phone margins, and the 1200px column on desktop", () => {
       render(<CallToAction dict={dict} visitUs={visitUs} />);
       const block = screen.getByRole("heading", { name: en.about.visitTitle })
@@ -362,11 +392,26 @@ describe("CallToAction", () => {
         "px-gutter",
         "py-section",
         "md:px-0",
-        "md:pt-section-lg",
+        "md:py-section-lg",
         "md:mx-auto",
         "md:max-w-content",
       ]) {
         expect(block.classList.contains(name), `missing class ${name}`).toBe(
+          true,
+        );
+      }
+    });
+
+    // The map sat right on top of the photo (01-02, Kanami on the PR #121
+    // preview). Now the band adds the top padding of a section: with Visit
+    // us's bottom padding, the same gap as between any two sections (96px
+    // on phones, 192px on desktop).
+    it("leaves a section's gap between the map and the band", () => {
+      render(<CallToAction dict={dict} visitUs={visitUs} />);
+      const band = screen.getByText("TEST TITLE").parentElement
+        ?.parentElement as HTMLElement;
+      for (const name of ["pt-section", "md:pt-section-lg"]) {
+        expect(band.classList.contains(name), `missing class ${name}`).toBe(
           true,
         );
       }
