@@ -85,7 +85,7 @@ const labelClasses =
 // button style fills a whole button (measured 01-02). Desktop: the button
 // style. 56px tall: the day and its date are on two lines.
 const dayButtonClasses =
-  "relative flex min-h-14 cursor-pointer items-center justify-center rounded-full border border-brand-sand text-label font-bold tracking-normal uppercase md:text-[15px] md:tracking-button transition-colors duration-200 hover:bg-brand-sand focus-visible:outline-brand-black motion-reduce:transition-none aria-pressed:border-brand-black aria-pressed:bg-brand-black aria-pressed:text-brand-white";
+  "flex min-h-14 cursor-pointer items-center justify-center rounded-full border border-brand-sand text-label font-bold tracking-normal uppercase md:text-[15px] md:tracking-button transition-colors duration-200 hover:bg-brand-sand focus-visible:outline-brand-black motion-reduce:transition-none aria-pressed:border-brand-black aria-pressed:bg-brand-black aria-pressed:text-brand-white";
 
 export function WeekSchedule({
   classes,
@@ -161,7 +161,14 @@ export function WeekSchedule({
               className={dayButtonClasses}
             >
               {/* The day on top, its date under it. */}
-              <span aria-hidden="true" className="flex flex-col leading-tight">
+              {/* The day on top, its date under it, then today's dot. The
+                  dot is in this column (invisible on other days, so the
+                  dates line up), not over the button's edge: there it
+                  touched the date (measured 01-02). */}
+              <span
+                aria-hidden="true"
+                className="flex flex-col items-center leading-tight"
+              >
                 <span>{name.short}</span>
                 {name.number && (
                   <>
@@ -171,15 +178,11 @@ export function WeekSchedule({
                     </span>
                   </>
                 )}
+                <span
+                  className={`mt-1 size-1 rounded-full bg-current ${isToday ? "" : "invisible"}`}
+                />
               </span>
               <span className="sr-only">{name.long}</span>
-              {/* Today: a small dot under the date. */}
-              {isToday && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-1 size-1 rounded-full bg-current"
-                />
-              )}
             </button>
           );
         })}
